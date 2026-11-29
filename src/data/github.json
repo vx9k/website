@@ -1,5 +1,5 @@
 {
-  "generated": "2026-11-28",
+  "generated": "2026-11-29",
   "user": "vx9k",
   "org": "poopware-laboratories",
   "repos": [
@@ -10,7 +10,7 @@
       "url": "https://github.com/poopware-laboratories/poopterm",
       "description": "💩 A poop-themed terminal that is anything but crap: a fast, lightweight, hardware-accelerated terminal emulator in Rust for Linux, macOS and FreeBSD, with its own Vulkan renderer, tabs, themes, Sixel and kitty graphics, the kitty keyboard protocol, shell integration, SIMD parsing and its own font engine.",
       "language": "Rust",
-      "stars": 5,
+      "stars": 6,
       "commits": 391,
       "pushed": "2026-11-25",
       "fork": false,
@@ -42,7 +42,7 @@
       "language": "TypeScript",
       "stars": 0,
       "commits": 82,
-      "pushed": "2026-11-27",
+      "pushed": "2026-11-28",
       "fork": false,
       "release": null
     },
@@ -166,7 +166,7 @@
   ],
   "calendar": {
     "total": 1685,
-    "end": "2026-11-28",
+    "end": "2026-11-29",
     "weeks": [
       [
         0,
@@ -265,15 +265,6 @@
         0,
         0,
         0,
-        0
-      ],
-      [
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
         1
       ],
       [
@@ -643,6 +634,9 @@
         0,
         0,
         0,
+        0
+      ],
+      [
         0
       ]
     ]
