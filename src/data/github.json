@@ -1,5 +1,5 @@
 {
-  "generated": "2026-11-29",
+  "generated": "2026-11-30",
   "user": "vx9k",
   "org": "poopware-laboratories",
   "repos": [
@@ -12,12 +12,12 @@
       "language": "Rust",
       "stars": 6,
       "commits": 391,
-      "pushed": "2026-11-25",
+      "pushed": "2026-11-30",
       "fork": false,
       "release": {
-        "tag": "v26.11.86",
-        "date": "2026-11-22",
-        "url": "https://github.com/poopware-laboratories/poopterm/releases/tag/v26.11.86"
+        "tag": "v26.11.87",
+        "date": "2026-11-30",
+        "url": "https://github.com/poopware-laboratories/poopterm/releases/tag/v26.11.87"
       }
     },
     {
@@ -28,8 +28,8 @@
       "description": "A Minecraft-style voxel sandbox written from scratch in C11 and Vulkan, with physics that tries to behave like the real world, a simulated human body instead of a health bar, and a renderer tuned for low-end hardware.",
       "language": "C",
       "stars": 1,
-      "commits": 335,
-      "pushed": "2026-11-24",
+      "commits": 350,
+      "pushed": "2026-11-30",
       "fork": false,
       "release": null
     },
@@ -42,7 +42,7 @@
       "language": "TypeScript",
       "stars": 0,
       "commits": 82,
-      "pushed": "2026-11-28",
+      "pushed": "2026-11-29",
       "fork": false,
       "release": null
     },
@@ -129,27 +129,27 @@
       }
     }
   ],
-  "commits": 872,
+  "commits": 887,
   "languages": [
     {
       "name": "Rust",
-      "share": 51.7
+      "share": 49.9
     },
     {
       "name": "C",
-      "share": 28.4
+      "share": 30.7
     },
     {
       "name": "Zig",
-      "share": 13
+      "share": 12.6
     },
     {
       "name": "Python",
-      "share": 2.8
+      "share": 2.9
     },
     {
       "name": "Shell",
-      "share": 1.3
+      "share": 1.2
     },
     {
       "name": "Objective-C",
@@ -165,8 +165,8 @@
     }
   ],
   "calendar": {
-    "total": 1685,
-    "end": "2026-11-29",
+    "total": 1717,
+    "end": "2026-11-30",
     "weeks": [
       [
         0,
@@ -637,7 +637,8 @@
         0
       ],
       [
-        0
+        1,
+        1
       ]
     ]
   }
