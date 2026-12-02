@@ -1,5 +1,5 @@
 {
-  "generated": "2026-11-30",
+  "generated": "2026-12-02",
   "user": "vx9k",
   "org": "poopware-laboratories",
   "repos": [
@@ -11,13 +11,13 @@
       "description": "💩 A poop-themed terminal that is anything but crap: a fast, lightweight, hardware-accelerated terminal emulator in Rust for Linux, macOS and FreeBSD, with its own Vulkan renderer, tabs, themes, Sixel and kitty graphics, the kitty keyboard protocol, shell integration, SIMD parsing and its own font engine.",
       "language": "Rust",
       "stars": 6,
-      "commits": 391,
-      "pushed": "2026-11-30",
+      "commits": 397,
+      "pushed": "2026-12-02",
       "fork": false,
       "release": {
-        "tag": "v26.11.87",
-        "date": "2026-11-30",
-        "url": "https://github.com/poopware-laboratories/poopterm/releases/tag/v26.11.87"
+        "tag": "v26.12.0",
+        "date": "2026-12-01",
+        "url": "https://github.com/poopware-laboratories/poopterm/releases/tag/v26.12.0"
       }
     },
     {
@@ -28,8 +28,8 @@
       "description": "A Minecraft-style voxel sandbox written from scratch in C11 and Vulkan, with physics that tries to behave like the real world, a simulated human body instead of a health bar, and a renderer tuned for low-end hardware.",
       "language": "C",
       "stars": 1,
-      "commits": 350,
-      "pushed": "2026-11-30",
+      "commits": 372,
+      "pushed": "2026-12-01",
       "fork": false,
       "release": null
     },
@@ -42,7 +42,7 @@
       "language": "TypeScript",
       "stars": 0,
       "commits": 82,
-      "pushed": "2026-11-29",
+      "pushed": "2026-11-30",
       "fork": false,
       "release": null
     },
@@ -129,23 +129,23 @@
       }
     }
   ],
-  "commits": 887,
+  "commits": 915,
   "languages": [
     {
       "name": "Rust",
-      "share": 49.9
+      "share": 50.2
     },
     {
       "name": "C",
-      "share": 30.7
+      "share": 31.1
     },
     {
       "name": "Zig",
-      "share": 12.6
+      "share": 11.8
     },
     {
       "name": "Python",
-      "share": 2.9
+      "share": 3.2
     },
     {
       "name": "Shell",
@@ -161,12 +161,12 @@
     },
     {
       "name": "TypeScript",
-      "share": 0.5
+      "share": 0.4
     }
   ],
   "calendar": {
-    "total": 1717,
-    "end": "2026-11-30",
+    "total": 1776,
+    "end": "2026-12-02",
     "weeks": [
       [
         0,
@@ -638,7 +638,9 @@
       ],
       [
         1,
-        1
+        2,
+        1,
+        0
       ]
     ]
   }
