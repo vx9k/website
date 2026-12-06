@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-05",
+  "generated": "2026-12-06",
   "user": "vx9k",
   "org": "poopware-laboratories",
   "repos": [
@@ -21,15 +21,15 @@
       }
     },
     {
-      "repo": "vx9k/blockclonia",
-      "name": "blockclonia",
+      "repo": "vx9k/hemalith",
+      "name": "hemalith",
       "from": "own",
-      "url": "https://github.com/vx9k/blockclonia",
-      "description": "A Minecraft-style voxel sandbox written from scratch in C11 and Vulkan, with physics that tries to behave like the real world, a simulated human body instead of a health bar, and a renderer tuned for low-end hardware.",
+      "url": "https://github.com/vx9k/hemalith",
+      "description": "A voxel sandbox written from scratch in C11 and Vulkan, with physics that tries to behave like the real world, a simulated human body instead of a health bar, and a renderer tuned for low-end hardware.",
       "language": "C",
       "stars": 1,
-      "commits": 372,
-      "pushed": "2026-12-01",
+      "commits": 390,
+      "pushed": "2026-12-06",
       "fork": false,
       "release": null
     },
@@ -42,7 +42,7 @@
       "language": "TypeScript",
       "stars": 0,
       "commits": 82,
-      "pushed": "2026-12-04",
+      "pushed": "2026-12-05",
       "fork": false,
       "release": null
     },
@@ -129,27 +129,27 @@
       }
     }
   ],
-  "commits": 915,
+  "commits": 933,
   "languages": [
     {
       "name": "Rust",
-      "share": 50.2
+      "share": 49.1
     },
     {
       "name": "C",
-      "share": 31.1
+      "share": 32.3
     },
     {
       "name": "Zig",
-      "share": 11.8
+      "share": 11.5
     },
     {
       "name": "Python",
-      "share": 3.2
+      "share": 3.4
     },
     {
       "name": "Shell",
-      "share": 1.2
+      "share": 1.1
     },
     {
       "name": "Objective-C",
@@ -165,8 +165,8 @@
     }
   ],
   "calendar": {
-    "total": 1776,
-    "end": "2026-12-05",
+    "total": 1815,
+    "end": "2026-12-06",
     "weeks": [
       [
         0,
@@ -256,15 +256,6 @@
         0,
         0,
         0,
-        0
-      ],
-      [
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
         1
       ],
       [
@@ -643,7 +634,10 @@
         0,
         0,
         0,
-        0
+        1
+      ],
+      [
+        1
       ]
     ]
   }
