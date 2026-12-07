@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-06",
+  "generated": "2026-12-07",
   "user": "vx9k",
   "org": "poopware-laboratories",
   "repos": [
@@ -11,13 +11,13 @@
       "description": "💩 A poop-themed terminal that is anything but crap: a fast, lightweight, hardware-accelerated terminal emulator in Rust for Linux, macOS and FreeBSD, with its own Vulkan renderer, tabs, themes, Sixel and kitty graphics, the kitty keyboard protocol, shell integration, SIMD parsing and its own font engine.",
       "language": "Rust",
       "stars": 6,
-      "commits": 397,
-      "pushed": "2026-12-02",
+      "commits": 418,
+      "pushed": "2026-12-07",
       "fork": false,
       "release": {
-        "tag": "v26.12.0",
-        "date": "2026-12-01",
-        "url": "https://github.com/poopware-laboratories/poopterm/releases/tag/v26.12.0"
+        "tag": "v26.12.1",
+        "date": "2026-12-07",
+        "url": "https://github.com/poopware-laboratories/poopterm/releases/tag/v26.12.1"
       }
     },
     {
@@ -28,8 +28,8 @@
       "description": "A voxel sandbox written from scratch in C11 and Vulkan, with physics that tries to behave like the real world, a simulated human body instead of a health bar, and a renderer tuned for low-end hardware.",
       "language": "C",
       "stars": 1,
-      "commits": 390,
-      "pushed": "2026-12-06",
+      "commits": 398,
+      "pushed": "2026-12-07",
       "fork": false,
       "release": null
     },
@@ -42,7 +42,7 @@
       "language": "TypeScript",
       "stars": 0,
       "commits": 82,
-      "pushed": "2026-12-05",
+      "pushed": "2026-12-06",
       "fork": false,
       "release": null
     },
@@ -129,31 +129,31 @@
       }
     }
   ],
-  "commits": 933,
+  "commits": 962,
   "languages": [
     {
       "name": "Rust",
-      "share": 49.1
+      "share": 49.7
     },
     {
       "name": "C",
-      "share": 32.3
+      "share": 32
     },
     {
       "name": "Zig",
-      "share": 11.5
+      "share": 11.3
     },
     {
       "name": "Python",
-      "share": 3.4
+      "share": 3.3
     },
     {
       "name": "Shell",
-      "share": 1.1
+      "share": 1.2
     },
     {
       "name": "Objective-C",
-      "share": 0.7
+      "share": 0.6
     },
     {
       "name": "CMake",
@@ -165,8 +165,8 @@
     }
   ],
   "calendar": {
-    "total": 1815,
-    "end": "2026-12-06",
+    "total": 1872,
+    "end": "2026-12-07",
     "weeks": [
       [
         0,
@@ -637,7 +637,8 @@
         1
       ],
       [
-        1
+        2,
+        2
       ]
     ]
   }
