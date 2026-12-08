@@ -4,8 +4,8 @@ import { bare, contact, intro, site } from "@/app/content";
 /** The facade every page is, printed in two inks: void and limestone, and
  *  a red stamp.
  *
- *  The lintel, a limestone bar across the top with the name, the role and
- *  the status stamped into it; the page's slabs; and the plinth, a second
+ *  The lintel, a limestone bar across the top with the name and the status
+ *  stamped into it; the page's slabs; and the plinth, a second
  *  limestone bar with the ways to reach vx. Above everything, Print: the
  *  toner grit over the whole page, and the photocopy filter the display
  *  type runs through (`.xerox` in globals.css). Both are inline SVG: the
@@ -18,7 +18,6 @@ export default function Frame({ children }: { children: ReactNode }) {
         <a href="/" className="wordmark xerox" aria-label={`${site.name}, home`}>
           {intro.name}
         </a>
-        <p className="plate lintel-role">{intro.role}</p>
         <p className="plate status">
           <span aria-hidden className="stamp" />
           {intro.status}

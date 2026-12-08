@@ -6,8 +6,8 @@ import { site } from "./content";
 // Three faces, each with one job, self-hosted by next/font and subset to
 // latin. Jacquard 24, blackletter on a pixel grid, sets the mark: "VX" in
 // the monolith and on the lintel, and nothing else. Pirata One, a narrow
-// modern blackletter, sets the statement and the titles, in sentence case;
-// its X never appears, since none of what it sets has one. Space Grotesk
+// modern blackletter, sets the skills and the titles, in sentence case;
+// its V reads as a U, so it never sets "VX" or a capital V. Space Grotesk
 // sets the plates (capitals, wide tracking) and the copy (sentence case)
 // at 400 to 500. The fallbacks in globals.css stand in until they load.
 const mark = Jacquard_24({ variable: "--font-face-mark", weight: "400", subsets: ["latin"], display: "swap" });

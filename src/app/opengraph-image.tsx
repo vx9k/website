@@ -1,15 +1,15 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
-import { intro, site } from "./content";
+import { intro, showcase, site } from "./content";
 
 // The preview shown when the site is shared, drawn once at build time as
 // the page is: the limestone lintel with the red stamp, and the monolith
-// in limestone on void: VX in Jacquard 24, the role in Pirata One. next/og
+// in limestone on void: VX in Jacquard 24, the first skills in Pirata One. next/og
 // can't take next/font's files, so both come from src/assets/fonts/ (SIL
 // Open Font License, OFL.txt there).
 export const dynamic = "force-static";
-export const alt = `${site.name}: ${intro.role}`;
+export const alt = `${site.name}: ${showcase.slice(0, 4).join(", ")}`;
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -33,9 +33,9 @@ export default function Image() {
         </div>
         <div style={{ flex: 1, display: "flex", alignItems: "flex-end", gap: 48, padding: "0 40px 28px" }}>
           <span style={{ fontFamily: "Jacquard 24", fontSize: 480, lineHeight: 0.8 }}>{intro.name}</span>
-          <span style={{ display: "flex", flexDirection: "column", fontSize: 104, lineHeight: 0.95, paddingBottom: 12 }}>
-            {intro.role.split(" ").map((word) => (
-              <span key={word}>{word}</span>
+          <span style={{ display: "flex", flexDirection: "column", fontSize: 80, lineHeight: 0.95, paddingBottom: 12 }}>
+            {showcase.slice(0, 4).map((s) => (
+              <span key={s}>{s}</span>
             ))}
           </span>
         </div>

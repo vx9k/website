@@ -6,23 +6,20 @@
 export const site = {
   url: "https://kthread.dev",
   name: "vx",
-  title: "vx, software engineer",
-  description: "vx, software engineer. I build my own tools, from the init system to the terminal I use every day. All of my work is public on GitHub.",
+  title: "vx",
+  description: "vx: C, x86 Assembly, Python, TypeScript, networking and the web. All of my work is public on GitHub.",
   github: "https://github.com/vx9k",
   // vx's X account, linked from the GitHub profile.
   x: "https://x.com/vx9000k",
   source: "https://github.com/vx9k/website",
 };
 
+// No role and no statement, by vx's choice: the monolith shows the skills
+// (`showcase`, below) beside the name.
 export const intro = {
-  // The monolith's name, and the role stamped on the lintel: the only
-  // place the page says "software engineer".
   name: "VX",
-  role: "Software engineer",
   // vx's GitHub profile is marked available for hire.
   status: "Open to work",
-  // vx's words, set as the facade's statement.
-  lede: "I build my own tools, from the init system to the terminal I use every day.",
 };
 
 // The colonnade: four bays, each a door. Work goes to GitHub; the others
@@ -31,7 +28,7 @@ export const intro = {
 export const bays = {
   work: { spec: "All of my work is public on GitHub." },
   repos: { spec: "Totals and languages, read from GitHub every day." },
-  skills: { spec: "What I work with, from networks to the web." },
+  skills: { spec: "Everything I work with, by group." },
   contact: { spec: "I’m open to work. Write to me by email." },
 } as const;
 
@@ -42,6 +39,14 @@ export const skills = [
   { group: "Networking", items: ["L2 and L3: data link, network", "L4: transport", "L6 and L7: presentation, application", "nftables", "nginx"] },
   { group: "AI", items: ["How LLMs work", "Working with AI"] },
 ];
+
+// The skills the monolith sets large: every item of vx's list that's a
+// name, as written. The networking layers and the AI lines are sentences;
+// they stay in the Skills dialog.
+export const showcase = skills
+  .filter((g) => g.group !== "AI")
+  .flatMap((g) => g.items)
+  .filter((item) => !item.includes(":"));
 
 export const contact = {
   heading: "I’m open to work.",

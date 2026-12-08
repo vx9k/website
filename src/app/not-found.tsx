@@ -11,7 +11,7 @@ export default function NotFound() {
     <Frame>
       <section className="monolith">
         <h1 className="monolith-name xerox">404</h1>
-        <p className="statement">
+        <p className="notice">
           There’s no page at this address.{" "}
           <a href="/" className="link">
             Back to the home page

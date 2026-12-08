@@ -148,9 +148,6 @@ body {
   padding: 0.5rem var(--pad);
   background: var(--limestone);
   color: var(--void);
-  @media (width >= 48rem) {
-    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  }
 }
 .wordmark {
   display: inline-flex;
@@ -162,12 +159,6 @@ body {
   /* Jacquard 24 is drawn on a 24px grid: a multiple of it stays crisp. */
   font-size: 3rem;
   line-height: 0.85;
-}
-.lintel-role {
-  display: none;
-  @media (width >= 48rem) {
-    display: block;
-  }
 }
 .status {
   display: flex;
@@ -184,7 +175,7 @@ body {
   forced-color-adjust: none;
 }
 
-/* The monolith: the name a screen tall, the statement beside it on wide
+/* The monolith: the name a screen tall, the skills beside it on wide
    screens and under it on narrow ones. */
 .monolith {
   position: relative;
@@ -218,13 +209,31 @@ body {
     font-size: min(46vw, 78svh);
   }
 }
-.statement {
-  max-width: 14ch;
+/* The 404's one line, in the display face. */
+.notice {
+  max-width: 18ch;
+  font-family: var(--font-display);
+  font-size: clamp(2.25rem, 1.2rem + 3.4vw, 5rem);
+  line-height: 0.95;
+}
+
+/* The skills, set large and run together, each closed by a slash that
+   assistive technology skips (the list already separates them). */
+.showcase {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.35em;
+  max-width: 16ch;
   font-family: var(--font-display);
   font-weight: 400;
-  font-size: clamp(2.25rem, 1.4rem + 3.6vw, 5.5rem);
+  font-size: clamp(2.25rem, 1.2rem + 3.4vw, 5rem);
   line-height: 0.95;
-  text-wrap: balance;
+  li {
+    white-space: nowrap;
+  }
+  li:not(:last-child)::after {
+    content: " /" / "";
+  }
 }
 
 /* The colonnade: limestone piers (the container's ground, showing through

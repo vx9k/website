@@ -42,7 +42,7 @@ and capitals, never tint. A flooded bay redefines `--hatch` in void ink.
   alone, in the monolith (`min(72vw, 62svh)` on phones, since its VX is
   about 1.2em wide) and on the lintel (3rem: a multiple of its 24px grid
   stays crisp).
-- **Pirata One** (`--font-display`), one weight: the statement, bay
+- **Pirata One** (`--font-display`), one weight: the skills (`.showcase`), bay
   titles (vertical, bottom to top), dialog titles, totals. Sentence case,
   never capitals in a run; `line-height: 0.95` for its descenders.
   Through `.xerox`. Its V reads as U: never give it "VX" or a capital V.
@@ -59,11 +59,11 @@ and capitals, never tint. A flooded bay redefines `--hatch` in void ink.
 
 ```
 +--------------------------------------------------------------+
-| VX            SOFTWARE ENGINEER             ■ OPEN TO WORK   |  .lintel (limestone)
+| VX                                          ■ OPEN TO WORK   |  .lintel (limestone)
 +--------------------------------------------------------------+
 |                                                              |
 |  VV   VV XX  XX                                              |  .monolith (void,
-|   VV VV   XXXX    I BUILD MY OWN TOOLS, FROM THE INIT ...    |   ~a screen tall)
+|   VV VV   XXXX    C / x86 Assembly / Python / ...            |   ~a screen tall)
 |    VVV   XX  XX                                              |
 +--------------------------------------------------------------+
 |  ■ 01    | ■ 02     | ■ 03    | ■ 04    |                    |  .colonnade (limestone

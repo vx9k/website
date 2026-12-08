@@ -1,7 +1,7 @@
 import Copier from "@/components/site/Copier";
 import Frame from "@/components/site/Frame";
 import Sheet, { opens } from "@/components/site/Sheet";
-import { bare, bays, contact, intro, site, skills, title } from "./content";
+import { bare, bays, contact, intro, showcase, site, skills, title } from "./content";
 import { day, github, plural } from "./github";
 
 // Structured data for search engines: vx, and where vx's work is. It's a
@@ -13,7 +13,7 @@ const jsonLd = JSON.stringify({
   mainEntity: {
     "@type": "Person",
     name: site.name,
-    jobTitle: intro.role,
+    knowsAbout: showcase,
     url: site.url,
     email: `mailto:${contact.email}`,
     sameAs: [site.github, site.x],
@@ -29,11 +29,11 @@ const repos = `${n} public ${n === 1 ? "repository" : "repositories"}`;
 const colonnade = [
   { id: "work", href: site.github, plate: github.languages.slice(0, 3).map((l) => l.name).join(" / ") },
   { id: "repos", plate: `${plural(github.commits, "commit")} / ${repos}` },
-  { id: "skills", plate: skills[0].items.slice(0, 3).join(" / ") },
+  { id: "skills", plate: skills.map((g) => g.group).join(" / ") },
   { id: "contact", plate: contact.email },
 ] as const;
 
-// The facade: the monolith (the name at full height and the statement
+// The facade: the monolith (the name at full height and the skills
 // beside it), then the colonnade of four recessed bays, each a door. Work
 // opens GitHub; the others open their dialogs.
 export default function Home() {
@@ -43,7 +43,11 @@ export default function Home() {
         <section className="monolith">
           <Copier />
           <h1 className="monolith-name xerox">{intro.name}</h1>
-          <p className="statement xerox">{intro.lede}</p>
+          <ul aria-label={title("skills")} className="showcase xerox">
+            {showcase.map((s) => (
+              <li key={s}>{s}</li>
+            ))}
+          </ul>
         </section>
 
         <nav aria-label="Index" className="colonnade">
