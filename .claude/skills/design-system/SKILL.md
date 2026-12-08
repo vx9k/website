@@ -1,123 +1,111 @@
 ---
 name: design-system
-description: The brutalist design system of kthread.dev - tokens, type roles, the rail and slab components, motion and accessibility rules, and how to add or change anything on the one screen without breaking it. Use before any visual change to this site, from a colour or a font size to a new slab or dialog.
+description: The design system of kthread.dev, a monumental concrete facade printed in two inks - the inks, the two faces, the lintel, monolith, colonnade of bays and plinth, the print effects (toner grit, photocopy filter, hatching), the snap and accessibility rules, and how to add or change anything. Use before any visual change to this site, from a colour or a font size to a new bay or dialog.
 ---
 
 # kthread.dev's design system
 
-Industrial brutalist, chosen by vx in December 2026 after Raster and
-Fondazione Prada. `AGENTS.md` ("The brief") is the source of truth; this
-is how it's built. Talk to vx before moving the direction itself.
+A monumental poured-concrete facade, printed like a photocopied tape
+cover: chosen by vx in December 2026, after Raster, Fondazione Prada and
+the copied covers of kellersynth and industrial black metal. `AGENTS.md`
+("The brief") is the source of truth; this is how it's built. Talk to vx
+before moving the direction itself.
 
 ## Never
 
-Rounded corners, shadows, gradients, textures (stone, paper, grain),
-serif faces, historical motifs (arches, columns, Roman numerals), drawn
-pictures, generated images, light theme, eased or bouncy motion, index
-numbers on things that aren't a sequence, the poster design's leftovers
-(paint, needle, lamp bar, stacked year). No project listings, repository
-names, location or group name anywhere, including metadata and Markdown.
+Greys or any third ink, rounded corners, soft shadows, soft gradients,
+serif or blackletter faces, monospace, historical motifs (arches,
+columns, steles, Roman numerals), occult or genre imagery, drawn
+pictures, generated images, a light theme, eased or animated motion, fake
+system serials ("SYS-01 // ..."), taglines. No project listings,
+repository names, location or group name anywhere, metadata and Markdown
+included.
 
-## Tokens (`src/app/globals.css`, `:root`)
+## Inks (`:root` in `globals.css`)
 
-| Token | Value | Use | Contrast |
+| Token | Value | Use | On void |
 |---|---|---|---|
-| `--canvas` | `#080808` | page ground | |
-| `--slab` | `#121212` | the line and telemetry slabs, dialogs | |
-| `--slab-2` | `#1a1a1a` | spare second slab tone | |
-| `--ink` | `#ececec` | all text, inverted grounds | 16.9 / 15.9 / 14.7 |
-| `--ash` | `#8a8a8a` | metadata, secondary text | 5.8 / 5.4 / 5.0 |
-| `--seam` | `#262626` | every border (set on `*`) and telemetry level 0 | |
-| `--signal` | `#d92b2b` | the status mark only, never text | 4.1 on canvas |
-| `--snap` | `60ms linear` | every state change | |
-| `--pad` | `clamp(1rem, 2.8vw, 2.5rem)` | horizontal padding of slabs and bars | |
-| `--rail` | `17.5rem` | rail width from 64rem | |
+| `--void` | `#111110` | page ground, bays, dialogs, ink on limestone | |
+| `--limestone` | `#dcd7cd` | all text on void; the lintel, piers, plinth | 13.2:1 |
+| `--stamp` | `#b82929` | a 0.625rem square, never text | 3.1:1 |
+| `--hatch` | 45-degree 1px lines, 5px pitch | the lit walls of a recess, empty language cells | |
+| `--pier` | `1.25rem` | gaps between bays, the dialogs' edge | |
+| `--pad` | `clamp(1rem, 3vw, 2.5rem)` | horizontal padding of the bars and monolith | |
+| `--snap` | `50ms linear` | the only transition | |
 
-Ratios are against canvas / slab / slab-2. Anything new must reach 4.5:1
-for text (3:1 at 24px bold and up) against its actual ground; inverted
-rows put `--canvas` text on `--ink`. Telemetry levels 1 to 3 are literal
-greys in `.c1`-`.c3`; they're decorative (`aria-hidden`). Tailwind gets
-`text-ash` from `@theme`; prefer the classes in `globals.css` to raw
-utility colours.
+Secondary text is limestone too, set smaller; hierarchy is size, weight
+and capitals, never tint. A flooded bay redefines `--hatch` in void ink.
 
-## Type
+## Faces
 
-Two faces from `next/font` in `layout.tsx`, nothing else.
+- **Big Shoulders** (`--font-display`, next/font `Big_Shoulders` with the
+  `opsz` axis, so large sizes get the 72pt Display cut). 800 to 900,
+  capitals, `line-height: 0.85`: the monolith name, the statement, bay
+  titles (vertical, bottom to top), dialog titles, totals. Through
+  `.xerox` at large sizes.
+- **Space Grotesk** (`--font-sans`), 400 to 500. Plates (`plate`
+  utility): capitals, 0.75rem, `0.12em` tracking, tabular figures: the
+  lintel's role and status, serials, figures, labels, plinth links. Copy:
+  sentence case, 1rem.
+- The share image reads `src/assets/fonts/big-shoulders-900.ttf` (static
+  900 at opsz 72, subset to ASCII plus U+2019 with `pyftsubset`). Adding
+  a character it needs means redoing the subset.
 
-- **Inter** (`--font-sans`). Display: 900, capitals, `letter-spacing:
-  -0.045em`, `line-height: 0.88` (the beam, `.work-title`, `.sheet-title`,
-  `.sheet-h3`, `.totals dd`, the wordmark). Reading: 400 to 500, sentence
-  case (the line, dialog text).
-- **JetBrains Mono** (`--font-mono`): metadata only, through the `meta`
-  and `label` utilities or the same four properties: 0.6875 to 0.75rem,
-  capitals, `0.08em` tracking, tabular figures. Rail rows, tags, counts,
-  captions, dialog subtitles, `.key`.
-- Copy is written in sentence case in `content.ts`; CSS sets the capitals.
-- The share image can't use `next/font`: it reads
-  `src/assets/fonts/inter-900.ttf`, subset to ASCII with `pyftsubset`. A
-  new character in `intro` that falls outside ASCII (other than `’`) needs
-  the subset redone from Inter's TTF.
-
-## Structure
+## Structure (top to bottom; the page scrolls, never sideways)
 
 ```
->= 64rem                                  < 64rem
-+--------+--------------------------+    +---------------------------+
-| VX     |                          |    | VX            ■ OPEN ...  |  .brand
-| ■ OPEN |        (beam-slab:       |    | REPOS | SKILLS | CONTACT  |  .rail-nav
-| REPOS  |       takes what's left) |    |  (beam-slab)              |
-| SKILLS | VX                       |    | VX                        |
-| CONTACT| SOFTWARE ENGINEER        |    | SOFTWARE ENGINEER         |
-|        |--------------------------|    |---------------------------|
-|        | lede-slab                |    | lede-slab                 |
-|--------|--------------------------|    | work-slab                 |
-| MOTION | work-slab -> GitHub      |    | telemetry                 |
-| links  | telemetry                |    | MOTION  links             |  .rail-foot
-+--------+--------------------------+    +---------------------------+
++--------------------------------------------------------------+
+| VX            SOFTWARE ENGINEER             ■ OPEN TO WORK   |  .lintel (limestone)
++--------------------------------------------------------------+
+|                                                              |
+|  VV   VV XX  XX                                              |  .monolith (void,
+|   VV VV   XXXX    I BUILD MY OWN TOOLS, FROM THE INIT ...    |   ~a screen tall)
+|    VVV   XX  XX                                              |
++--------------------------------------------------------------+
+|  ■ 01    | ■ 02     | ■ 03    | ■ 04    |                    |  .colonnade (limestone
+|  W       | R        | S       | C       |  titles run up     |   piers) > .bays: 4 cols
+|  O       | E ...    | ...     | ...     |                    |   from 64rem, 2 from 40,
+|  line    | line     | line    | line    |                    |   1 on phones
+|  PLATE   | PLATE    | PLATE   | PLATE   |                    |
++--------------------------------------------------------------+
+| dev@...   GITHUB.COM/VX9K   X.COM/...   SOURCE FOR THIS SITE |  .plinth (limestone)
++--------------------------------------------------------------+
 ```
 
-- `.frame` is a grid: areas `head` / `main` / `foot` stacked, and from
-  64rem `head main` / `foot main` with the rail's seam on `.rail-head`
-  and `.rail-foot`. Every grid column is `minmax(0, 1fr)`: an `auto`
-  column grows to its widest content and pushes text off a phone.
-- `.slabs` rows: `minmax(0, 1fr) auto auto auto`. The beam takes what's
-  left; its sizes use `min(vw, dvh)` so short screens shrink it before
-  anything overflows. Phones scale the name by 26vw, wide screens by 13vw
-  (the rail takes width).
-- Slabs alternate canvas and `--slab`, each with a top seam. No cards, no
-  gaps between slabs: seams are the structure.
-- Dialogs (`Sheet.tsx`): a `--slab` drawer from the right from 48rem, a
-  sheet from the bottom below, sticky head with `.sheet-title` and a
-  `.key` Close.
+- Every grid column is `minmax(0, 1fr)` or `auto` beside one; a bare
+  `auto` column lets long content push past the viewport.
+- A bay (`.bay`, an `<a>` for Work, a `<button>` opening a dialog for the
+  rest) is void with its right wall and floor hatched (`::before`,
+  `::after`): light from the upper left. Rows: serial plate, title, foot
+  (a 1px rule, the spec line, the plate of figures). `.bay-spec` holds
+  two lines so plates align across a row.
+- Dialogs (`Sheet.tsx`): void with a limestone pier on their leading edge;
+  a drawer from the right from 48rem, a sheet from the bottom below it.
+
+## The print (`Frame.tsx`)
+
+- `#grit`: fractal noise cut to hard specks, a fixed SVG over the page
+  with `mix-blend-mode: difference` at 0.55 opacity. Keep it sparse:
+  text must still read at 4.5:1 through it.
+- `#xerox`: noise displaces the glyph edges (scale 3.5), then alpha is cut
+  back to one ink. Use it on display type only; it eats small text.
+- Both are inline SVG (the CSP blocks `data:` images). Forced colours hide
+  them.
 
 ## Interaction
 
-- Clickable rows and slabs (`.rail-row`, `.work-link`, `.key`) invert on
-  `:hover` and `:focus-visible`: `--ink` ground, `--canvas` text, over
-  `var(--snap)`. Inside an inverted element, ash text and tag borders turn
-  `--canvas` too.
-- Focus: `2px solid var(--ink)`, offset 2px; on inverting elements,
-  `outline-offset: -4px` in `--canvas`. Outlines take no space, so focus
-  never shifts layout.
-- Motion lives at the end of `globals.css`: only `.blink` animates; the
-  rest are transitions. Anything that moves is stopped by the rules keyed
-  on `#motion:checked` and, without scripts, `prefers-reduced-motion`.
-  Animate only `transform`, `translate`, `opacity`, or colours over
-  `--snap`.
-- Forced colours: seams become `CanvasText`, inversions `Highlight`;
-  `.status-mark`, `.cells` and `.lang-bar` keep their colours with
-  `forced-color-adjust: none`. Add new inverting elements to that list.
+- Hover and focus flood a bay or Close with limestone, void ink, in
+  `--snap`. A flooded bay's focus outline is inset, in void. Nothing else
+  moves; reduced motion removes every transition.
+- Targets at least 24px; plinth links have `min-height: 1.5rem`.
 
 ## Adding something
 
-1. Ask whether it can be left out; the page is one screen and nearly
-   full. If it stays, write its copy in `content.ts`, plain and checkable
-   (`AGENTS.md`, content rules).
-2. Build it from the existing parts: a slab (top seam, `--pad`, canvas or
-   `--slab`), a `meta` line, an inverting row or a dialog. New tokens only
-   with vx's say-so.
-3. Check 375x667 first, then the rest, with the `website` skill's
-   `check.mjs`. If the page scrolls, something has to give: shrink the
-   beam's `dvh` term or drop the addition, never the one-screen rule.
-4. Update the Markdown route, JSON-LD and share image if the content
-   changed, and the brief in `AGENTS.md` if the design did.
+1. Ask whether it can be left out. The facade is four doors; a fifth bay
+   changes the colonnade's grid at every width.
+2. Build it from what's here: a limestone bar, a void slab, a bay, a
+   plate, a dialog. No new colour, ever; a new token only for a value
+   used twice.
+3. Copy goes in `content.ts`, figures come from `github.json`.
+4. Check with the website skill's `check.mjs` at every size, and look at
+   the full-page screenshots.

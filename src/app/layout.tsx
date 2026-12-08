@@ -1,15 +1,16 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, JetBrains_Mono } from "next/font/google";
+import { Big_Shoulders, Space_Grotesk } from "next/font/google";
 import "./globals.css";
 import { site } from "./content";
 
 // Two faces, each with one job, self-hosted by next/font and subset to
-// latin. Inter, variable, sets the beam and the titles at 900 and every
-// sentence at 400 to 500; JetBrains Mono sets the metadata: indices, tags,
-// counts, the rail's rows. The fallbacks in globals.css stand in until
-// they load.
-const sans = Inter({ variable: "--font-face-sans", subsets: ["latin"], display: "swap" });
-const mono = JetBrains_Mono({ variable: "--font-face-mono", subsets: ["latin"], weight: ["400", "500"], display: "swap" });
+// latin. Big Shoulders, tall and condensed like cast signage, sets the
+// monolith, the statement and the bay titles at 800 to 900; its optical
+// size axis gives the Display cut at large sizes. Space Grotesk sets the
+// plates (capitals, wide tracking) and the copy (sentence case) at 400 to
+// 500. The fallbacks in globals.css stand in until they load.
+const display = Big_Shoulders({ variable: "--font-face-display", subsets: ["latin"], axes: ["opsz"], display: "swap" });
+const text = Space_Grotesk({ variable: "--font-face-text", subsets: ["latin"], display: "swap" });
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
@@ -29,9 +30,9 @@ export const metadata: Metadata = {
   formatDetection: { telephone: false, email: false, address: false },
 };
 
-// One theme, dark: the browser chrome takes the canvas's obsidian.
+// One theme, two inks: the browser chrome takes the limestone of the lintel.
 export const viewport: Viewport = {
-  themeColor: "#080808",
+  themeColor: "#dcd7cd",
   colorScheme: "dark",
 };
 
@@ -65,7 +66,7 @@ const analyticsToken = process.env.CF_WEB_ANALYTICS_TOKEN;
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en-US" dir="ltr" className={`${sans.variable} ${mono.variable}`}>
+    <html lang="en-US" dir="ltr" className={`${display.variable} ${text.variable}`}>
       <head>
         <script dangerouslySetInnerHTML={{ __html: trustedTypesPolicy }} />
       </head>

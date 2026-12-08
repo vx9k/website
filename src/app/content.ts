@@ -15,21 +15,25 @@ export const site = {
 };
 
 export const intro = {
-  // The hero: the name as the beam, the role under it. The only place the
-  // page says "software engineer".
+  // The monolith's name, and the role stamped on the lintel: the only
+  // place the page says "software engineer".
   name: "VX",
   role: "Software engineer",
   // vx's GitHub profile is marked available for hire.
   status: "Open to work",
-  // vx's words.
+  // vx's words, set as the facade's statement.
   lede: "I build my own tools, from the init system to the terminal I use every day.",
 };
 
-// The one slab of work: a link to the repositories, with GitHub's totals.
-export const work = {
-  title: "Work",
-  line: "All of my work is public on GitHub.",
-};
+// The colonnade: four bays, each a door. Work goes to GitHub; the others
+// open their dialogs. `spec` is the bay's one line of copy; its plate of
+// figures is filled in by page.tsx from the GitHub data and the lists below.
+export const bays = {
+  work: { spec: "All of my work is public on GitHub." },
+  repos: { spec: "Totals and languages, read from GitHub every day." },
+  skills: { spec: "What I work with, from networks to the web." },
+  contact: { spec: "I’m open to work. Write to me by email." },
+} as const;
 
 // vx's own list. Don't add skills vx hasn't named.
 export const skills = [
@@ -46,8 +50,7 @@ export const contact = {
   email: "dev@kthread.dev",
 };
 
-// The page's sections and dialogs, in order. Ids double as URL fragments
-// and dialog ids.
+// The bays and dialogs, in order. Ids double as dialog ids.
 export const sections = [
   { id: "work", title: "Work" },
   { id: "repos", title: "Repositories" },

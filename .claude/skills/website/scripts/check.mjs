@@ -3,9 +3,9 @@
 //
 //   node check.mjs http://localhost:8787 /path/to/shot-prefix
 //
-// Screenshots each size the brief names, then exercises the dialogs, the
-// work slab's hover, the Motion switch and the 404, and prints every
-// console error. Exits 1 if anything fails.
+// Screenshots each size the brief names (the first screen and the whole
+// page), then exercises the dialogs, the bays' floodlight, reduced motion
+// and the 404, and prints every console error. Exits 1 if anything fails.
 import { chromium } from "playwright";
 
 const [base = "http://localhost:8787", out = "shot"] = process.argv.slice(2);
@@ -18,13 +18,14 @@ const check = (ok, what) => {
 
 const browser = await chromium.launch();
 
-// One screen at every size, nothing wider than the viewport.
+// The page scrolls down, never sideways.
 for (const [w, h] of sizes) {
-  const page = await browser.newPage({ viewport: { width: w, height: h }, reducedMotion: "reduce" });
+  const page = await browser.newPage({ viewport: { width: w, height: h } });
   await page.goto(base + "/", { waitUntil: "networkidle" });
-  const [sh, ih, sw, iw] = await page.evaluate(() => [document.documentElement.scrollHeight, innerHeight, document.documentElement.scrollWidth, innerWidth]);
-  check(sh <= ih && sw <= iw, `${w}x${h} fits one screen (${sw}x${sh})`);
+  const sw = await page.evaluate(() => document.documentElement.scrollWidth);
+  check(sw <= w, `${w}x${h} has no sideways scroll (${sw})`);
   await page.screenshot({ path: `${out}-${w}x${h}.png` });
+  await page.screenshot({ path: `${out}-${w}x${h}-full.png`, fullPage: true });
   await page.close();
 }
 
@@ -35,45 +36,40 @@ page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
 page.on("pageerror", (e) => errors.push(e.message));
 await page.goto(base + "/", { waitUntil: "networkidle" });
 
-// Each dialog: opens, takes focus on Close, closes on Esc, gives focus back.
-for (const name of ["Repositories", "Skills", "Contact"]) {
-  const button = page.getByRole("button", { name, exact: true });
-  await button.click();
-  await page.waitForTimeout(200);
+// Each dialog's bay: opens it, focus moves to Close, Esc closes it, focus
+// returns to the bay.
+for (const id of ["repos", "skills", "contact"]) {
+  const door = page.locator(`button[command="show-modal"][commandfor="${id}"]`);
+  await door.click();
+  await page.waitForTimeout(150);
   const focus = await page.evaluate(() => document.activeElement?.textContent?.trim() ?? "");
-  check(focus.startsWith("Close"), `${name}: focus moves to Close`);
-  if (name === "Repositories") await page.screenshot({ path: `${out}-dialog.png` });
+  check(focus.startsWith("Close"), `${id}: focus moves to Close`);
+  if (id === "repos") await page.screenshot({ path: `${out}-dialog.png` });
   await page.keyboard.press("Escape");
-  await page.waitForTimeout(200);
+  await page.waitForTimeout(150);
   const open = await page.evaluate(() => !!document.querySelector("dialog[open]"));
-  const back = await page.evaluate(() => document.activeElement?.textContent?.trim() ?? "");
-  check(!open && back === name, `${name}: Esc closes and focus returns`);
+  const back = await page.evaluate((id) => document.activeElement?.getAttribute("commandfor") === id, id);
+  check(!open && back, `${id}: Esc closes and focus returns to its bay`);
 }
 
-// The work slab inverts on hover.
-await page.hover(".work-link");
-await page.waitForTimeout(120);
-const bg = await page.evaluate(() => getComputedStyle(document.querySelector(".work-link")).backgroundColor);
-check(bg === "rgb(236, 236, 236)", `work slab inverts on hover (${bg})`);
-await page.screenshot({ path: `${out}-hover.png` });
-
-// The Motion switch stops everything and remembers it.
-const before = await page.evaluate(() => document.getAnimations().length);
-await page.click("label.switch-row");
+// The floodlight: a bay inverts to limestone on hover.
+await page.locator(".bay").first().hover();
 await page.waitForTimeout(100);
-const after = await page.evaluate(() => document.getAnimations().length);
-check(before > 0 && after === 0, `motion switch stops every animation (${before} -> ${after})`);
-await page.reload({ waitUntil: "networkidle" });
-check(!(await page.evaluate(() => document.getElementById("motion").checked)), "motion stays off after a reload");
+const bg = await page.evaluate(() => getComputedStyle(document.querySelector(".bay")).backgroundColor);
+check(bg === "rgb(220, 215, 205)", `a bay floods limestone on hover (${bg})`);
+await page.screenshot({ path: `${out}-hover.png`, fullPage: true });
 
 // Missing paths get the 404 page with a 404 status.
 const res = await page.goto(base + "/no-such-page", { waitUntil: "networkidle" });
 check(res.status() === 404, `a missing path is a 404 (${res.status()})`);
 
-// Reduced motion: the switch starts off.
+// Reduced motion: no transitions anywhere.
 const reduced = await (await browser.newContext({ reducedMotion: "reduce" })).newPage();
 await reduced.goto(base + "/", { waitUntil: "networkidle" });
-check(!(await reduced.evaluate(() => document.getElementById("motion").checked)), "switch starts off under reduced motion");
+const moving = await reduced.evaluate(() =>
+  [...document.querySelectorAll("*")].filter((el) => parseFloat(getComputedStyle(el).transitionDuration) > 0).length,
+);
+check(moving === 0, `reduced motion leaves no transitions (${moving})`);
 
 // The 404's own "Failed to load resource" is expected; anything else isn't.
 const real = errors.filter((e) => !/status of 404/.test(e));

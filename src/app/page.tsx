@@ -1,7 +1,6 @@
 import Frame from "@/components/site/Frame";
 import Sheet, { opens } from "@/components/site/Sheet";
-import Telemetry from "@/components/site/Telemetry";
-import { bare, contact, intro, site, skills, title, work } from "./content";
+import { bare, bays, contact, intro, site, skills, title } from "./content";
 import { day, github, plural } from "./github";
 
 // Structured data for search engines: vx, and where vx's work is. It's a
@@ -20,62 +19,68 @@ const jsonLd = JSON.stringify({
   },
 }).replace(/</g, "\\u003c");
 
-// GitHub's totals for the work slab and the Repositories dialog.
 const n = github.repos.length;
 const repos = `${n} public ${n === 1 ? "repository" : "repositories"}`;
-const tags = github.languages.slice(0, 5).map((l) => l.name);
 
-// The dialogs' buttons in the rail, each a full-width row.
-const dialogs = (["repos", "skills", "contact"] as const).map((id) => (
-  <li key={id}>
-    <button type="button" {...opens(id)} aria-haspopup="dialog" className="rail-row">
-      {title(id)}
-    </button>
-  </li>
-));
+// The colonnade's bays, in order: each one's door (a link or a dialog), its
+// line of copy and its plate of figures, from the GitHub data and the lists
+// in content.ts.
+const colonnade = [
+  { id: "work", href: site.github, plate: github.languages.slice(0, 3).map((l) => l.name).join(" / ") },
+  { id: "repos", plate: `${plural(github.commits, "commit")} / ${repos}` },
+  { id: "skills", plate: skills[0].items.slice(0, 3).join(" / ") },
+  { id: "contact", plate: contact.email },
+] as const;
 
-// One screen: the beam (the name and the role), the line on what vx does,
-// the work as one slab that opens GitHub, and the contribution telemetry.
-// Repositories, Skills and Contact open in dialogs from the rail.
+// The facade: the monolith (the name at full height and the statement
+// beside it), then the colonnade of four recessed bays, each a door. Work
+// opens GitHub; the others open their dialogs.
 export default function Home() {
   return (
     <>
-      <Frame nav={dialogs}>
-        <section className="beam-slab">
-          <h1 className="beam">
-            <span className="beam-name">{intro.name}</span> <span className="beam-role">{intro.role}</span>
-          </h1>
+      <Frame>
+        <section className="monolith">
+          <h1 className="monolith-name xerox">{intro.name}</h1>
+          <p className="statement xerox">{intro.lede}</p>
         </section>
 
-        <p className="lede-slab">{intro.lede}</p>
-
-        <section aria-labelledby="work-title" className="work-slab">
-          <a href={site.github} className="work-link">
-            <h2 id="work-title" className="work-title">
-              {title("work")}
-            </h2>
-            <span className="meta work-meta">
-              <span className="text-ash">
-                {plural(github.commits, "commit")} across {repos}
-              </span>
-              <span className="tags">
-                {tags.map((t) => (
-                  <span key={t} className="tag">
-                    {t}
+        <nav aria-label="Index" className="colonnade">
+          <ul className="bays">
+            {colonnade.map((b, i) => {
+              const inside = (
+                <>
+                  <span className="plate bay-serial">
+                    <span aria-hidden className="stamp" />
+                    {String(i + 1).padStart(2, "0")}
                   </span>
-                ))}
-              </span>
-              <span>{bare(site.github)}</span>
-            </span>
-          </a>
-        </section>
-
-        <Telemetry />
+                  <span className="bay-title xerox">{title(b.id)}</span>
+                  <span className="bay-foot">
+                    <span className="bay-spec">{bays[b.id].spec}</span>
+                    <span className="plate">{b.plate}</span>
+                  </span>
+                </>
+              );
+              return (
+                <li key={b.id} className="bay-cell">
+                  {"href" in b ? (
+                    <a href={b.href} className="bay">
+                      {inside}
+                    </a>
+                  ) : (
+                    <button type="button" {...opens(b.id)} aria-haspopup="dialog" className="bay">
+                      {inside}
+                    </button>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </nav>
       </Frame>
 
       <Sheet id="repos" title={title("repos")} sub={`Refreshed from GitHub on ${day(github.generated)}`}>
         <div className="flex flex-col gap-10">
-          <p className="max-w-[60ch] text-pretty">{work.line} A workflow reads these totals from GitHub every day.</p>
+          <p className="max-w-[60ch] text-pretty">{bays.work.spec} A workflow reads these totals from GitHub every day.</p>
           <dl className="totals">
             <div>
               <dt>Commits</dt>
@@ -96,7 +101,7 @@ export default function Home() {
             <h3 id="langs-title" className="sheet-h3">
               Languages
             </h3>
-            <p className="text-ash">By bytes of code across my public repositories.</p>
+            <p>By bytes of code across my public repositories.</p>
             <ul className="langs">
               {github.languages.map((l) => (
                 <li key={l.name} className="lang">
@@ -133,7 +138,7 @@ export default function Home() {
       </Sheet>
 
       <Sheet id="contact" title={title("contact")} sub={contact.heading}>
-        <p className="max-w-[52ch] text-pretty text-ash">{contact.body}</p>
+        <p className="max-w-[52ch] text-pretty">{contact.body}</p>
         <ul className="mt-6 flex flex-col gap-3 text-lg">
           <li>
             <a href={`mailto:${contact.email}`} className="link inline-flex min-h-6 items-center">
@@ -151,7 +156,7 @@ export default function Home() {
             </a>
           </li>
           <li className="text-base">
-            <a href={site.source} className="link inline-flex min-h-6 items-center text-ash">
+            <a href={site.source} className="link inline-flex min-h-6 items-center">
               Source for this site
             </a>
           </li>

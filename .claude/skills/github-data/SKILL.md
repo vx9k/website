@@ -1,6 +1,6 @@
 ---
 name: github-data
-description: How kthread.dev gets its GitHub numbers - scripts/github.mjs, the daily workflow, src/data/github.json and what the page shows from it. Use when the totals, languages or contribution telemetry look wrong, when the data needs refreshing by hand, or when changing what is collected or shown.
+description: How kthread.dev gets its GitHub numbers - scripts/github.mjs, the daily workflow, src/data/github.json and what the page shows from it. Use when the totals, languages or contribution total look wrong, when the data needs refreshing by hand, or when changing what is collected or shown.
 ---
 
 # The GitHub data
@@ -34,12 +34,11 @@ redeploys the static site. The CSP never changes for it.
 
 Through `src/app/github.ts` (types, `day()` for "7 Dec 2026", `plural()`):
 
-- the work slab: total commits, the number of public repositories, the
-  top five languages as tags (`page.tsx`);
-- the telemetry: the calendar's weeks as cells (levels 0 to 4), the total
-  and the end date (`Telemetry.tsx`);
-- the Repositories dialog: commits, repositories and contributions, and
-  every language by bytes;
+- the bays' plates (`page.tsx`): Work, the top three languages;
+  Repositories, total commits and the number of public repositories;
+- the Repositories dialog: commits, repositories and contributions (the
+  calendar's total; the calendar itself isn't drawn), and every language
+  by bytes;
 - the Markdown (`index.md/route.ts`): the same totals and languages.
 
 By vx's choice no repository name, description or per-repo number is

@@ -4,42 +4,41 @@ import { ImageResponse } from "next/og";
 import { intro, site } from "./content";
 
 // The preview shown when the site is shared, drawn once at build time as
-// the page is: the obsidian canvas, the rail's seam and status mark, and
-// the beam. next/og can't take next/font's files, so Inter's 900 comes
-// from src/assets/fonts/ (subset to ASCII; SIL Open Font License, OFL.txt
-// there); it sets every word.
+// the page is: the limestone lintel with the red stamp, and the monolith
+// in limestone on void. next/og can't take next/font's files, so Big
+// Shoulders' 900 (its 72pt Display cut) comes from src/assets/fonts/,
+// subset to ASCII (SIL Open Font License, OFL.txt there).
 export const dynamic = "force-static";
 export const alt = `${site.name}: ${intro.role}`;
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-const inter = await readFile(join(process.cwd(), "src/assets/fonts/inter-900.ttf"));
+const bigShoulders = await readFile(join(process.cwd(), "src/assets/fonts/big-shoulders-900.ttf"));
 
-// The page's palette (globals.css).
-const canvas = "#080808";
-const ink = "#ececec";
-const ash = "#8a8a8a";
-const seam = "#262626";
-const signal = "#d92b2b";
+// The page's inks (globals.css).
+const ink = { void: "#111110", limestone: "#dcd7cd", stamp: "#b82929" };
 
 export default function Image() {
   return new ImageResponse(
     (
-      <div style={{ width: "100%", height: "100%", display: "flex", fontFamily: "Inter", background: canvas, color: ink }}>
-        <div style={{ width: 240, display: "flex", flexDirection: "column", borderRight: `1px solid ${seam}` }}>
-          <div style={{ display: "flex", padding: "28px 32px", fontSize: 56, lineHeight: 0.88, letterSpacing: "-0.045em", borderBottom: `1px solid ${seam}` }}>{intro.name}</div>
-          <div style={{ display: "flex", alignItems: "center", gap: 14, padding: "22px 32px", fontSize: 18, color: ink }}>
-            <div style={{ width: 14, height: 14, background: signal }} />
+      <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", fontFamily: "Big Shoulders", background: ink.void, color: ink.limestone }}>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", height: 72, padding: "0 40px", background: ink.limestone, color: ink.void, fontSize: 40 }}>
+          <span>{intro.name}</span>
+          <span style={{ display: "flex", alignItems: "center", gap: 14, fontSize: 26, letterSpacing: "0.12em" }}>
+            <span style={{ width: 16, height: 16, background: ink.stamp }} />
             {intro.status.toUpperCase()}
-          </div>
-          <div style={{ display: "flex", marginTop: "auto", padding: "28px 32px", fontSize: 18, color: ash }}>{site.url.replace("https://", "")}</div>
+          </span>
         </div>
-        <div style={{ flex: 1, display: "flex", flexDirection: "column", justifyContent: "flex-end", padding: "0 56px 56px", lineHeight: 0.88, letterSpacing: "-0.045em" }}>
-          <div style={{ fontSize: 300 }}>{intro.name}</div>
-          <div style={{ fontSize: 104, textTransform: "uppercase" }}>{intro.role}</div>
+        <div style={{ flex: 1, display: "flex", alignItems: "flex-end", gap: 48, padding: "0 40px 28px" }}>
+          <span style={{ fontSize: 520, lineHeight: 0.8 }}>{intro.name}</span>
+          <span style={{ display: "flex", flexDirection: "column", fontSize: 92, lineHeight: 0.85, textTransform: "uppercase", paddingBottom: 12 }}>
+            {intro.role.split(" ").map((word) => (
+              <span key={word}>{word}</span>
+            ))}
+          </span>
         </div>
       </div>
     ),
-    { ...size, fonts: [{ name: "Inter", data: inter, weight: 900, style: "normal" }] },
+    { ...size, fonts: [{ name: "Big Shoulders", data: bigShoulders, weight: 900, style: "normal" }] },
   );
 }

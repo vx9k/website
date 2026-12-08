@@ -1,35 +1,30 @@
 @import "tailwindcss" source("..");
 
 /* ---------------------------------------------------------------- palette
-   Industrial brutalist, one theme: flat matte obsidian, concrete slabs,
-   bone ink, ash for metadata, 1px seams, and vermilion only for the status
-   mark. No gradients, no shadows, no rounded corners anywhere.
+   A facade printed in two inks, like a photocopied tape cover: void and
+   limestone, and one red stamp. No greys: depth is drawn, not shaded.
+   Hatching marks the sunlit walls of a recess (light from the upper left,
+   45 degrees), solid void the walls in shadow. Corners are square.
 
-   Contrast: --ink 16.9:1 on --canvas, 15.9:1 on --slab, 14.7:1 on
-   --slab-2; --ash 5.8:1 on --canvas, 5.4:1 on --slab, 5.0:1 on --slab-2
-   (the spec's #7A7A7A falls under 4.5:1 on the slabs, so ash is a step
-   lighter). Inverted rows put --canvas on --ink, 16.9:1. --signal is
-   4.1:1 on --canvas: enough for a mark (3:1), never used for text. */
+   Contrast: --limestone on --void 13.2:1, both ways. --stamp is 3.1:1 on
+   --void and 4.3:1 on --limestone: a mark (3:1), never text. */
 
 :root {
   color-scheme: dark;
-  --canvas: #080808;
-  --slab: #121212;
-  --slab-2: #1a1a1a;
-  --ink: #ececec;
-  --ash: #8a8a8a;
-  --seam: #262626;
-  --signal: #d92b2b;
-  --pad: clamp(1rem, 2.8vw, 2.5rem);
-  --rail: 17.5rem;
-  /* Mechanical: state changes snap, they don't ease. */
-  --snap: 60ms linear;
+  --void: #111110;
+  --limestone: #dcd7cd;
+  --stamp: #b82929;
+  --pier: 1.25rem;
+  --pad: clamp(1rem, 3vw, 2.5rem);
+  /* A floodlight snapping on: no easing. */
+  --snap: 50ms linear;
+  /* The lit wall of a recess: limestone hatch on void at 45 degrees. */
+  --hatch: repeating-linear-gradient(-45deg, var(--limestone) 0 1px, transparent 1px 5px);
 }
 
 @theme inline {
-  --font-sans: var(--font-face-sans), "Helvetica Neue", Arial, system-ui, sans-serif;
-  --font-mono: var(--font-face-mono), ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-  --color-ash: var(--ash);
+  --font-display: var(--font-face-display), "Arial Narrow", "Roboto Condensed", sans-serif;
+  --font-sans: var(--font-face-text), "Helvetica Neue", Arial, system-ui, sans-serif;
   --radius-*: initial;
 }
 
@@ -39,13 +34,13 @@
   *,
   *::before,
   *::after {
-    border-color: var(--seam);
+    border-color: var(--limestone);
     border-radius: 0;
   }
 
   html {
-    background: var(--canvas);
-    color: var(--ink);
+    background: var(--void);
+    color: var(--limestone);
     font-family: var(--font-sans);
     -webkit-text-size-adjust: 100%;
     font-synthesis: none;
@@ -57,14 +52,13 @@
   }
 
   ::selection {
-    background: var(--ink);
-    color: var(--canvas);
+    background: var(--limestone);
+    color: var(--void);
   }
 
-  /* Sharp and the same everywhere; outline takes no space, so focus never
-     shifts the layout. */
+  /* Sharp; an outline takes no space, so focus never shifts the layout. */
   :focus-visible {
-    outline: 2px solid var(--ink);
+    outline: 2px solid var(--limestone);
     outline-offset: 2px;
   }
 
@@ -75,34 +69,39 @@
 
 /* ------------------------------------------------------------- utilities */
 
-/* Metadata: mono, capitals, tracked, with figures of one width. */
-@utility meta {
-  font-family: var(--font-mono);
+/* Plates: Space Grotesk in capitals, tracked wide, like stamped serials. */
+@utility plate {
+  font-family: var(--font-sans);
   font-size: 0.75rem;
-  line-height: 1.6;
-  letter-spacing: 0.08em;
+  font-weight: 500;
+  line-height: 1.5;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   font-variant-numeric: tabular-nums;
 }
 
-/* Labels in the dialogs: metadata, in ash. */
+/* Labels in the dialogs: plates. */
 @utility label {
-  font-family: var(--font-mono);
   font-size: 0.75rem;
-  letter-spacing: 0.08em;
+  font-weight: 500;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--ash);
 }
 
-/* The skip link: bone on obsidian reversed, over whatever it lands on. */
+/* Display type, photocopied: run through #xerox (Frame.tsx). */
+@utility xerox {
+  filter: url(#xerox);
+}
+
+/* The skip link: limestone, over whatever it lands on. */
 @utility skip {
   position: fixed;
   top: 0.75rem;
   left: 0.75rem;
-  z-index: 10;
+  z-index: 30;
   padding: 0.5rem 1rem;
-  background: var(--ink);
-  color: var(--canvas);
+  background: var(--limestone);
+  color: var(--void);
 }
 
 /* Text links: a 1px underline that goes solid on hover. */
@@ -110,427 +109,257 @@
   text-decoration-line: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 0.25em;
-  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
-  transition: text-decoration-color var(--snap);
+  text-decoration-color: color-mix(in srgb, currentColor 50%, transparent);
   &:hover {
     text-decoration-color: currentColor;
   }
 }
 
-/* ------------------------------------------------------------------ frame
-   One screen (Frame.tsx). From 64rem: the rail on the left, its head above
-   its foot, bounded by one seam; the slabs fill the rest. Below: the head
-   is a bar across the top, the foot one across the bottom, and the slabs
-   stack between. The beam takes what height is left. Nothing scrolls but a
-   dialog; zoomed text may, as WCAG's reflow rule needs, so overflow is
-   never locked. */
+/* --------------------------------------------------------------- facade
+   The page scrolls, top to bottom: the lintel, the monolith (a screen
+   tall), the colonnade, the plinth. */
 
 html,
 body {
   overflow-x: clip;
 }
 
-.frame {
-  display: grid;
-  min-height: 100dvh;
-  grid-template-areas: "head" "main" "foot";
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: auto minmax(0, 1fr) auto;
-  @media (width >= 64rem) {
-    grid-template-areas: "head main" "foot main";
-    grid-template-columns: var(--rail) minmax(0, 1fr);
-    grid-template-rows: auto minmax(0, 1fr);
-  }
+/* The toner grit, over everything, inked by difference so it shows on
+   both inks. It never takes a click. */
+.print {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  mix-blend-mode: difference;
+  opacity: 0.55;
 }
 
-.rail-head {
-  grid-area: head;
-  border-bottom: 1px solid var(--seam);
-  @media (width >= 64rem) {
-    border-bottom: 0;
-    border-right: 1px solid var(--seam);
-  }
-}
-.brand {
-  display: flex;
+/* The lintel: a limestone bar, the name, role and status stamped into it
+   in void. */
+.lintel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 0.75rem var(--pad);
-  border-bottom: 1px solid var(--seam);
-  @media (width >= 64rem) {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 0;
-    padding: 0;
+  gap: 0.25rem 1.5rem;
+  padding: 0.5rem var(--pad);
+  background: var(--limestone);
+  color: var(--void);
+  @media (width >= 48rem) {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   }
 }
 .wordmark {
   display: inline-flex;
   min-height: 2.75rem;
   align-items: center;
+  justify-self: start;
+  font-family: var(--font-display);
   font-weight: 900;
-  font-size: 2rem;
-  line-height: 0.88;
-  letter-spacing: -0.045em;
-  @media (width >= 64rem) {
-    padding: 1.25rem 1.5rem 1rem;
-    font-size: 2.75rem;
-    border-bottom: 1px solid var(--seam);
+  font-size: 2.25rem;
+  line-height: 0.85;
+}
+.lintel-role {
+  display: none;
+  @media (width >= 48rem) {
+    display: block;
   }
 }
 .status {
   display: flex;
   align-items: center;
+  justify-self: end;
   gap: 0.625rem;
-  font-family: var(--font-mono);
-  font-size: 0.6875rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  @media (width >= 64rem) {
-    padding: 1rem 1.5rem;
-    font-size: 0.75rem;
-  }
 }
-.status-mark {
+.stamp {
+  display: inline-block;
   width: 0.625rem;
   height: 0.625rem;
   flex: none;
-  background: var(--signal);
+  background: var(--stamp);
   forced-color-adjust: none;
 }
 
-/* The dialogs' buttons: full-width rows, three across a phone, stacked in
-   the rail. They invert on hover and focus. */
-.rail-nav {
+/* The monolith: the name a screen tall, the statement beside it on wide
+   screens and under it on narrow ones. */
+.monolith {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  min-height: calc(100svh - 3.75rem);
+  align-content: end;
+  gap: 1.5rem;
+  padding: 1.5rem var(--pad) var(--pad);
   @media (width >= 64rem) {
-    grid-template-columns: none;
-  }
-  li + li {
-    border-left: 1px solid var(--seam);
-    @media (width >= 64rem) {
-      border-left: 0;
-    }
-  }
-  li {
-    @media (width >= 64rem) {
-      border-bottom: 1px solid var(--seam);
-    }
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: end;
+    gap: 3rem;
   }
 }
-.rail-row {
-  display: flex;
-  width: 100%;
-  min-height: 2.75rem;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-  padding: 0.5rem var(--pad);
-  font-family: var(--font-mono);
-  font-size: 0.6875rem;
-  letter-spacing: 0.08em;
+.monolith-name {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: min(82vw, 62svh);
+  line-height: 0.8;
+  letter-spacing: -0.01em;
   text-transform: uppercase;
+  margin-bottom: -0.06em;
+  @media (width >= 64rem) {
+    font-size: min(46vw, 78svh);
+  }
+}
+.statement {
+  max-width: 14ch;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(2.25rem, 1.4rem + 3.6vw, 5.5rem);
+  line-height: 0.85;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+/* The colonnade: limestone piers (the container's ground, showing through
+   the gaps) and void bays recessed between them. */
+.colonnade {
+  background: var(--limestone);
+  padding: var(--pier);
+}
+.bays {
+  display: grid;
+  gap: var(--pier);
+  @media (width >= 40rem) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  @media (width >= 64rem) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+.bay-cell {
+  display: flex;
+}
+/* A bay: void, its upper and left walls in shadow (solid void), its lower
+   and right walls lit (hatched). The door fills it. A floodlight inverts
+   it on hover and focus. */
+.bay {
+  position: relative;
+  display: grid;
+  width: 100%;
+  /* Phones: as tall as the title needs. */
+  min-height: 0;
+  @media (width >= 40rem) {
+    min-height: 30rem;
+  }
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 1.25rem;
+  padding: 1.25rem 2rem 2rem 1.25rem;
+  background: var(--void);
+  color: var(--limestone);
   text-align: left;
   transition:
     background-color var(--snap),
     color var(--snap);
   @media (width >= 64rem) {
-    min-height: 3.25rem;
-    padding-inline: 1.5rem;
-    font-size: 0.75rem;
+    min-height: max(34rem, 82svh);
   }
-  &:hover,
-  &:focus-visible {
-    background: var(--ink);
-    color: var(--canvas);
-  }
-  &:focus-visible {
-    outline-offset: -4px;
-    outline-color: var(--canvas);
-  }
-}
-.rail-foot {
-  grid-area: foot;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.25rem 1.5rem;
-  padding: 0.5rem var(--pad);
-  border-top: 1px solid var(--seam);
-  font-family: var(--font-mono);
-  font-size: 0.6875rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  @media (width >= 64rem) {
-    flex-direction: column;
-    flex-wrap: nowrap;
-    align-items: stretch;
-    justify-content: flex-end;
-    gap: 0;
-    padding: 0;
-    border-right: 1px solid var(--seam);
-    font-size: 0.75rem;
-  }
-}
-.reach {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 1.25rem;
-  @media (width >= 64rem) {
-    flex-direction: column;
-    gap: 0.125rem;
-    padding: 1rem 1.5rem 1.25rem;
-  }
-}
-/* The address is long; on phones, the foot shows GitHub and X, and the
-   address stays one tap away in Contact. */
-.reach li:first-child {
-  display: none;
-  @media (width >= 40rem) {
-    display: list-item;
-  }
-}
-.reach-link {
-  display: inline-flex;
-  min-height: 1.5rem;
-  align-items: center;
-  color: var(--ash);
-  text-transform: none;
-  transition: color var(--snap);
-  &:hover {
-    color: var(--ink);
-  }
-}
-
-/* The motion switch: a square track and knob, drawn with borders so it
-   stays visible in forced colours. The checkbox itself is visually
-   hidden, and its focus ring moves to the track. */
-.switch-row {
-  display: flex;
-  min-height: 2.75rem;
-  align-items: center;
-  gap: 0.75rem;
-  cursor: pointer;
-  @media (width >= 64rem) {
-    justify-content: space-between;
-    padding: 0 1.5rem;
-    border-bottom: 1px solid var(--seam);
-    border-top: 1px solid var(--seam);
-  }
-}
-.switch {
-  position: relative;
-  display: inline-block;
-  width: 1.875rem;
-  height: 0.875rem;
-  border: 1px solid currentColor;
+  &::before,
   &::after {
     content: "";
     position: absolute;
-    top: 2px;
-    left: 2px;
-    width: 0.5rem;
-    height: 0.5rem;
-    border: 4px solid var(--ash);
-    box-sizing: border-box;
-    transition: translate var(--snap);
+    background: var(--hatch);
+    pointer-events: none;
   }
-}
-:checked + .switch::after {
-  translate: 1rem 0;
-  border-color: var(--ink);
-}
-:focus-visible + .switch {
-  outline: 2px solid var(--ink);
-  outline-offset: 2px;
-}
-
-/* ------------------------------------------------------------------ slabs */
-
-.slabs {
-  grid-area: main;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: minmax(0, 1fr) auto auto auto;
-  min-width: 0;
-}
-
-/* The beam: the name edge to edge, the role under it, resting on the
-   seam. The name sizes to the width and to the height, whichever runs out
-   first, so short screens keep their slabs. */
-.beam-slab {
-  display: flex;
-  min-height: 0;
-  flex-direction: column;
-  justify-content: flex-end;
-  padding: 1rem var(--pad) clamp(1rem, 3dvh, 2.25rem);
-}
-.beam {
-  display: flex;
-  flex-direction: column;
-  font-weight: 900;
-  line-height: 0.88;
-  letter-spacing: -0.045em;
-  text-transform: uppercase;
-  overflow-wrap: break-word;
-}
-/* With the rail beside it the beam has less width, so it scales by less. */
-.beam-name {
-  font-size: clamp(4.5rem, min(26vw, 22dvh), 14rem);
-  @media (width >= 64rem) {
-    font-size: clamp(4.5rem, min(13vw, 22dvh), 14rem);
+  /* The lit right wall. */
+  &::before {
+    top: 0.75rem;
+    right: 0;
+    bottom: 0;
+    width: 0.75rem;
   }
-  margin-left: -0.04em;
-}
-.beam-role {
-  font-size: clamp(2rem, min(5.4vw, 9dvh), 5.75rem);
-  text-wrap: balance;
-}
-
-.lede-slab {
-  padding: clamp(1rem, 2.6dvh, 1.75rem) var(--pad);
-  border-top: 1px solid var(--seam);
-  background: var(--slab);
-  font-size: clamp(1.0625rem, 0.9rem + 0.6vw, 1.375rem);
-  font-weight: 500;
-  line-height: 1.3;
-  letter-spacing: -0.01em;
-  text-wrap: pretty;
-  /* The slab spans the width; the line keeps a readable measure. */
-  padding-right: max(var(--pad), calc(100% - 36ch));
-}
-
-/* The work: one slab, the whole of it a link to GitHub. It inverts on
-   hover and focus like a relay closing. */
-.work-slab {
-  border-top: 1px solid var(--seam);
-}
-.work-link {
-  display: grid;
-  grid-template-areas: "title meta";
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: end;
-  gap: 1rem;
-  padding: clamp(1rem, 2.6dvh, 1.75rem) var(--pad);
-  transition:
-    background-color var(--snap),
-    color var(--snap);
-  @media (width >= 48rem) {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 22rem);
-    gap: 1.5rem;
+  /* The lit floor. */
+  &::after {
+    right: 0;
+    bottom: 0;
+    left: 0.75rem;
+    height: 0.75rem;
   }
   &:hover,
   &:focus-visible {
-    background: var(--ink);
-    color: var(--canvas);
-    .text-ash {
-      color: var(--canvas);
-    }
-    .tag {
-      border-color: var(--canvas);
-    }
+    background: var(--limestone);
+    color: var(--void);
+    --hatch: repeating-linear-gradient(-45deg, var(--void) 0 1px, transparent 1px 5px);
   }
   &:focus-visible {
-    outline-offset: -4px;
-    outline-color: var(--canvas);
+    outline: 3px solid var(--void);
+    outline-offset: -0.5rem;
   }
 }
-.work-title {
-  grid-area: title;
-  font-weight: 900;
-  font-size: clamp(3.5rem, min(8vw, 12dvh), 7.5rem);
-  line-height: 0.88;
-  letter-spacing: -0.045em;
-  text-transform: uppercase;
+.bay-serial {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
 }
-.work-meta {
-  grid-area: meta;
+/* The title runs up the bay, bottom to top, like lettering cut into a
+   column. */
+.bay-title {
+  align-self: end;
+  justify-self: start;
+  writing-mode: vertical-rl;
+  rotate: 180deg;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: clamp(4.5rem, min(9vw, 9.5svh), 8.5rem);
+  line-height: 0.85;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.bay-foot {
   display: flex;
   flex-direction: column;
-  align-items: flex-end;
-  gap: 0.5rem;
-  text-align: right;
-  @media (width >= 48rem) {
-    align-items: flex-start;
-    text-align: left;
-  }
+  gap: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid currentColor;
 }
-.tags {
-  display: none;
-  flex-wrap: wrap;
-  gap: 0.375rem;
-  @media (width >= 48rem) {
-    display: flex;
-  }
-}
-.tag {
-  padding: 0 0.4375rem;
-  border: 1px solid var(--seam);
+/* Two lines at least, so the plates line up across a row of bays. */
+.bay-spec {
+  min-height: 2.7em;
+  max-width: 28ch;
+  font-size: 1rem;
+  line-height: 1.35;
 }
 
-/* The telemetry: the contribution calendar as square cells. */
-.telemetry {
+/* The plinth: a limestone bar of plates. */
+.plinth {
+  padding: 1.25rem var(--pad) 1.5rem;
+  background: var(--limestone);
+  color: var(--void);
+  border-top: 0.75rem solid var(--void);
+}
+.plinth-links {
   display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 1rem 2rem;
-  padding: clamp(0.75rem, 2dvh, 1.25rem) var(--pad);
-  border-top: 1px solid var(--seam);
-  background: var(--slab);
-  color: var(--ash);
-  strong {
-    font-weight: 500;
-    color: var(--ink);
+  flex-wrap: wrap;
+  gap: 0.25rem 2rem;
+}
+.plinth-link {
+  display: inline-flex;
+  min-height: 1.5rem;
+  align-items: center;
+  text-decoration: underline 1px transparent;
+  text-underline-offset: 0.3em;
+  &:hover {
+    text-decoration-color: currentColor;
   }
 }
-.cells {
-  display: flex;
-  flex: 1 1 auto;
-  min-width: 0;
-  justify-content: flex-end;
-  gap: 2px;
-  overflow: hidden;
-  forced-color-adjust: none;
-  @media (width >= 64rem) {
-    justify-content: flex-start;
-  }
-}
-.cell-week {
-  display: grid;
-  flex: none;
-  gap: 2px;
-}
-.cell {
-  display: block;
-  width: 5px;
-  height: 5px;
-  background: var(--seam);
-  @media (width >= 48rem) and (height >= 44rem) {
-    width: 7px;
-    height: 7px;
-  }
-}
-.c1 { background: #3d3d3d; }
-.c2 { background: #6a6a6a; }
-.c3 { background: #a8a8a8; }
-.c4 { background: var(--ink); }
-.telemetry .meta {
-  flex: none;
-  text-align: right;
+.plinth-links li:first-child .plinth-link {
+  text-transform: none;
+  letter-spacing: 0.04em;
 }
 
 /* ---------------------------------------------------------------- dialogs
    Repositories, Skills and Contact open in a modal dialog (Sheet.tsx): a
-   concrete slab sliding in from the right on wide screens, up from the
-   bottom on narrow ones, bounded by a seam, over the darkened canvas. They
-   leave the same way, linear and quick; transition-behavior lets display
-   and the top layer wait for them. */
+   void slab behind a limestone pier, from the right on wide screens and
+   from the bottom on narrow ones. They snap in. */
 
 .sheet {
-  --from: 0 1rem;
   margin: auto 0 0;
   width: 100%;
   max-width: 100%;
@@ -538,50 +367,20 @@ body {
   overflow-y: auto;
   overscroll-behavior: contain;
   border: 0;
-  border-top: 1px solid var(--seam);
+  border-top: var(--pier) solid var(--limestone);
   padding: 0;
-  background: var(--slab);
-  color: var(--ink);
-  opacity: 1;
-  translate: 0 0;
-  transition:
-    opacity 120ms linear,
-    translate 120ms linear,
-    overlay 120ms allow-discrete,
-    display 120ms allow-discrete;
-  &:not([open]) {
-    opacity: 0;
-    translate: var(--from);
-  }
-  @starting-style {
-    &[open] {
-      opacity: 0;
-      translate: var(--from);
-    }
-  }
+  background: var(--void);
+  color: var(--limestone);
   &::backdrop {
-    background: rgb(8 8 8 / 0.8);
-    transition:
-      background-color 120ms linear,
-      overlay 120ms allow-discrete,
-      display 120ms allow-discrete;
-  }
-  &:not([open])::backdrop {
-    background: rgb(8 8 8 / 0);
-  }
-  @starting-style {
-    &[open]::backdrop {
-      background: rgb(8 8 8 / 0);
-    }
+    background: rgb(17 17 16 / 0.85);
   }
   @media (width >= 48rem) {
-    --from: 1.5rem 0;
     margin: 0 0 0 auto;
     width: min(44rem, 100vw - 4rem);
     height: 100dvh;
     max-height: 100dvh;
     border-top: 0;
-    border-left: 1px solid var(--seam);
+    border-left: var(--pier) solid var(--limestone);
   }
 }
 .sheet-head {
@@ -593,33 +392,33 @@ body {
   justify-content: space-between;
   gap: 1.5rem;
   padding: 1.25rem 1.25rem 1rem;
-  border-bottom: 1px solid var(--seam);
-  background: var(--slab);
+  border-bottom: 1px solid var(--limestone);
+  background: var(--void);
   @media (width >= 40rem) {
     padding: 1.75rem 2rem 1.25rem;
   }
 }
 .sheet-title {
+  font-family: var(--font-display);
   font-weight: 900;
-  font-size: clamp(2.5rem, 2rem + 2vw, 4rem);
-  line-height: 0.88;
-  letter-spacing: -0.045em;
+  font-size: clamp(3rem, 2.4rem + 2.4vw, 4.75rem);
+  line-height: 0.85;
   text-transform: uppercase;
   overflow-wrap: break-word;
+  filter: url(#xerox);
 }
 .sheet-sub {
-  margin-top: 0.5rem;
-  font-family: var(--font-mono);
+  margin-top: 0.75rem;
   font-size: 0.75rem;
-  letter-spacing: 0.08em;
+  font-weight: 500;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--ash);
 }
 .sheet-h3 {
+  font-family: var(--font-display);
   font-weight: 900;
-  font-size: 1.75rem;
-  line-height: 0.88;
-  letter-spacing: -0.045em;
+  font-size: 2.25rem;
+  line-height: 0.85;
   text-transform: uppercase;
 }
 .sheet-body {
@@ -629,32 +428,32 @@ body {
   }
 }
 
-/* Close: a square-cut key that inverts, like the rail's rows. */
+/* Close: a stamped plate that inverts. */
 .key {
   display: inline-flex;
   min-height: 2.5rem;
   flex: none;
   align-items: center;
   padding-inline: 0.875rem;
-  border: 1px solid var(--ink);
-  font-family: var(--font-mono);
+  border: 1px solid var(--limestone);
   font-size: 0.75rem;
-  letter-spacing: 0.08em;
+  font-weight: 500;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   transition:
     background-color var(--snap),
     color var(--snap);
   &:hover,
   &:focus-visible {
-    background: var(--ink);
-    color: var(--canvas);
+    background: var(--limestone);
+    color: var(--void);
   }
 }
 
 /* Repositories: GitHub's totals, then the languages by bytes. */
 .totals {
   display: grid;
-  border-top: 1px solid var(--seam);
+  border-top: 1px solid var(--limestone);
   @media (width >= 40rem) {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
@@ -663,27 +462,26 @@ body {
     flex-direction: column;
     gap: 0.5rem;
     padding: 1rem 0;
-    border-bottom: 1px solid var(--seam);
+    border-bottom: 1px solid var(--limestone);
     @media (width >= 40rem) {
       padding: 1rem 1rem 1rem 0;
       & + div {
         padding-left: 1rem;
-        border-left: 1px solid var(--seam);
+        border-left: 1px solid var(--limestone);
       }
     }
   }
   dt {
-    font-family: var(--font-mono);
     font-size: 0.75rem;
-    letter-spacing: 0.08em;
+    font-weight: 500;
+    letter-spacing: 0.12em;
     text-transform: uppercase;
-    color: var(--ash);
   }
   dd {
+    font-family: var(--font-display);
     font-weight: 900;
-    font-size: 2.5rem;
-    line-height: 0.88;
-    letter-spacing: -0.045em;
+    font-size: 3.25rem;
+    line-height: 0.85;
     font-variant-numeric: tabular-nums;
   }
 }
@@ -697,75 +495,60 @@ body {
   grid-template-columns: 7rem minmax(0, 1fr) 3.5rem;
   align-items: center;
   gap: 1rem;
-  font-family: var(--font-mono);
   font-size: 0.75rem;
-  letter-spacing: 0.08em;
+  font-weight: 500;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
 }
+/* Filled cells solid, empty ones hatched: two inks, no grey. */
 .lang-bar {
   display: flex;
   gap: 2px;
   forced-color-adjust: none;
   i {
     flex: 1;
-    height: 0.625rem;
-    background: var(--seam);
+    height: 0.75rem;
+    background: var(--hatch);
   }
   .on {
-    background: var(--ink);
+    background: var(--limestone);
   }
 }
 
 /* ----------------------------------------------------------------- motion
-   Very little moves, and nothing eases:
-   - rows, the work slab and Close invert in 60ms
-   - the dialogs slide and fade in 120ms, linear
-   - a few telemetry cells blink like a machine at work
-   The motion switch at the foot of the rail stops all of it (the rules at
-   the end), and so does a system that asks for reduced motion. */
-
-.blink {
-  animation: blink 1.6s steps(1, end) infinite;
-  animation-delay: var(--d, 0s);
-}
-@keyframes blink {
-  50% {
-    opacity: 0.3;
-  }
-}
-
-/* The switch: unchecked, nothing moves. Without scripts the switch can't
-   know the system setting, so that stops the motion instead; with them,
-   MotionScript (Motion.tsx) sets the switch from it, and the visitor can
-   turn the motion back on. */
-html:not(:has(#motion:checked)) *,
-html:not(:has(#motion:checked)) *::before,
-html:not(:has(#motion:checked)) *::after,
-html:not(:has(#motion:checked)) *::backdrop {
-  animation: none !important;
-  transition: none !important;
-}
+   Nothing animates. The bays and Close snap in 50ms; a system that asks
+   for reduced motion gets no transitions at all. */
 @media (prefers-reduced-motion: reduce) {
-  html:not([data-js]) *,
-  html:not([data-js]) *::before,
-  html:not([data-js]) *::after,
-  html:not([data-js]) *::backdrop {
-    animation: none !important;
+  *,
+  *::before,
+  *::after {
     transition: none !important;
   }
 }
 
-/* Windows contrast themes: seams become solid system lines, so the grid
-   survives, and inverted rows use the system's highlight. The status mark,
-   the cells and the language bars keep their own colours. */
+/* Windows contrast themes: the print and the photocopy filter go, borders
+   become system lines, and bays use the system's highlight. The stamp and
+   the language bars keep their own colours. */
 @media (forced-colors: active) {
+  .print {
+    display: none;
+  }
+  .xerox,
+  .sheet-title {
+    filter: none;
+  }
   * {
     border-color: CanvasText;
   }
-  .rail-row:hover,
-  .rail-row:focus-visible,
-  .work-link:hover,
-  .work-link:focus-visible,
+  .bay::before,
+  .bay::after {
+    display: none;
+  }
+  .bay {
+    border: 1px solid CanvasText;
+  }
+  .bay:hover,
+  .bay:focus-visible,
   .key:hover,
   .key:focus-visible {
     background: Highlight;

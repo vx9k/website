@@ -1,6 +1,6 @@
 ---
 name: website
-description: Procedures for working on kthread.dev, vx's one-screen portfolio in this repo - building, verifying a change with screenshots and browser checks, updating dependencies, and shipping through a pull request. Use for any change here; for the look itself also load design-system, and for the GitHub numbers load github-data.
+description: Procedures for working on kthread.dev, vx's portfolio, a concrete facade, in this repo - building, verifying a change with screenshots and browser checks, updating dependencies, and shipping through a pull request. Use for any change here; for the look itself also load design-system, and for the GitHub numbers load github-data.
 ---
 
 # Working on kthread.dev
@@ -17,9 +17,10 @@ site is small enough that subagents only cost context.
   (`src/app/index.md/route.ts`), the JSON-LD (in `page.tsx`), the metadata
   (`layout.tsx`) and the share image (`opengraph-image.tsx`) all read from
   them, so a new field usually needs all of them updated.
-- The screen: `src/components/site/Frame.tsx` (rail and slabs),
-  `Telemetry.tsx`, `Sheet.tsx` (dialogs), `Motion.tsx` (the switch).
-  Tokens, layout and motion: `src/app/globals.css`.
+- The facade: `src/components/site/Frame.tsx` (the lintel, the plinth,
+  and the print SVG: grit and the photocopy filter), `page.tsx` (the
+  monolith and the colonnade of bays), `Sheet.tsx` (dialogs). Inks,
+  layout and the snap: `src/app/globals.css`.
 - Headers and CSP: `public/_headers`, its script hashes filled in by
   `scripts/csp.mjs` after `next build`. The `/` Worker: `src/worker.ts`.
 
@@ -27,7 +28,7 @@ site is small enough that subagents only cost context.
 
 `pnpm build` runs `next build` and then `scripts/csp.mjs`. It must pass.
 
-- `csp.mjs` should print a handful of hashes ("5 inline script hashes from
+- `csp.mjs` should print a handful of hashes ("4 inline script hashes from
   3 pages" today). If it reports a line over 2,000 characters, look for
   new inline scripts.
 - If `next build` stops on a Next.js security advisory, update `next` and
@@ -53,11 +54,12 @@ site is small enough that subagents only cost context.
    node check.mjs http://localhost:8787 <scratchpad>/shot
    ```
 
-   It screenshots every size the brief names, fails if the page scrolls
-   at any of them, opens a dialog and checks focus moves to Close, Esc
-   closes it and focus returns, checks the work slab inverts on hover,
-   that the Motion switch stops every animation, remembers it, and starts
-   off under reduced motion, that a missing path gets a 404, and prints
+   It screenshots every size the brief names (the first screen and the
+   whole page), fails if any of them scrolls sideways, opens each dialog
+   from its bay and checks focus moves to Close, Esc closes it and focus
+   returns to the bay, checks a bay floods limestone on hover, that
+   reduced motion leaves no transitions, that a missing path gets a 404,
+   and prints
    every console error (CSP and Trusted Types violations show up there).
 3. Look at the screenshots, all of them, and send vx the ones that show a
    visible change. `firefox --screenshot` catches the page before its

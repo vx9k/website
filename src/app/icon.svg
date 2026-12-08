@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-<!-- The site's mark: VX in bone, cut from a flat vermilion square, drawn as geometry so it needs no font. apple-icon.png is this, at 180px. -->
-<rect width="32" height="32" fill="#d92b2b"/>
-<path d="M3.5 9H7.9L10.3 19.6L12.7 9H17.1L12.5 23.5H8.1Z M16.4 9H20.6L28.5 23.5H24.3Z M24.3 9H28.5L20.6 23.5H16.4Z" fill="#ececec"/>
+<!-- The site's mark: VX in limestone, cut from a flat red square, drawn as geometry so it needs no font. apple-icon.png is this, at 180px. -->
+<rect width="32" height="32" fill="#b82929"/>
+<path d="M3.5 9H7.9L10.3 19.6L12.7 9H17.1L12.5 23.5H8.1Z M16.4 9H20.6L28.5 23.5H24.3Z M24.3 9H28.5L20.6 23.5H16.4Z" fill="#dcd7cd"/>
 </svg>
