@@ -1,6 +1,6 @@
 ---
 name: website
-description: Procedures for working on kthread.dev, vx's portfolio, a concrete facade, in this repo - building, verifying a change with screenshots and browser checks, updating dependencies, and shipping through a pull request. Use for any change here; for the look itself also load design-system, and for the GitHub numbers load github-data.
+description: Procedures for working on kthread.dev, vx's portfolio, a Rationalist facade under a dark sky, in this repo - building, verifying a change with screenshots and browser checks, updating dependencies, and shipping through a pull request. Use for any change here; for the look itself also load design-system, and for the GitHub numbers load github-data.
 ---
 
 # Working on kthread.dev

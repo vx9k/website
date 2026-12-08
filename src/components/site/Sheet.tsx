@@ -6,7 +6,7 @@ import type { ReactNode } from "react";
 export const opens = (id: string) => ({ command: "show-modal", commandfor: id }) as Record<string, string>;
 const closes = (id: string) => ({ command: "close", commandfor: id }) as Record<string, string>;
 
-/** A modal dialog over the page, a concrete slab bounded by a seam: a
+/** A modal dialog over the page, a void slab behind a limestone edge: a
  *  drawer from the right on wide screens, a sheet from the bottom on
  *  narrow ones. The title, a line under it if there is one, and a Close
  *  key, then the content, which scrolls inside the dialog if it's taller

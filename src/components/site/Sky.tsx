@@ -8,8 +8,8 @@ import { useEffect, useRef } from "react";
 //
 // Kept cheap: drawn at a third of the CSS pixels and scaled up without
 // smoothing (the dither's grain), at most 20 frames a second (clouds move
-// slowly), and only while it's on screen and the tab is visible. A system
-// that asks for reduced motion gets one still sky. It's decoration: hidden
+// slowly), and only while it's on screen, the tab is visible and no dialog
+// covers it. A system that asks for reduced motion gets one still sky. It's decoration: hidden
 // from assistive technology, gone in forced colours, and without JavaScript
 // or WebGL the sky is plain void.
 const FRAGMENT = `precision mediump float;
@@ -86,7 +86,8 @@ export default function Sky() {
       gl.drawArrays(gl.TRIANGLES, 0, 6);
     };
     const tick = (now: number) => {
-      if (now - last >= FRAME_MS) {
+      // A modal dialog's backdrop all but hides the sky: hold it still.
+      if (now - last >= FRAME_MS && !document.querySelector("dialog[open]")) {
         last = now;
         draw(now);
       }
@@ -94,8 +95,9 @@ export default function Sky() {
     };
     const update = () => {
       cancelAnimationFrame(frame);
-      if (visible && !document.hidden && !still.matches) frame = requestAnimationFrame(tick);
-      else draw(performance.now());
+      if (!visible || document.hidden) return;
+      if (still.matches) draw(performance.now());
+      else frame = requestAnimationFrame(tick);
     };
 
     const seen = new IntersectionObserver(([entry]) => {
