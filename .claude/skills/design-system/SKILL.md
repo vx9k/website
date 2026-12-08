@@ -38,24 +38,27 @@ and capitals, never tint. A flooded bay redefines `--hatch` in void ink.
 
 ## Faces
 
-- **Jacquard 24** (`--font-mark`), blackletter on a pixel grid: "VX"
-  alone, in the monolith (`min(72vw, 62svh)` on phones, since its VX is
-  about 1.2em wide) and on the lintel (3rem: a multiple of its 24px grid
-  stays crisp).
-- **Pirata One** (`--font-display`), one weight: the skills (`.showcase`), bay
-  titles (vertical, bottom to top), dialog titles, totals. Sentence case,
-  never capitals in a run; `line-height: 0.95` for its descenders.
-  Through `.xerox`. Its V reads as U: never give it "VX" or a capital V.
-- Pirata One has three sizes and no others: `--display-l` (the skills,
-  bay titles, dialog titles, the 404's line; 72px on desktop, 48px on
-  phones), `--display-m` (totals, 48px) and `--display-s` (headings
-  inside a dialog, 36px). All three go through `#xerox`.
-- **Space Grotesk** (`--font-sans`), 400 to 500. Plates (`plate`
-  utility): capitals, 0.75rem, `0.12em` tracking, tabular figures: the
-  lintel's status, serials, figures, labels, plinth links. An address on
-  a plate (email, github.com/…, x.com/…) adds `.address` and keeps its own
-  lowercase. Copy: sentence case, 1rem, links included: no other sizes.
-- The share image reads `src/assets/fonts/`: `jacquard-24.ttf` (subset to
+Two, and only two.
+
+- **Pirata One** (`--font-display`), one weight: the skills
+  (`.showcase`), bay titles (vertical, bottom to top), dialog titles,
+  totals, the 404's line. Sentence case, never capitals in a run;
+  `line-height: 0.95` for its descenders. Through `.xerox`. Its V reads
+  as U: never give it "VX" or a capital V.
+- Pirata One has three sizes and no others: `--display-l` (72px on
+  desktop, 48px on phones), `--display-m` (totals, 48px) and
+  `--display-s` (headings inside a dialog, 36px).
+- **Grenze** (`--font-sans`, and `--font-mark` for VX), variable 100 to
+  900, a roman with blackletter cuts. "VX" at 900: the monolith
+  (`min(64vw, 62svh)` on phones, `min(36vw, 72svh)` from 64rem, since
+  its VX is about 1.35em wide) and the lintel (2.5rem). Plates (`plate`
+  utility): capitals, `--plate` (14px), `0.12em` tracking: the lintel's
+  status, serials, figures, labels, plinth links, Close. Copy: sentence
+  case, `--copy` (17px), links included. Grenze runs small for its size,
+  hence 14 and 17. Figures are lining everywhere (its default is
+  old-style). An address on a plate (email, github.com/..., x.com/...)
+  adds `.address` and keeps its own lowercase.
+- The share image reads `src/assets/fonts/`: `grenze-900.ttf` (subset to
   ASCII plus U+2019 with `pyftsubset`) and `pirata-one.ttf`, unmodified,
   because its licence reserves the name Pirata and a subset counts as a
   modified version.

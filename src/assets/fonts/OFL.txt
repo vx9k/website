@@ -1,5 +1,5 @@
-Jacquard 24 (jacquard-24.ttf, subset to ASCII):
-Copyright 2023 The Soft Type Project Authors (https://github.com/scfried/soft-type-jacquard)
+Grenze Black (grenze-900.ttf, subset to ASCII):
+Copyright 2019, The Grenze Project Authors (https://github.com/Omnibus-Type/Grenze)
 
 Pirata One (pirata-one.ttf, unmodified):
 Copyright (c) 2012, Rodrigo Fuenzalida, Nicolas Massi (www.taip.com.ar / abc.taip.com.ar), with Reserved Font Name 'Pirata'

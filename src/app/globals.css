@@ -25,12 +25,16 @@
   --display-l: clamp(3rem, 1rem + 3.9vw, 4.5rem);
   --display-m: 3rem;
   --display-s: 2.25rem;
+  /* Grenze runs small for its size: plates at 14px, copy at 17px. */
+  --plate: 0.875rem;
+  --copy: 1.0625rem;
 }
 
 @theme inline {
-  --font-mark: var(--font-face-mark), var(--font-face-display), serif;
-  --font-display: var(--font-face-display), "Arial Narrow", serif;
-  --font-sans: var(--font-face-text), "Helvetica Neue", Arial, system-ui, sans-serif;
+  /* The mark is Grenze at its heaviest: Pirata One's V reads as a U. */
+  --font-mark: var(--font-face-text), Georgia, serif;
+  --font-display: var(--font-face-display), Georgia, serif;
+  --font-sans: var(--font-face-text), Georgia, serif;
   --radius-*: initial;
 }
 
@@ -50,10 +54,13 @@
     font-family: var(--font-sans);
     -webkit-text-size-adjust: 100%;
     font-synthesis: none;
+    /* Grenze's default figures are old-style: they'd sink below the
+       capitals on plates. */
+    font-variant-numeric: lining-nums;
   }
 
   body {
-    font-size: 1rem;
+    font-size: var(--copy);
     line-height: 1.5;
   }
 
@@ -75,20 +82,20 @@
 
 /* ------------------------------------------------------------- utilities */
 
-/* Plates: Space Grotesk in capitals, tracked wide, like stamped serials. */
+/* Plates: Grenze in capitals, tracked wide, like stamped serials. */
 @utility plate {
   font-family: var(--font-sans);
-  font-size: 0.75rem;
+  font-size: var(--plate);
   font-weight: 500;
   line-height: 1.5;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: lining-nums tabular-nums;
 }
 
 /* Labels in the dialogs: plates. */
 @utility label {
-  font-size: 0.75rem;
+  font-size: var(--plate);
   font-weight: 500;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -160,9 +167,8 @@ body {
   align-items: center;
   justify-self: start;
   font-family: var(--font-mark);
-  font-weight: 400;
-  /* Jacquard 24 is drawn on a 24px grid: a multiple of it stays crisp. */
-  font-size: 3rem;
+  font-weight: 900;
+  font-size: 2.5rem;
   line-height: 0.85;
 }
 .status {
@@ -207,11 +213,11 @@ body {
 }
 .monolith-name {
   font-family: var(--font-mark);
-  font-weight: 400;
-  font-size: min(72vw, 62svh);
+  font-weight: 900;
+  font-size: min(64vw, 62svh);
   line-height: 0.8;
   @media (width >= 64rem) {
-    font-size: min(46vw, 78svh);
+    font-size: min(36vw, 72svh);
   }
 }
 /* The 404's one line, in the display face. */
@@ -348,7 +354,7 @@ body {
 .bay-spec {
   min-height: 2.7em;
   max-width: 28ch;
-  font-size: 1rem;
+  font-size: var(--copy);
   line-height: 1.35;
 }
 
@@ -433,7 +439,7 @@ body {
 }
 .sheet-sub {
   margin-top: 0.75rem;
-  font-size: 0.75rem;
+  font-size: var(--plate);
   font-weight: 500;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -460,7 +466,7 @@ body {
   align-items: center;
   padding-inline: 0.875rem;
   border: 1px solid var(--limestone);
-  font-size: 0.75rem;
+  font-size: var(--plate);
   font-weight: 500;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -496,7 +502,7 @@ body {
     }
   }
   dt {
-    font-size: 0.75rem;
+    font-size: var(--plate);
     font-weight: 500;
     letter-spacing: 0.12em;
     text-transform: uppercase;
@@ -507,7 +513,7 @@ body {
     font-size: var(--display-m);
     filter: url(#xerox);
     line-height: 0.85;
-    font-variant-numeric: tabular-nums;
+    font-variant-numeric: lining-nums tabular-nums;
   }
 }
 .langs {
@@ -520,7 +526,7 @@ body {
   grid-template-columns: 7rem minmax(0, 1fr) 3.5rem;
   align-items: center;
   gap: 1rem;
-  font-size: 0.75rem;
+  font-size: var(--plate);
   font-weight: 500;
   letter-spacing: 0.12em;
   text-transform: uppercase;
