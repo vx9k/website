@@ -1,15 +1,17 @@
 import type { Metadata, Viewport } from "next";
-import { Big_Shoulders, Space_Grotesk } from "next/font/google";
+import { Jacquard_24, Pirata_One, Space_Grotesk } from "next/font/google";
 import "./globals.css";
 import { site } from "./content";
 
-// Two faces, each with one job, self-hosted by next/font and subset to
-// latin. Big Shoulders, tall and condensed like cast signage, sets the
-// monolith, the statement and the bay titles at 800 to 900; its optical
-// size axis gives the Display cut at large sizes. Space Grotesk sets the
-// plates (capitals, wide tracking) and the copy (sentence case) at 400 to
-// 500. The fallbacks in globals.css stand in until they load.
-const display = Big_Shoulders({ variable: "--font-face-display", subsets: ["latin"], axes: ["opsz"], display: "swap" });
+// Three faces, each with one job, self-hosted by next/font and subset to
+// latin. Jacquard 24, blackletter on a pixel grid, sets the mark: "VX" in
+// the monolith and on the lintel, and nothing else. Pirata One, a narrow
+// modern blackletter, sets the statement and the titles, in sentence case;
+// its X never appears, since none of what it sets has one. Space Grotesk
+// sets the plates (capitals, wide tracking) and the copy (sentence case)
+// at 400 to 500. The fallbacks in globals.css stand in until they load.
+const mark = Jacquard_24({ variable: "--font-face-mark", weight: "400", subsets: ["latin"], display: "swap" });
+const display = Pirata_One({ variable: "--font-face-display", weight: "400", subsets: ["latin"], display: "swap" });
 const text = Space_Grotesk({ variable: "--font-face-text", subsets: ["latin"], display: "swap" });
 
 export const metadata: Metadata = {
@@ -66,7 +68,7 @@ const analyticsToken = process.env.CF_WEB_ANALYTICS_TOKEN;
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en-US" dir="ltr" className={`${display.variable} ${text.variable}`}>
+    <html lang="en-US" dir="ltr" className={`${mark.variable} ${display.variable} ${text.variable}`}>
       <head>
         <script dangerouslySetInnerHTML={{ __html: trustedTypesPolicy }} />
       </head>

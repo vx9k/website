@@ -14,9 +14,9 @@ before moving the direction itself.
 ## Never
 
 Greys or any third ink, rounded corners, soft shadows, soft gradients,
-serif or blackletter faces, monospace, historical motifs (arches,
+serif faces, monospace, Pirata One setting a capital V (it reads as U), historical motifs (arches,
 columns, steles, Roman numerals), occult or genre imagery, drawn
-pictures, generated images, a light theme, eased or animated motion, fake
+pictures, generated images, a light theme, eased motion, any animation but the copier pass, fake
 system serials ("SYS-01 // ..."), taglines. No project listings,
 repository names, location or group name anywhere, metadata and Markdown
 included.
@@ -38,18 +38,22 @@ and capitals, never tint. A flooded bay redefines `--hatch` in void ink.
 
 ## Faces
 
-- **Big Shoulders** (`--font-display`, next/font `Big_Shoulders` with the
-  `opsz` axis, so large sizes get the 72pt Display cut). 800 to 900,
-  capitals, `line-height: 0.85`: the monolith name, the statement, bay
-  titles (vertical, bottom to top), dialog titles, totals. Through
-  `.xerox` at large sizes.
+- **Jacquard 24** (`--font-mark`), blackletter on a pixel grid: "VX"
+  alone, in the monolith (`min(72vw, 62svh)` on phones, since its VX is
+  about 1.2em wide) and on the lintel (3rem: a multiple of its 24px grid
+  stays crisp).
+- **Pirata One** (`--font-display`), one weight: the statement, bay
+  titles (vertical, bottom to top), dialog titles, totals. Sentence case,
+  never capitals in a run; `line-height: 0.95` for its descenders.
+  Through `.xerox`. Its V reads as U: never give it "VX" or a capital V.
 - **Space Grotesk** (`--font-sans`), 400 to 500. Plates (`plate`
   utility): capitals, 0.75rem, `0.12em` tracking, tabular figures: the
   lintel's role and status, serials, figures, labels, plinth links. Copy:
   sentence case, 1rem.
-- The share image reads `src/assets/fonts/big-shoulders-900.ttf` (static
-  900 at opsz 72, subset to ASCII plus U+2019 with `pyftsubset`). Adding
-  a character it needs means redoing the subset.
+- The share image reads `src/assets/fonts/`: `jacquard-24.ttf` (subset to
+  ASCII plus U+2019 with `pyftsubset`) and `pirata-one.ttf`, unmodified,
+  because its licence reserves the name Pirata and a subset counts as a
+  modified version.
 
 ## Structure (top to bottom; the page scrolls, never sideways)
 
@@ -91,6 +95,18 @@ and capitals, never tint. A flooded bay redefines `--hatch` in void ink.
   back to one ink. Use it on display type only; it eats small text.
 - Both are inline SVG (the CSP blocks `data:` images). Forced colours hide
   them.
+
+## The copier pass (`Copier.tsx`)
+
+The one client component and the one animation: a WebGL fragment shader
+behind the monolith (`.copier`, `z-index: -1` in an isolated
+`.monolith`). A light bar sweeps down every 14 seconds, leaving streaks
+and grit; everything is ordered-dithered (8×8 Bayer) into void and
+limestone at half resolution with `image-rendering: pixelated`. The
+dither threshold has a floor (`+.03`) so the glow's tail never prints a
+grey screen of dots. It runs only while on screen and the tab is
+visible, draws one still frame under reduced motion, and is hidden in
+forced colours. Keep its inks in step with `--void` and `--limestone`.
 
 ## Interaction
 

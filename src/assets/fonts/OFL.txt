@@ -1,4 +1,8 @@
-Copyright 2019 The Big Shoulders Project Authors (https://github.com/xotypeco/big_shoulders)
+Jacquard 24 (jacquard-24.ttf, subset to ASCII):
+Copyright 2023 The Soft Type Project Authors (https://github.com/scfried/soft-type-jacquard)
+
+Pirata One (pirata-one.ttf, unmodified):
+Copyright (c) 2012, Rodrigo Fuenzalida, Nicolas Massi (www.taip.com.ar / abc.taip.com.ar), with Reserved Font Name 'Pirata'
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:

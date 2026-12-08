@@ -1,3 +1,4 @@
+import Copier from "@/components/site/Copier";
 import Frame from "@/components/site/Frame";
 import Sheet, { opens } from "@/components/site/Sheet";
 import { bare, bays, contact, intro, site, skills, title } from "./content";
@@ -40,6 +41,7 @@ export default function Home() {
     <>
       <Frame>
         <section className="monolith">
+          <Copier />
           <h1 className="monolith-name xerox">{intro.name}</h1>
           <p className="statement xerox">{intro.lede}</p>
         </section>

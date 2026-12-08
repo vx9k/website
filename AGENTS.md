@@ -15,12 +15,12 @@ The personal site of vx ([github.com/vx9k](https://github.com/vx9k)), live at [k
 ## The brief
 
 - **A facade you scroll down.** vx's choice (December 2026): the page is a full-bleed vertical elevation (`Frame.tsx`, `page.tsx`). The lintel, a limestone bar with the name, the role and the status stamped into it; the monolith, a screen tall, with "VX" at full height and vx's statement beside it (under it on phones); the colonnade, four void bays recessed between limestone piers, each a door: Work (to GitHub), Repositories, Skills, Contact (dialogs); and the plinth, a limestone bar with the email, GitHub, X and source links. The page scrolls; nothing scrolls sideways. The earlier one-screen rule is gone.
-- **Monumental, raw, printed.** After poured-concrete monumental facades, Raster and Fondazione Prada, and the photocopied tape covers of kellersynth and industrial black metal: mass, hard light, and a print that looks copied. Bays are recessed: their lit right wall and floor are drawn as 45-degree hatching, their shadowed walls are solid void (light from the upper left). Display type runs through an SVG photocopy filter (`#xerox`), and toner grit (`#grit`, hard specks blended by difference) covers the page; both are inline SVG in `Frame.tsx`. No historical motifs (arches, columns, steles, Roman numerals), no serifs or blackletter, no occult or genre imagery, no rounded corners anywhere, no soft shadows or soft gradients (the hatching is hard-stop), no drawn pictures, no generated images.
-- **Two faces.** Big Shoulders (Google's merged family; its 72pt optical size is the Display cut) at 800 to 900 in capitals, `line-height: 0.85`: the monolith, the statement, bay titles (running bottom to top), dialog titles and totals, always through `#xerox` at large sizes. Space Grotesk at 400 to 500: plates (capitals, `0.12em` tracking: the lintel, serials, figures, labels) and copy (sentence case). No third face, no monospace.
+- **Monumental, raw, printed.** After poured-concrete monumental facades, Raster and Fondazione Prada, and the photocopied tape covers of kellersynth and industrial black metal: mass, hard light, and a print that looks copied. Bays are recessed: their lit right wall and floor are drawn as 45-degree hatching, their shadowed walls are solid void (light from the upper left). Display type runs through an SVG photocopy filter (`#xerox`), and toner grit (`#grit`, hard specks blended by difference) covers the page; both are inline SVG in `Frame.tsx`. Behind the monolith, the copier pass (`Copier.tsx`, WebGL): a light bar sweeps down every fourteen seconds and leaves streaks and grit, dithered into the two inks. No historical motifs (arches, columns, steles, Roman numerals), no serifs, no occult or genre imagery, no rounded corners anywhere, no soft shadows or soft gradients (the hatching is hard-stop), no drawn pictures, no generated images.
+- **Three faces, after the tape covers.** vx's choice (December 2026). Jacquard 24, blackletter on a pixel grid, sets the mark alone: "VX" in the monolith and on the lintel (at a multiple of 24px where it's small, so it stays crisp). Pirata One, a narrow modern blackletter, sets the statement, bay titles (running bottom to top), dialog titles and totals, in sentence case (blackletter capitals aren't drawn to run together), through `#xerox`. Its V reads as a U, so it must never set "VX" or any capital V. Space Grotesk at 400 to 500: plates (capitals, `0.12em` tracking: the lintel, serials, figures, labels) and copy (sentence case). No fourth face, no monospace.
 - **Two inks and a stamp.** Dark only, no theme switch. Void `#111110` and limestone `#DCD7CD`, nothing between: no greys, so secondary text is limestone too, set smaller. Red `#B82929` is a stamp, a small square beside the status and each bay's serial, never text (3.1:1 on void). Hover and focus flood a bay with limestone, void ink, in 50ms linear. Every colour is a token in `globals.css`. The mark is VX in limestone cut from a red square (`src/app/icon.svg`, rendered at 180px as `apple-icon.png` with `rsvg-convert`).
 - **No project listings, no location, no group.** vx's choice: the page lists no projects, names no repositories, no place and not Poopware Laboratories, in visible copy, metadata, JSON-LD or the Markdown. Work is one bay that opens github.com/vx9k; the Repositories dialog shows only GitHub's totals and the languages by bytes.
 - **Plain copy.** No taglines, no fake system serials ("SYS-01 // ..."), no genre wording. The statement is vx's own sentence; each bay has one plain line and a plate of real figures.
-- **Motion: none, but for the snap.** Nothing animates. The bays and Close invert in 50ms linear; a system that asks for reduced motion gets no transitions at all. There's no Motion switch any more, and nothing is stored on the visitor's device.
+- **Motion: the copier pass and the snap.** The copier pass is the one thing that moves, and only while the monolith is on screen and the tab is visible; a system that asks for reduced motion gets one still frame of it, and without JavaScript or WebGL the monolith is plain void. The bays and Close invert in 50ms linear, with no transitions under reduced motion. There's no Motion switch, and nothing is stored on the visitor's device.
 - **Fast and accessible.** Static, small, usable without JavaScript (the dialogs open with invoker commands), WCAG 2.2 AA.
 
 ## Commands
@@ -63,7 +63,7 @@ There are no tests. Verify a change by building, serving `out/` (`pnpm wrangler 
 src/worker.ts         runs for "/" only: Markdown for Accept: text/markdown, else the HTML
 src/app/
   layout.tsx          <html>, fonts, metadata, viewport, the Trusted Types policy, the skip link, the analytics beacon
-  page.tsx            the monolith, the colonnade of bays, the dialogs, and its JSON-LD
+  page.tsx            the monolith (with the copier pass), the colonnade of bays, the dialogs, and its JSON-LD
   not-found.tsx       exported as 404.html, in the same frame
   content.ts          everything the page says: the name, role, status and statement, the bays' lines, skills, contact, links
   github.ts           the GitHub data's types and helpers (dates as "16 Nov 2026", plurals)
@@ -73,14 +73,15 @@ src/app/
   opengraph-image.tsx, sitemap.ts, manifest.ts, icon.svg, apple-icon.png
 src/data/github.json  what scripts/github.mjs last read from GitHub; written by the daily workflow, not by hand
 src/components/site/  Frame (the lintel, the plinth, and the print: grit and the photocopy filter),
-                      Sheet (the dialog frame and the invoker-command helpers)
-src/assets/fonts/     Big Shoulders 900 (72pt), subset to ASCII, for the share image, with its OFL licence
+                      Sheet (the dialog frame and the invoker-command helpers),
+                      Copier (the copier pass behind the monolith: WebGL, the one client component)
+src/assets/fonts/     Jacquard 24 (subset to ASCII) and Pirata One (unmodified: its licence reserves the name), for the share image, with the OFL licence
 public/_headers, public/_redirects
 scripts/csp.mjs       after next build: hashes the inline scripts into the CSP
 scripts/github.mjs    refreshes src/data/github.json from the GitHub API (run daily by .github/workflows/github-data.yml)
 ```
 
-The page is server components rendering static markup, with no client components. Keep it that way: add `"use client"` only where a browser API or event handler needs it. The only inline script of the site's own is the Trusted Types policy in `layout.tsx`, hashed into the CSP like Next's.
+The page is server components rendering static markup, with one client component: `Copier.tsx`, which needs WebGL. Keep it that way: add `"use client"` only where a browser API or event handler needs it. The only inline script of the site's own is the Trusted Types policy in `layout.tsx`, hashed into the CSP like Next's.
 
 ## Content rules
 
@@ -99,11 +100,11 @@ Target WCAG 2.2 AA, checked at phone and desktop widths:
 - Dialogs are modal: opening one moves focus to its Close button, focus stays inside until it closes, and closing returns it to the bay that opened it. Every button that opens one has `aria-haspopup="dialog"`.
 - Text at 4.5:1: limestone and void are 13.2:1 both ways, and nothing else is text. The grit is sparse enough to leave it readable; keep it so. Check at 1440×900, 1366×768, 1920×1080, 768×1024, 390×844 and 375×667: no sideways scroll at any of them.
 - Targets at least 24px. Images get real `alt` text describing what they show; decorative ones get `alt=""`.
-- `prefers-reduced-motion` removes every transition. Forced colours (Windows contrast themes) drop the print and the photocopy filter, draw bays with a system border and the system highlight, and let the stamps and language bars keep their colours (`forced-color-adjust: none`).
+- `prefers-reduced-motion` removes every transition. Forced colours (Windows contrast themes) drop the print, the copier pass and the photocopy filter, draw bays with a system border and the system highlight, and let the stamps and language bars keep their colours (`forced-color-adjust: none`).
 
 ## Performance
 
-The site is static and small; keep it that way. Runtime dependencies are Next and React, nothing else. Fonts are self-hosted by `next/font`; the share image, which `next/og` draws without it, reads Big Shoulders' static 900 instance at its 72pt optical size, subset to ASCII, from `src/assets/fonts/` (with its OFL licence). The grit and the photocopy filter are inline SVG filters, a few hundred bytes; there are no images on the page, and `next/image` optimisation isn't available in a static export anyway. No analytics beyond Cloudflare Web Analytics, and no trackers or third-party embeds, without the owner's say-so (see the CSP below). Prefer CSS to JavaScript for motion; no animation libraries.
+The site is static and small; keep it that way. Runtime dependencies are Next and React, nothing else. Fonts are self-hosted by `next/font`; the share image, which `next/og` draws without it, reads Jacquard 24 (subset to ASCII) and Pirata One (whole, since a subset would be a modified version of a font with a reserved name) from `src/assets/fonts/` (with its OFL licence). The grit and the photocopy filter are inline SVG filters, a few hundred bytes; there are no images on the page, and `next/image` optimisation isn't available in a static export anyway. No analytics beyond Cloudflare Web Analytics, and no trackers or third-party embeds, without the owner's say-so (see the CSP below). Prefer CSS to JavaScript for motion; no animation libraries.
 
 ## Security headers
 
