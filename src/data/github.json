@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-07",
+  "generated": "2026-12-08",
   "user": "vx9k",
   "org": "poopware-laboratories",
   "repos": [
@@ -11,8 +11,8 @@
       "description": "💩 A poop-themed terminal that is anything but crap: a fast, lightweight, hardware-accelerated terminal emulator in Rust for Linux, macOS and FreeBSD, with its own Vulkan renderer, tabs, themes, Sixel and kitty graphics, the kitty keyboard protocol, shell integration, SIMD parsing and its own font engine.",
       "language": "Rust",
       "stars": 6,
-      "commits": 418,
-      "pushed": "2026-12-07",
+      "commits": 431,
+      "pushed": "2026-12-08",
       "fork": false,
       "release": {
         "tag": "v26.12.1",
@@ -41,8 +41,8 @@
       "description": "Source for kthread.dev: a static Next.js + Tailwind portfolio served from Cloudflare Workers",
       "language": "TypeScript",
       "stars": 0,
-      "commits": 82,
-      "pushed": "2026-12-06",
+      "commits": 85,
+      "pushed": "2026-12-08",
       "fork": false,
       "release": null
     },
@@ -129,19 +129,19 @@
       }
     }
   ],
-  "commits": 962,
+  "commits": 978,
   "languages": [
     {
       "name": "Rust",
-      "share": 49.7
+      "share": 50.1
     },
     {
       "name": "C",
-      "share": 32
+      "share": 31.8
     },
     {
       "name": "Zig",
-      "share": 11.3
+      "share": 11.2
     },
     {
       "name": "Python",
@@ -165,8 +165,8 @@
     }
   ],
   "calendar": {
-    "total": 1872,
-    "end": "2026-12-07",
+    "total": 1905,
+    "end": "2026-12-08",
     "weeks": [
       [
         0,
@@ -638,7 +638,8 @@
       ],
       [
         2,
-        2
+        2,
+        1
       ]
     ]
   }
