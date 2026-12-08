@@ -1,5 +1,5 @@
-import { contact, intro, products, site, skills, title } from "../content";
-import { day, github, statsFor } from "../github";
+import { contact, intro, site, skills, title, work } from "../content";
+import { day, github } from "../github";
 
 // The page as Markdown, for agents: src/worker.ts serves it at "/" to
 // requests that ask for text/markdown, and it's also at /index.md. It's
@@ -7,42 +7,19 @@ import { day, github, statsFor } from "../github";
 export const dynamic = "force-static";
 
 function markdown() {
-  const lines = [
-    `# ${site.title}`,
-    "",
-    intro.status,
-    "",
-    intro.line,
-    "",
-    `${intro.lede} ${intro.lab.role} of [${intro.lab.name}](${intro.lab.href}).`,
-    "",
-    `## ${title("work")}`,
-  ];
+  const lines = [`# ${site.title}`, "", intro.status, "", intro.lede, "", `## ${title("work")}`, "", `${work.line} <${site.github}>`];
 
-  for (const p of products) {
-    lines.push("", `### ${p.name}`, "", `${p.kind}. ${p.summary}`);
-    if (p.notes.length) lines.push("", ...p.notes.map((note) => `- ${note}`));
-    // The facts as one paragraph with hard line breaks, so they don't run
-    // into the notes' list above them.
-    const facts = [
-      ...(p.group ? [`Made at: [${p.group.name}](${p.group.href}), ${p.group.role}`] : []),
-      `Built with: ${p.stack.join(", ")}`,
-      `Status: ${p.status}`,
-      `License: ${p.license}`,
-      `Repository: <${p.repo}>`,
-    ];
-    const live = statsFor(p.repo);
-    if (live) facts.push(`On GitHub: ${live.commits} commits by vx, ${live.stars} stars, last pushed ${day(live.pushed)}`);
-    if (live?.release) facts.push(`Latest release: [${live.release.tag}](${live.release.url})`);
-    if (p.live) facts.push(`Live: [${p.live.label}](${p.live.href})`);
-    lines.push("", facts.join("\\\n"));
-    for (const img of p.images ?? []) lines.push("", `![${img.alt}](${site.url}${img.src}-${img.widths.at(-1)}.webp)`);
-  }
-
-  lines.push("", `## ${title("repos")}`, "", `Every public repository vx has committed to, refreshed from GitHub on ${day(github.generated)}.`, "");
-  for (const r of github.repos)
-    lines.push(`- [${r.name}](${r.url})${r.description ? `: ${r.description}` : ""} (${r.language ?? "no language"}, ${r.commits} commits by vx, ${r.stars} stars)`);
-  if (github.calendar) lines.push("", `${github.calendar.total} contributions on GitHub in the year to ${day(github.calendar.end)}.`);
+  lines.push(
+    "",
+    `## ${title("repos")}`,
+    "",
+    `Refreshed from GitHub on ${day(github.generated)}.`,
+    "",
+    `- Commits: ${github.commits.toLocaleString("en-US")}`,
+    `- Public repositories: ${github.repos.length}`,
+  );
+  if (github.calendar) lines.push(`- Contributions in the year to ${day(github.calendar.end)}: ${github.calendar.total.toLocaleString("en-US")}`);
+  lines.push("", "Languages, by bytes of code:", "", ...github.languages.map((l) => `- ${l.name}: ${l.share.toFixed(1)}%`));
 
   lines.push("", `## ${title("skills")}`);
   for (const g of skills) lines.push("", `### ${g.group}`, "", ...g.items.map((item) => `- ${item}`));

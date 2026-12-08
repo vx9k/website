@@ -1,51 +1,60 @@
 import type { ReactNode } from "react";
-import Lamps from "./Lamps";
+import { bare, contact, intro, site } from "@/app/content";
 import { MotionScript, MotionToggle } from "./Motion";
-import { Needle, Texture } from "./Paint";
 
-/** The one screen every page is, laid out like a 1960s Aeroflot poster.
+/** The one screen every page is: a rail on the left and the slabs beside it.
  *
- *  Above, the painted field: the wordmark and the header on it, and the
- *  slogan (the page's h1) resting at its foot. Across the middle, the lamp
- *  bar: vx's contribution calendar as a mainframe console's lamp row.
- *  Below, the paper strip: the poster's band of plain paper, here holding
- *  the page's content. The field takes whatever height is left, so the
- *  whole thing is one screen at every size.
- *
- *  The only text on the paint is the header and the slogan, in the
- *  field's ink, kept clear of the needle on every layout. */
-export default function Frame({ slogan, nav, children }: { slogan: ReactNode; nav?: ReactNode; children: ReactNode }) {
+ *  The rail is the structure: the wordmark, the status and the dialogs'
+ *  buttons at its head, the motion switch and the ways to reach vx at its
+ *  foot, bounded by one vertical seam. Under 64rem it folds into a bar
+ *  across the top (the head) and one across the bottom (the foot), and the
+ *  slabs stack between them. The slabs take whatever height is left, so the
+ *  whole thing is one screen at every size. */
+export default function Frame({ nav, children }: { nav?: ReactNode; children: ReactNode }) {
   return (
     <div className="frame">
-      <div className="field">
-        <div aria-hidden className="field-paint">
-          <Texture />
-        </div>
-        <header className="field-head">
-          <a href="/" className="wordmark" aria-label="vx, home">
-            VX
+      <header className="rail-head">
+        <div className="brand">
+          <a href="/" className="wordmark" aria-label={`${site.name}, home`}>
+            {intro.name}
           </a>
-          <nav aria-label="More">
-            <ul className="nav">
-              {nav}
-              <li>
-                <MotionToggle />
-              </li>
-            </ul>
-          </nav>
-        </header>
-        <MotionScript />
-        <div aria-hidden className="needle-box">
-          <Needle />
+          <p className="status">
+            <span aria-hidden className="status-mark" />
+            {intro.status}
+          </p>
         </div>
-        <h1 className="slogan">{slogan}</h1>
-      </div>
+        {nav && (
+          <nav aria-label="More">
+            <ul className="rail-nav">{nav}</ul>
+          </nav>
+        )}
+      </header>
 
-      <Lamps />
-
-      <main id="main" tabIndex={-1} className="strip focus:outline-none">
+      <main id="main" tabIndex={-1} className="slabs focus:outline-none">
         {children}
       </main>
+
+      <footer className="rail-foot">
+        <MotionToggle />
+        <MotionScript />
+        <ul className="reach">
+          <li>
+            <a href={`mailto:${contact.email}`} className="reach-link">
+              {contact.email}
+            </a>
+          </li>
+          <li>
+            <a href={site.github} className="reach-link">
+              {bare(site.github)}
+            </a>
+          </li>
+          <li>
+            <a href={site.x} className="reach-link">
+              {bare(site.x)}
+            </a>
+          </li>
+        </ul>
+      </footer>
     </div>
   );
 }

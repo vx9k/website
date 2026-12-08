@@ -7,10 +7,10 @@
  *  instead (the data-js rule in globals.css). */
 export function MotionToggle() {
   return (
-    <label className="navlink cursor-pointer gap-2.5">
+    <label className="switch-row">
+      Motion
       <input id="motion" type="checkbox" role="switch" defaultChecked className="sr-only" />
       <span aria-hidden className="switch" />
-      Motion
     </label>
   );
 }

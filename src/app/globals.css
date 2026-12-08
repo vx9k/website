@@ -1,102 +1,51 @@
 @import "tailwindcss" source("..");
 
 /* ---------------------------------------------------------------- palette
-   The page is a 1960s Aeroflot poster with an ES EVM console's lamps laid
-   across it. Two themes, following the system. Dark is the poster as it
-   was printed: night paint above, cream paper below. Light prints it the
-   other way round: cream paint with ultramarine, and an ink strip. Text
-   sits on the paint only as the header and the slogan; everything else is
-   on the strip, the lamp bar or a dialog, all solid.
+   Industrial brutalist, one theme: flat matte obsidian, concrete slabs,
+   bone ink, ash for metadata, 1px seams, and vermilion only for the status
+   mark. No gradients, no shadows, no rounded corners anywhere.
 
-   Contrast, dark: --on-field 15.8:1 on --field; --strip-ink 13.4:1 on
-   --strip, --muted 6.1:1, --signal 5.5:1; --on-chip 6.3:1 on --chip;
-   --lamp-ink 9.6:1 on --console. Light: --on-field 13.4:1 on --field;
-   --strip-ink 13.4:1 on --strip, --muted 9.1:1, --signal 5.6:1. The year
-   is 104px or more and decorative. The paint's darkest and lightest steps
-   are measured behind the slogan in both themes. */
+   Contrast: --ink 16.9:1 on --canvas, 15.9:1 on --slab, 14.7:1 on
+   --slab-2; --ash 5.8:1 on --canvas, 5.4:1 on --slab, 5.0:1 on --slab-2
+   (the spec's #7A7A7A falls under 4.5:1 on the slabs, so ash is a step
+   lighter). Inverted rows put --canvas on --ink, 16.9:1. --signal is
+   4.1:1 on --canvas: enough for a mark (3:1), never used for text. */
 
 :root {
-  color-scheme: light dark;
-  --gutter: clamp(1rem, 4.4vw, 4rem);
-  --ease: cubic-bezier(0.16, 1, 0.3, 1);
-
-  /* light: the poster printed on cream, with an ink strip */
-  --field: oklch(91.8% 0.028 87);
-  --on-field: oklch(23.2% 0.062 273);
-  --strip: oklch(23.2% 0.062 273);
-  --strip-ink: oklch(91.8% 0.028 87);
-  --muted: oklch(81% 0.035 273);
-  --rule: oklch(91.8% 0.028 87 / 20%);
-  --signal: oklch(68.5% 0.206 33);
-  --chip: oklch(50% 0.182 30);
-  --on-chip: oklch(97% 0.01 85);
-  --year: oklch(68.5% 0.206 33);
-  --console: oklch(18.2% 0.006 264);
-  --lamp-ink: oklch(80% 0.03 80);
-  --lamp-0: oklch(30% 0.034 62);
-  --lamp-1: oklch(44.7% 0.089 53);
-  --lamp-2: oklch(58.9% 0.131 50);
-  --lamp-3: oklch(72.5% 0.153 58);
-  --lamp-4: oklch(79.7% 0.156 66);
-  --paint-wash: oklch(45% 0.14 268);
-  --paint-wash-o: 0.2;
-  --paint-brush: oklch(42% 0.15 268);
-  --paint-brush-o: 0.55;
-  --paint-grain: oklch(35% 0.04 80);
-  --paint-grain-o: 0.22;
-  --paint-star: transparent;
-  --paint-needle: oklch(33.1% 0.136 270);
-  --paint-cheatline: oklch(50% 0.182 30);
-  --paint-band: oklch(55.9% 0.158 268);
-  --paint-streak: oklch(33.1% 0.136 270);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    /* dark: the night poster on cream paper */
-    --field: oklch(19.1% 0.064 272);
-    --on-field: oklch(95.7% 0.007 261);
-    --strip: oklch(91.8% 0.028 87);
-    --strip-ink: oklch(23.2% 0.062 273);
-    --muted: oklch(45% 0.047 259);
-    --rule: oklch(23.2% 0.062 273 / 18%);
-    --signal: oklch(50% 0.182 30);
-    --year: oklch(56% 0.208 29);
-    --paint-wash: oklch(33.1% 0.136 270);
-    --paint-wash-o: 1;
-    --paint-brush: oklch(58% 0.15 268);
-    --paint-brush-o: 1;
-    --paint-grain: oklch(72% 0.1 268);
-    --paint-grain-o: 0.3;
-    --paint-star: oklch(96.8% 0.041 90);
-    --paint-needle: oklch(95.7% 0.007 261);
-    --paint-cheatline: oklch(56% 0.208 29);
-    --paint-band: oklch(55.9% 0.158 268);
-    --paint-streak: oklch(69.6% 0.107 267);
-  }
+  color-scheme: dark;
+  --canvas: #080808;
+  --slab: #121212;
+  --slab-2: #1a1a1a;
+  --ink: #ececec;
+  --ash: #8a8a8a;
+  --seam: #262626;
+  --signal: #d92b2b;
+  --pad: clamp(1rem, 2.8vw, 2.5rem);
+  --rail: 17.5rem;
+  /* Mechanical: state changes snap, they don't ease. */
+  --snap: 60ms linear;
 }
 
 @theme inline {
-  /* Antonio for the slogans and titles, Golos Text for everything you
-     read, Michroma for the wordmark (next/font's variables, layout.tsx),
-     each with a fallback of its own build. */
-  --font-display: var(--font-face-display), "Arial Narrow", "Roboto Condensed", sans-serif;
-  --font-sans: var(--font-face-body), system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-wordmark: var(--font-face-wordmark), "Arial Black", sans-serif;
-
-  --color-muted: var(--muted);
+  --font-sans: var(--font-face-sans), "Helvetica Neue", Arial, system-ui, sans-serif;
+  --font-mono: var(--font-face-mono), ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --color-ash: var(--ash);
+  --radius-*: initial;
 }
 
 /* ------------------------------------------------------------------ base */
 
 @layer base {
-  * {
-    border-color: var(--rule);
+  *,
+  *::before,
+  *::after {
+    border-color: var(--seam);
+    border-radius: 0;
   }
 
   html {
-    background-color: var(--strip);
-    color: var(--strip-ink);
+    background: var(--canvas);
+    color: var(--ink);
     font-family: var(--font-sans);
     -webkit-text-size-adjust: 100%;
     font-synthesis: none;
@@ -104,17 +53,19 @@
 
   body {
     font-size: 1rem;
-    line-height: 1.55;
+    line-height: 1.5;
   }
 
   ::selection {
-    background: var(--chip);
-    color: var(--on-chip);
+    background: var(--ink);
+    color: var(--canvas);
   }
 
+  /* Sharp and the same everywhere; outline takes no space, so focus never
+     shifts the layout. */
   :focus-visible {
-    outline: 2px solid currentColor;
-    outline-offset: 3px;
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
   }
 
   button {
@@ -124,42 +75,55 @@
 
 /* ------------------------------------------------------------- utilities */
 
-/* Labels for metadata: the text face a step smaller, sentence case,
-   muted, with figures of one width. */
-@utility label {
-  font-size: 0.875rem;
-  line-height: 1.4;
+/* Metadata: mono, capitals, tracked, with figures of one width. */
+@utility meta {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  line-height: 1.6;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   font-variant-numeric: tabular-nums;
-  color: var(--muted);
 }
 
-/* The skip link: the strip's colours reversed, over whatever it lands on. */
+/* Labels in the dialogs: metadata, in ash. */
+@utility label {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ash);
+}
+
+/* The skip link: bone on obsidian reversed, over whatever it lands on. */
 @utility skip {
   position: fixed;
   top: 0.75rem;
   left: 0.75rem;
   z-index: 10;
   padding: 0.5rem 1rem;
-  background: var(--strip-ink);
-  color: var(--strip);
+  background: var(--ink);
+  color: var(--canvas);
 }
 
-/* Text links: underlined, the underline thickening on hover. */
+/* Text links: a 1px underline that goes solid on hover. */
 @utility link {
   text-decoration-line: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 0.25em;
   text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
-  transition: text-decoration-color 200ms var(--ease);
+  transition: text-decoration-color var(--snap);
   &:hover {
     text-decoration-color: currentColor;
   }
 }
 
 /* ------------------------------------------------------------------ frame
-   One screen (Frame.tsx): the field takes what's left above the lamp bar
-   and the strip. Nothing scrolls but a dialog; zoomed text may, as WCAG's
-   reflow rule needs, so overflow is never locked. */
+   One screen (Frame.tsx). From 64rem: the rail on the left, its head above
+   its foot, bounded by one seam; the slabs fill the rest. Below: the head
+   is a bar across the top, the foot one across the bottom, and the slabs
+   stack between. The beam takes what height is left. Nothing scrolls but a
+   dialog; zoomed text may, as WCAG's reflow rule needs, so overflow is
+   never locked. */
 
 html,
 body {
@@ -167,415 +131,219 @@ body {
 }
 
 .frame {
-  display: flex;
-  min-height: 100dvh;
-  flex-direction: column;
-}
-
-.field {
-  position: relative;
-  isolation: isolate;
   display: grid;
-  flex: 1 1 auto;
-  min-height: 15rem;
-  grid-template-areas: "head" "needle" "slogan";
-  grid-template-rows: auto minmax(3rem, 1fr) auto;
-  gap: 0.5rem;
-  overflow: hidden;
-  padding: 0.75rem var(--gutter) 1.25rem;
-  background: var(--field);
-  color: var(--on-field);
+  min-height: 100dvh;
+  grid-template-areas: "head" "main" "foot";
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
   @media (width >= 64rem) {
-    grid-template-areas: "head head" "space needle" "slogan needle";
-    grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
-    grid-template-rows: auto minmax(0, 1fr) auto;
-    column-gap: 2rem;
-    padding-bottom: 1.75rem;
+    grid-template-areas: "head main" "foot main";
+    grid-template-columns: var(--rail) minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
   }
 }
-.field-paint {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  forced-color-adjust: none;
-}
-.texture {
-  width: 100%;
-  height: 100%;
-}
-.flood-wash {
-  flood-color: var(--paint-wash);
-  flood-opacity: var(--paint-wash-o);
-}
-.flood-brush {
-  flood-color: var(--paint-brush);
-  flood-opacity: var(--paint-brush-o);
-}
-.flood-grain {
-  flood-color: var(--paint-grain);
-  flood-opacity: var(--paint-grain-o);
-}
 
-.field-head {
+.rail-head {
   grid-area: head;
+  border-bottom: 1px solid var(--seam);
+  @media (width >= 64rem) {
+    border-bottom: 0;
+    border-right: 1px solid var(--seam);
+  }
+}
+.brand {
   display: flex;
-  min-height: 3rem;
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
+  padding: 0.75rem var(--pad);
+  border-bottom: 1px solid var(--seam);
+  @media (width >= 64rem) {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    padding: 0;
+  }
 }
 .wordmark {
   display: inline-flex;
   min-height: 2.75rem;
   align-items: center;
-  font-family: var(--font-wordmark);
-  font-size: clamp(1.125rem, 1rem + 0.6vw, 1.625rem);
-  letter-spacing: 0.12em;
+  font-weight: 900;
+  font-size: 2rem;
+  line-height: 0.88;
+  letter-spacing: -0.045em;
+  @media (width >= 64rem) {
+    padding: 1.25rem 1.5rem 1rem;
+    font-size: 2.75rem;
+    border-bottom: 1px solid var(--seam);
+  }
 }
-.nav {
+.status {
   display: flex;
   align-items: center;
-  gap: clamp(0.75rem, 2vw, 2.25rem);
+  gap: 0.625rem;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  @media (width >= 64rem) {
+    padding: 1rem 1.5rem;
+    font-size: 0.75rem;
+  }
 }
-.nav-wide {
+.status-mark {
+  width: 0.625rem;
+  height: 0.625rem;
+  flex: none;
+  background: var(--signal);
+  forced-color-adjust: none;
+}
+
+/* The dialogs' buttons: full-width rows with an index, three across a
+   phone, stacked in the rail. They invert on hover and focus. */
+.rail-nav {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  @media (width >= 64rem) {
+    grid-template-columns: none;
+  }
+  li + li {
+    border-left: 1px solid var(--seam);
+    @media (width >= 64rem) {
+      border-left: 0;
+    }
+  }
+  li {
+    @media (width >= 64rem) {
+      border-bottom: 1px solid var(--seam);
+    }
+  }
+}
+.rail-row {
+  display: flex;
+  width: 100%;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.5rem var(--pad);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-align: left;
+  transition:
+    background-color var(--snap),
+    color var(--snap);
+  .idx {
+    display: none;
+  }
+  @media (width >= 64rem) {
+    min-height: 3.25rem;
+    padding-inline: 1.5rem;
+    font-size: 0.75rem;
+    .idx {
+      display: inline;
+    }
+  }
+  &:hover,
+  &:focus-visible {
+    background: var(--ink);
+    color: var(--canvas);
+    .idx {
+      color: var(--canvas);
+    }
+  }
+  &:focus-visible {
+    outline-offset: -4px;
+    outline-color: var(--canvas);
+  }
+}
+.idx {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  color: var(--ash);
+  font-variant-numeric: tabular-nums;
+}
+
+.rail-foot {
+  grid-area: foot;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem 1.5rem;
+  padding: 0.5rem var(--pad);
+  border-top: 1px solid var(--seam);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  @media (width >= 64rem) {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    justify-content: flex-end;
+    gap: 0;
+    padding: 0;
+    border-right: 1px solid var(--seam);
+    font-size: 0.75rem;
+  }
+}
+.reach {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.25rem;
+  @media (width >= 64rem) {
+    flex-direction: column;
+    gap: 0.125rem;
+    padding: 1rem 1.5rem 1.25rem;
+  }
+}
+/* The address is long; on phones, the foot shows GitHub and X, and the
+   address stays one tap away in Contact. */
+.reach li:first-child {
   display: none;
   @media (width >= 40rem) {
     display: list-item;
   }
 }
-/* The header's links and buttons: the text face, underlined in red on
-   hover like the cheatline. */
-.navlink {
+.reach-link {
   display: inline-flex;
-  min-height: 2.75rem;
+  min-height: 1.5rem;
   align-items: center;
-  font-size: 0.9375rem;
-  border-bottom: 2px solid transparent;
-  transition: border-color 150ms var(--ease);
-  &:hover {
-    border-color: var(--paint-cheatline);
-  }
-}
-
-.needle-box {
-  position: relative;
-  grid-area: needle;
-  min-height: 0;
-  overflow: hidden;
-  forced-color-adjust: none;
-}
-/* Out of the flow, so the drawing fills its box and never sizes it. */
-.needle-svg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-
-/* The slogan: Antonio in capitals, as large as the field allows, resting
-   at its foot. */
-.slogan {
-  grid-area: slogan;
-  align-self: end;
-  min-width: 0;
-  max-width: 16ch;
-  font-family: var(--font-display);
-  font-size: clamp(2.5rem, min(11vw, 8.5dvh), 4.5rem);
-  font-weight: 700;
-  line-height: 1;
-  text-transform: uppercase;
-  text-wrap: balance;
-  overflow-wrap: break-word;
-  @media (width >= 64rem) {
-    font-size: clamp(3.5rem, min(7.4vw, 13dvh), 8.5rem);
-  }
-}
-
-/* The lamp bar: a week a column, the newest on the right. */
-.lampbar {
-  display: flex;
-  align-items: center;
-  gap: clamp(0.75rem, 2vw, 1.5rem);
-  padding: 0.625rem var(--gutter);
-  background: var(--console);
-  color: var(--lamp-ink);
-  forced-color-adjust: none;
-}
-.lamps {
-  display: flex;
-  flex: 1 1 auto;
-  min-width: 0;
-  justify-content: flex-end;
-  gap: 3px;
-  overflow: hidden;
-  /* Where the whole year fits, it spans the bar. */
-  @media (width >= 64rem) {
-    justify-content: space-between;
-  }
-}
-.lamp-week {
-  display: grid;
-  flex: none;
-  gap: 3px;
-}
-.lamp {
-  display: block;
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: var(--lamp-0);
-  @media (width >= 48rem) and (height >= 44rem) {
-    width: 7px;
-    height: 7px;
-  }
-}
-.l1 { background: var(--lamp-1); }
-.l2 { background: var(--lamp-2); }
-.l3 { background: var(--lamp-3); }
-.l4 { background: var(--lamp-4); }
-.lamp-caption {
-  flex: none;
-  max-width: 11rem;
-  font-size: 0.8125rem;
-  line-height: 1.3;
-  strong {
-    display: block;
-    font-family: var(--font-display);
-    font-size: 1.5rem;
-    line-height: 1.05;
-    color: var(--lamp-4);
-    font-variant-numeric: tabular-nums;
-  }
-  @media (width < 40rem) {
-    max-width: 8.5rem;
-    font-size: 0.75rem;
-  }
-}
-
-/* The paper strip: who vx is, the work and the year. */
-.strip {
-  display: grid;
-  grid-template-areas: "work colophon";
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 1rem clamp(1.5rem, 3vw, 3rem);
-  padding: 1rem var(--gutter) 1.25rem;
-  background: var(--strip);
-  color: var(--strip-ink);
-  @media (height >= 50rem) {
-    grid-template-areas: "about about" "work colophon";
-  }
-  @media (width >= 48rem) {
-    grid-template-areas: "about about" "work colophon";
-    padding-block: 1.25rem 1.5rem;
-  }
-  @media (width >= 64rem) {
-    grid-template-areas: "about work colophon";
-    grid-template-columns: minmax(0, 4fr) minmax(0, 7fr) auto;
-  }
-}
-.about {
-  grid-area: about;
-  display: none;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.625rem;
-  @media (height >= 50rem), (width >= 48rem) {
-    display: flex;
-  }
-}
-/* On the 404 page, the only thing in the strip. */
-.strip > .about:only-child {
-  display: flex;
-  grid-column: 1 / -1;
-}
-.status {
-  padding: 0.125rem 0.5rem;
-  background: var(--chip);
-  color: var(--on-chip);
-  font-size: 0.875rem;
-  font-weight: 600;
-}
-.lede {
-  max-width: 42ch;
-  font-size: 1.0625rem;
-  text-wrap: pretty;
-}
-.reach {
-  display: none;
-  flex-wrap: wrap;
-  gap: 0.25rem 1.5rem;
-  font-size: 0.9375rem;
-  @media (width >= 64rem) {
-    display: flex;
-  }
-}
-
-.work {
-  grid-area: work;
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  gap: 0.5rem;
-}
-.strip-title {
-  font-family: var(--font-display);
-  font-size: 1.5rem;
-  font-weight: 700;
-  line-height: 1;
-  text-transform: uppercase;
-  @media (width >= 64rem) and (height >= 44rem) {
-    font-size: 1.875rem;
-  }
-}
-/* The work as a poster's programme: numbered entries, two columns where
-   there's room. Each opens its product's drawer. */
-.programme {
-  display: grid;
-  column-gap: 2rem;
-  @media (width >= 48rem) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-.entry {
-  display: grid;
-  width: 100%;
-  min-height: 2.5rem;
-  grid-template-columns: 2rem minmax(0, 1fr) auto;
-  align-items: baseline;
-  column-gap: 0.75rem;
-  padding: 0.375rem 0.5rem;
-  margin-inline: -0.5rem;
-  border-top: 1px solid var(--rule);
-  text-align: left;
-  transition:
-    background-color 150ms steps(2, end),
-    color 150ms steps(2, end);
-  &:hover,
-  &:focus-visible {
-    background: var(--chip);
-    color: var(--on-chip);
-    .entry-n,
-    .entry-kind,
-    .entry-fig {
-      color: var(--on-chip);
-    }
-  }
-  &:focus-visible {
-    outline-offset: 0;
-  }
-}
-/* Short phones: the entries close up a little so the strip fits. */
-@media (height < 42rem) {
-  .entry {
-    min-height: 2.25rem;
-    padding-block: 0.25rem;
-  }
-}
-.entry-n {
-  font-family: var(--font-display);
-  font-size: 1.125rem;
-  line-height: 1;
-  color: var(--signal);
-  font-variant-numeric: tabular-nums;
-}
-.entry-name {
-  min-width: 0;
-  font-family: var(--font-display);
-  font-size: 1.25rem;
-  font-weight: 700;
-  line-height: 1.1;
-  text-transform: uppercase;
-  @media (width >= 64rem) and (height >= 44rem) {
-    font-size: 1.5rem;
-  }
-}
-.entry-kind {
-  display: none;
-  margin-top: 0.125rem;
-  font-family: var(--font-sans);
-  font-size: 0.8125rem;
-  font-weight: 400;
-  line-height: 1.3;
+  color: var(--ash);
   text-transform: none;
-  color: var(--muted);
-  @media (width >= 48rem) {
-    display: block;
-  }
-}
-.entry-fig {
-  display: none;
-  font-size: 0.8125rem;
-  color: var(--muted);
-  font-variant-numeric: tabular-nums;
-  @media (width >= 80rem) {
-    display: block;
-  }
-}
-
-/* The poster's stacked date: the year in red, a star at its shoulder. */
-.colophon {
-  grid-area: colophon;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 0.75rem;
-  forced-color-adjust: none;
-}
-.year {
-  position: relative;
-  display: grid;
-  font-family: var(--font-display);
-  font-size: clamp(2.75rem, min(6.5vw, 11dvh), 6.5rem);
-  font-weight: 700;
-  line-height: 0.84;
-  color: var(--year);
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-}
-.year-star {
-  position: absolute;
-  top: 0;
-  left: -0.32em;
-  width: 0.24em;
-  fill: currentColor;
-}
-.colophon-site {
-  display: none;
-  font-family: var(--font-wordmark);
-  font-size: 0.75rem;
-  @media (width >= 64rem) {
-    display: block;
-  }
-}
-
-/* --------------------------------------------------------------- controls */
-
-/* A key cap, for Close: the console's white keys. */
-.key {
-  display: inline-flex;
-  min-height: 2.5rem;
-  flex: none;
-  align-items: center;
-  padding-inline: 0.875rem;
-  border: 1px solid currentColor;
-  border-bottom-width: 3px;
-  font-size: 0.875rem;
-  font-weight: 600;
-  transition: translate 120ms steps(2, end);
-  &:active {
-    translate: 0 1px;
+  transition: color var(--snap);
+  &:hover {
+    color: var(--ink);
   }
 }
 
 /* The motion switch: a square track and knob, drawn with borders so it
    stays visible in forced colours. The checkbox itself is visually
    hidden, and its focus ring moves to the track. */
+.switch-row {
+  display: flex;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.75rem;
+  cursor: pointer;
+  @media (width >= 64rem) {
+    justify-content: space-between;
+    padding: 0 1.5rem;
+    border-bottom: 1px solid var(--seam);
+    border-top: 1px solid var(--seam);
+  }
+}
 .switch {
   position: relative;
   display: inline-block;
-  width: 1.75rem;
-  height: 1rem;
-  border: 1.5px solid currentColor;
+  width: 1.875rem;
+  height: 0.875rem;
+  border: 1px solid currentColor;
   &::after {
     content: "";
     position: absolute;
@@ -583,29 +351,213 @@ body {
     left: 2px;
     width: 0.5rem;
     height: 0.5rem;
-    border: 4px solid currentColor;
-    transition: translate 160ms steps(2, end);
+    border: 4px solid var(--ash);
+    box-sizing: border-box;
+    transition: translate var(--snap);
   }
 }
 :checked + .switch::after {
-  translate: 0.7rem 0;
-  border-color: var(--paint-cheatline);
+  translate: 1rem 0;
+  border-color: var(--ink);
 }
 :focus-visible + .switch {
-  outline: 2px solid currentColor;
-  outline-offset: 3px;
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+/* ------------------------------------------------------------------ slabs */
+
+.slabs {
+  grid-area: main;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto auto auto;
+  min-width: 0;
+}
+
+/* The beam: the name edge to edge, the role under it, resting on the
+   seam. The name sizes to the width and to the height, whichever runs out
+   first, so short screens keep their slabs. */
+.beam-slab {
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 1rem var(--pad) clamp(1rem, 3dvh, 2.25rem);
+}
+.beam {
+  display: flex;
+  flex-direction: column;
+  font-weight: 900;
+  line-height: 0.88;
+  letter-spacing: -0.045em;
+  text-transform: uppercase;
+  overflow-wrap: break-word;
+}
+/* With the rail beside it the beam has less width, so it scales by less. */
+.beam-name {
+  font-size: clamp(4.5rem, min(26vw, 22dvh), 14rem);
+  @media (width >= 64rem) {
+    font-size: clamp(4.5rem, min(13vw, 22dvh), 14rem);
+  }
+  margin-left: -0.04em;
+}
+.beam-role {
+  font-size: clamp(2rem, min(5.4vw, 9dvh), 5.75rem);
+  text-wrap: balance;
+}
+
+.lede-slab {
+  padding: clamp(1rem, 2.6dvh, 1.75rem) var(--pad);
+  border-top: 1px solid var(--seam);
+  background: var(--slab);
+  font-size: clamp(1.0625rem, 0.9rem + 0.6vw, 1.375rem);
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  text-wrap: pretty;
+  /* The slab spans the width; the line keeps a readable measure. */
+  padding-right: max(var(--pad), calc(100% - 36ch));
+}
+
+/* The work: one slab, the whole of it a link to GitHub. It inverts on
+   hover and focus like a relay closing. */
+.work-slab {
+  border-top: 1px solid var(--seam);
+}
+.work-link {
+  display: grid;
+  grid-template-areas: "title meta";
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: end;
+  gap: 1rem;
+  padding: clamp(1rem, 2.6dvh, 1.75rem) var(--pad);
+  transition:
+    background-color var(--snap),
+    color var(--snap);
+  .idx {
+    display: none;
+  }
+  @media (width >= 48rem) {
+    grid-template-areas: "idx title meta";
+    grid-template-columns: 4rem minmax(0, 1fr) minmax(0, 22rem);
+    gap: 1.5rem;
+    .idx {
+      display: block;
+      grid-area: idx;
+      align-self: start;
+    }
+  }
+  &:hover,
+  &:focus-visible {
+    background: var(--ink);
+    color: var(--canvas);
+    .idx,
+    .text-ash {
+      color: var(--canvas);
+    }
+    .tag {
+      border-color: var(--canvas);
+    }
+  }
+  &:focus-visible {
+    outline-offset: -4px;
+    outline-color: var(--canvas);
+  }
+}
+.work-title {
+  grid-area: title;
+  font-weight: 900;
+  font-size: clamp(3.5rem, min(8vw, 12dvh), 7.5rem);
+  line-height: 0.88;
+  letter-spacing: -0.045em;
+  text-transform: uppercase;
+}
+.work-meta {
+  grid-area: meta;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.5rem;
+  text-align: right;
+  @media (width >= 48rem) {
+    align-items: flex-start;
+    text-align: left;
+  }
+}
+.tags {
+  display: none;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  @media (width >= 48rem) {
+    display: flex;
+  }
+}
+.tag {
+  padding: 0 0.4375rem;
+  border: 1px solid var(--seam);
+}
+
+/* The telemetry: the contribution calendar as square cells. */
+.telemetry {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+  padding: clamp(0.75rem, 2dvh, 1.25rem) var(--pad);
+  border-top: 1px solid var(--seam);
+  background: var(--slab);
+  color: var(--ash);
+  strong {
+    font-weight: 500;
+    color: var(--ink);
+  }
+}
+.cells {
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  justify-content: flex-end;
+  gap: 2px;
+  overflow: hidden;
+  forced-color-adjust: none;
+  @media (width >= 64rem) {
+    justify-content: flex-start;
+  }
+}
+.cell-week {
+  display: grid;
+  flex: none;
+  gap: 2px;
+}
+.cell {
+  display: block;
+  width: 5px;
+  height: 5px;
+  background: var(--seam);
+  @media (width >= 48rem) and (height >= 44rem) {
+    width: 7px;
+    height: 7px;
+  }
+}
+.c1 { background: #3d3d3d; }
+.c2 { background: #6a6a6a; }
+.c3 { background: #a8a8a8; }
+.c4 { background: var(--ink); }
+.telemetry .meta {
+  flex: none;
+  text-align: right;
 }
 
 /* ---------------------------------------------------------------- dialogs
-   Each product, Repositories, Skills and Contact open in a modal dialog
-   (Sheet.tsx), cut from the strip's paper with the cheatline's red along
-   its top: a sheet rising from the bottom on narrow screens, a drawer
-   sliding in from the right on wide ones, over the darkened poster. They
-   leave the same way; transition-behavior lets display and the top layer
-   wait for them. */
+   Repositories, Skills and Contact open in a modal dialog (Sheet.tsx): a
+   concrete slab sliding in from the right on wide screens, up from the
+   bottom on narrow ones, bounded by a seam, over the darkened canvas. They
+   leave the same way, linear and quick; transition-behavior lets display
+   and the top layer wait for them. */
 
 .sheet {
-  --from: 0 2rem;
+  --from: 0 1rem;
   margin: auto 0 0;
   width: 100%;
   max-width: 100%;
@@ -613,17 +565,17 @@ body {
   overflow-y: auto;
   overscroll-behavior: contain;
   border: 0;
-  border-top: 6px solid var(--paint-cheatline);
+  border-top: 1px solid var(--seam);
   padding: 0;
-  background: var(--strip);
-  color: var(--strip-ink);
+  background: var(--slab);
+  color: var(--ink);
   opacity: 1;
   translate: 0 0;
   transition:
-    opacity 220ms var(--ease),
-    translate 360ms var(--ease),
-    overlay 360ms allow-discrete,
-    display 360ms allow-discrete;
+    opacity 120ms linear,
+    translate 120ms linear,
+    overlay 120ms allow-discrete,
+    display 120ms allow-discrete;
   &:not([open]) {
     opacity: 0;
     translate: var(--from);
@@ -635,34 +587,28 @@ body {
     }
   }
   &::backdrop {
-    background: oklch(12% 0.04 272 / 0.72);
+    background: rgb(8 8 8 / 0.8);
     transition:
-      background-color 360ms var(--ease),
-      overlay 360ms allow-discrete,
-      display 360ms allow-discrete;
+      background-color 120ms linear,
+      overlay 120ms allow-discrete,
+      display 120ms allow-discrete;
   }
   &:not([open])::backdrop {
-    background: oklch(12% 0.04 272 / 0);
+    background: rgb(8 8 8 / 0);
   }
   @starting-style {
     &[open]::backdrop {
-      background: oklch(12% 0.04 272 / 0);
+      background: rgb(8 8 8 / 0);
     }
   }
   @media (width >= 48rem) {
-    --from: 3rem 0;
+    --from: 1.5rem 0;
     margin: 0 0 0 auto;
-    width: min(46rem, 100vw - 4rem);
+    width: min(44rem, 100vw - 4rem);
     height: 100dvh;
     max-height: 100dvh;
     border-top: 0;
-    border-left: 6px solid var(--paint-cheatline);
-  }
-
-  /* Screenshots rise in one after another once it's open. */
-  &[open] .shot {
-    animation: rise 600ms var(--ease) both;
-    animation-delay: calc(var(--i, 0) * 90ms + 160ms);
+    border-left: 1px solid var(--seam);
   }
 }
 .sheet-head {
@@ -674,22 +620,34 @@ body {
   justify-content: space-between;
   gap: 1.5rem;
   padding: 1.25rem 1.25rem 1rem;
-  border-bottom: 1px solid var(--rule);
-  background: var(--strip);
+  border-bottom: 1px solid var(--seam);
+  background: var(--slab);
   @media (width >= 40rem) {
     padding: 1.75rem 2rem 1.25rem;
   }
 }
 .sheet-title {
-  font-family: var(--font-display);
-  font-size: clamp(2rem, 1.6rem + 1.6vw, 3rem);
-  font-weight: 700;
-  line-height: 1;
+  font-weight: 900;
+  font-size: clamp(2.5rem, 2rem + 2vw, 4rem);
+  line-height: 0.88;
+  letter-spacing: -0.045em;
   text-transform: uppercase;
   overflow-wrap: break-word;
 }
 .sheet-sub {
-  color: var(--muted);
+  margin-top: 0.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ash);
+}
+.sheet-h3 {
+  font-weight: 900;
+  font-size: 1.75rem;
+  line-height: 0.88;
+  letter-spacing: -0.045em;
+  text-transform: uppercase;
 }
 .sheet-body {
   padding: 1.5rem 1.25rem 2.5rem;
@@ -698,39 +656,62 @@ body {
   }
 }
 
-/* The Repositories dialog: a ledger of everything vx has committed to. */
-.ledger {
-  display: flex;
-  flex-direction: column;
-}
-.ledger-row {
-  display: grid;
-  gap: 0.75rem 2rem;
-  padding-block: 1rem;
-  border-top: 1px solid var(--rule);
-  @media (width >= 40rem) {
-    grid-template-columns: minmax(0, 1fr) auto;
+/* Close: a square-cut key that inverts, like the rail's rows. */
+.key {
+  display: inline-flex;
+  min-height: 2.5rem;
+  flex: none;
+  align-items: center;
+  padding-inline: 0.875rem;
+  border: 1px solid var(--ink);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transition:
+    background-color var(--snap),
+    color var(--snap);
+  &:hover,
+  &:focus-visible {
+    background: var(--ink);
+    color: var(--canvas);
   }
 }
-.ledger-name {
-  font-family: var(--font-display);
-  font-size: 1.375rem;
-  font-weight: 700;
-  line-height: 1.1;
-  text-transform: uppercase;
-}
-.ledger-facts {
+
+/* Repositories: GitHub's totals, then the languages by bytes. */
+.totals {
   display: grid;
-  grid-template-columns: repeat(4, auto);
-  gap: 0 1.25rem;
-  align-content: start;
-  font-variant-numeric: tabular-nums;
+  border-top: 1px solid var(--seam);
+  @media (width >= 40rem) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  div {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 1rem 0;
+    border-bottom: 1px solid var(--seam);
+    @media (width >= 40rem) {
+      padding: 1rem 1rem 1rem 0;
+      & + div {
+        padding-left: 1rem;
+        border-left: 1px solid var(--seam);
+      }
+    }
+  }
   dt {
-    font-size: 0.8125rem;
-    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ash);
   }
   dd {
-    font-size: 0.9375rem;
+    font-weight: 900;
+    font-size: 2.5rem;
+    line-height: 0.88;
+    letter-spacing: -0.045em;
+    font-variant-numeric: tabular-nums;
   }
 }
 .langs {
@@ -743,7 +724,10 @@ body {
   grid-template-columns: 7rem minmax(0, 1fr) 3.5rem;
   align-items: center;
   gap: 1rem;
-  font-size: 0.9375rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 .lang-bar {
   display: flex;
@@ -752,79 +736,20 @@ body {
   i {
     flex: 1;
     height: 0.625rem;
-    background: color-mix(in oklch, var(--strip-ink) 14%, transparent);
+    background: var(--seam);
   }
   .on {
-    background: var(--signal);
+    background: var(--ink);
   }
 }
 
 /* ----------------------------------------------------------------- motion
-   Everything moves in CSS:
-   - the field, lamp bar and strip step in, and the strip's contents rise
-   - the needle climbs into place on load, then cruises along its line
-   - the stars twinkle, and a few lamps blink like a console at work
-   - entries fill red on hover, and the dialogs slide in
-   Only transform, translate and opacity move. The motion switch in the
-   header stops all of it (the rules at the end), and so does a system
-   that asks for reduced motion. */
-
-.field,
-.lampbar,
-.strip {
-  animation: panel-in 520ms steps(6, end) both;
-}
-.lampbar {
-  animation-delay: 80ms;
-}
-.strip {
-  animation-delay: 140ms;
-}
-@keyframes panel-in {
-  from {
-    opacity: 0;
-  }
-}
-
-.rise {
-  animation: rise 700ms var(--ease) both;
-  animation-delay: calc(var(--i, 0) * 70ms + 260ms);
-}
-@keyframes rise {
-  from {
-    opacity: 0;
-    translate: 0 0.75rem;
-  }
-}
-
-/* The needle climbs in along its line (30 degrees: 2 across for each 1
-   up, near enough), then drifts forward and back. */
-.needle {
-  animation:
-    climb 1100ms var(--ease) 200ms both,
-    cruise 7s ease-in-out 1300ms infinite alternate;
-}
-@keyframes climb {
-  from {
-    opacity: 0;
-    translate: -120px 0;
-  }
-}
-@keyframes cruise {
-  to {
-    translate: 16px 0;
-  }
-}
-
-.twinkle {
-  animation: twinkle 3.4s steps(2, end) infinite;
-  animation-delay: var(--d, 0s);
-}
-@keyframes twinkle {
-  50% {
-    opacity: 0.25;
-  }
-}
+   Very little moves, and nothing eases:
+   - rows, the work slab and Close invert in 60ms
+   - the dialogs slide and fade in 120ms, linear
+   - a few telemetry cells blink like a machine at work
+   The motion switch at the foot of the rail stops all of it (the rules at
+   the end), and so does a system that asks for reduced motion. */
 
 .blink {
   animation: blink 1.6s steps(1, end) infinite;
@@ -832,7 +757,7 @@ body {
 }
 @keyframes blink {
   50% {
-    opacity: 0.35;
+    opacity: 0.3;
   }
 }
 
@@ -857,10 +782,20 @@ html:not(:has(#motion:checked)) *::backdrop {
   }
 }
 
-/* Windows contrast themes: hairlines become solid system lines, so the
-   structure survives; the paint, lamps and year keep their own colours. */
+/* Windows contrast themes: seams become solid system lines, so the grid
+   survives, and inverted rows use the system's highlight. The status mark,
+   the cells and the language bars keep their own colours. */
 @media (forced-colors: active) {
   * {
     border-color: CanvasText;
+  }
+  .rail-row:hover,
+  .rail-row:focus-visible,
+  .work-link:hover,
+  .work-link:focus-visible,
+  .key:hover,
+  .key:focus-visible {
+    background: Highlight;
+    color: HighlightText;
   }
 }

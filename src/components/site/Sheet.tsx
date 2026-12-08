@@ -6,12 +6,11 @@ import type { ReactNode } from "react";
 export const opens = (id: string) => ({ command: "show-modal", commandfor: id }) as Record<string, string>;
 const closes = (id: string) => ({ command: "close", commandfor: id }) as Record<string, string>;
 
-/** A modal dialog over the page, cut from the poster's paper strip: a
+/** A modal dialog over the page, a concrete slab bounded by a seam: a
  *  drawer from the right on wide screens, a sheet from the bottom on
- *  narrow ones, with the red rule of the cheatline along its top. The
- *  title, a line under it if there is one, and a Close button, then the
- *  content, which scrolls inside the dialog if it's taller than the
- *  screen. Esc closes it, and so does a click outside it where the
+ *  narrow ones. The title, a line under it if there is one, and a Close
+ *  key, then the content, which scrolls inside the dialog if it's taller
+ *  than the screen. Esc closes it, and so does a click outside it where the
  *  browser supports closedby. Opening it focuses the Close button. */
 export default function Sheet({ id, title, sub, children }: { id: string; title: string; sub?: string; children: ReactNode }) {
   return (
