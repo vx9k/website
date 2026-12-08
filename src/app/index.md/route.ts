@@ -1,12 +1,10 @@
-import { contact, intro, products, sections, site, skills } from "../content";
+import { contact, intro, products, site, skills, title } from "../content";
 import { day, github, statsFor } from "../github";
 
 // The page as Markdown, for agents: src/worker.ts serves it at "/" to
 // requests that ask for text/markdown, and it's also at /index.md. It's
 // written from the same content as the page, so the two can't drift.
 export const dynamic = "force-static";
-
-const title = (id: (typeof sections)[number]["id"]) => sections.find((s) => s.id === id)!.title;
 
 function markdown() {
   const lines = [

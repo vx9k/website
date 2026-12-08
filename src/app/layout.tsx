@@ -77,10 +77,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       <body className="min-h-dvh antialiased">
         {/* Out of the layout until it has focus. */}
-        <a
-          href="#main"
-          className="fixed top-3 left-3 z-10 bg-foreground px-4 py-2 text-background not-focus:sr-only"
-        >
+        <a href="#main" className="skip not-focus:sr-only">
           Skip to content
         </a>
         {children}
