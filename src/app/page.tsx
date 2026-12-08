@@ -2,8 +2,8 @@ import type { CSSProperties } from "react";
 import Frame from "@/components/site/Frame";
 import ProjectDialog from "@/components/site/ProjectDialog";
 import Sheet, { opens } from "@/components/site/Sheet";
-import { contact, intro, products, site, skills } from "./content";
-import { day, github, statsFor, year } from "./github";
+import { bare, contact, intro, products, site, skills, title } from "./content";
+import { day, github, plural, statsFor, year } from "./github";
 
 // Structured data for search engines: vx, and the products as vx's work
 // (or, for group work, the group's, with vx as a contributor).
@@ -40,7 +40,6 @@ const jsonLd = JSON.stringify({
 
 // The order things rise in on load (.rise in globals.css).
 const order = (i: number) => ({ "--i": i }) as CSSProperties;
-const plural = (n: number, one: string) => `${n.toLocaleString("en-US")} ${one}${n === 1 ? "" : "s"}`;
 
 // One screen: the slogan on the paint, the lamp bar, and on the paper strip
 // who vx is, the work as a numbered programme, and the year. Everything
@@ -54,17 +53,17 @@ export default function Home() {
           <>
             <li className="nav-wide">
               <button type="button" {...opens("repos")} aria-haspopup="dialog" className="navlink">
-                Repositories
+                {title("repos")}
               </button>
             </li>
             <li>
               <button type="button" {...opens("skills")} aria-haspopup="dialog" className="navlink">
-                Skills
+                {title("skills")}
               </button>
             </li>
             <li>
               <button type="button" {...opens("contact")} aria-haspopup="dialog" className="navlink">
-                Contact
+                {title("contact")}
               </button>
             </li>
           </>
@@ -103,7 +102,7 @@ export default function Home() {
 
         <section aria-labelledby="work-title" className="work">
           <h2 id="work-title" className="strip-title rise" style={order(2)}>
-            Work
+            {title("work")}
           </h2>
           <ol className="programme">
             {products.map((p, i) => {
@@ -135,7 +134,7 @@ export default function Home() {
             <span>{year.slice(0, 2)}</span>
             <span>{year.slice(2)}</span>
           </div>
-          <p className="colophon-site">kthread.dev</p>
+          <p className="colophon-site">{bare(site.url)}</p>
         </div>
       </Frame>
 
@@ -143,7 +142,7 @@ export default function Home() {
         <ProjectDialog key={p.id} product={p} />
       ))}
 
-      <Sheet id="repos" title="Repositories" sub={`Refreshed from GitHub on ${day(github.generated)}`}>
+      <Sheet id="repos" title={title("repos")} sub={`Refreshed from GitHub on ${day(github.generated)}`}>
         <div className="flex flex-col gap-10">
           <p className="max-w-[60ch] text-muted text-pretty">
             Every public repository I’ve committed to, on my profile and at {intro.lab.name}, with my commits in each. A workflow reads them from GitHub every day.
@@ -202,7 +201,7 @@ export default function Home() {
         </div>
       </Sheet>
 
-      <Sheet id="skills" title="Skills" sub="What I work with">
+      <Sheet id="skills" title={title("skills")} sub="What I work with">
         <dl className="grid gap-8 sm:grid-cols-2">
           {skills.map((g) => (
             <div key={g.group} className="flex flex-col gap-2">
@@ -215,7 +214,7 @@ export default function Home() {
         </dl>
       </Sheet>
 
-      <Sheet id="contact" title="Contact" sub={contact.heading}>
+      <Sheet id="contact" title={title("contact")} sub={contact.heading}>
         <p className="max-w-[52ch] text-muted text-pretty">{contact.body}</p>
         <ul className="mt-6 flex flex-col gap-3 text-lg">
           <li>
@@ -225,12 +224,12 @@ export default function Home() {
           </li>
           <li>
             <a href={site.github} className="link inline-flex min-h-6 items-center">
-              github.com/vx9k
+              {bare(site.github)}
             </a>
           </li>
           <li>
             <a href={site.x} className="link inline-flex min-h-6 items-center">
-              x.com/vx9000k
+              {bare(site.x)}
             </a>
           </li>
           <li className="text-base text-muted">

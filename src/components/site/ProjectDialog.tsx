@@ -1,9 +1,7 @@
 import type { CSSProperties } from "react";
 import type { Product } from "@/app/content";
-import { day, statsFor } from "@/app/github";
+import { day, plural, statsFor } from "@/app/github";
 import Sheet from "./Sheet";
-
-const plural = (n: number, one: string) => `${n.toLocaleString("en-US")} ${one}${n === 1 ? "" : "s"}`;
 
 /** One product, in the drawer its entry in the strip opens: what it is, a
  *  few specifics, the facts (group, stack, status, licence, and what
@@ -69,14 +67,12 @@ export default function ProjectDialog({ product: p }: { product: Product }) {
             <li>
               <a href={p.repo} className="link inline-flex min-h-6 items-center">
                 Repository<span className="sr-only"> for {p.name}</span>
-                
               </a>
             </li>
             {p.live && (
               <li>
                 <a href={p.live.href} className="link inline-flex min-h-6 items-center">
                   {p.live.label}
-                  
                 </a>
               </li>
             )}

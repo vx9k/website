@@ -212,3 +212,8 @@ export const sections = [
   { id: "skills", title: "Skills" },
   { id: "contact", title: "Contact" },
 ] as const;
+
+export const title = (id: (typeof sections)[number]["id"]) => sections.find((s) => s.id === id)!.title;
+
+/** "https://github.com/vx9k" as "github.com/vx9k", for link text. */
+export const bare = (url: string) => url.replace(/^https?:\/\//, "");

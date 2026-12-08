@@ -41,5 +41,8 @@ export function day(iso: string | null | undefined) {
   return `${d} ${months[m - 1]} ${y}`;
 }
 
+/** "1 commit", "1,204 commits". */
+export const plural = (n: number, one: string) => `${n.toLocaleString("en-US")} ${one}${n === 1 ? "" : "s"}`;
+
 /** The build's year, for the poster's stacked figures. */
 export const year = String(new Date(github.generated).getUTCFullYear());
