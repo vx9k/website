@@ -1,153 +1,100 @@
 ---
 name: website
-description: How to work on kthread.dev, vx's one-page portfolio in this repo. Use for any change here - adding or updating a product, editing copy, changing a component or style, updating dependencies, verifying a change, or shipping it through a pull request.
+description: Procedures for working on kthread.dev, vx's portfolio, a Rationalist facade under a dark sky, in this repo - building, verifying a change with screenshots and browser checks, updating dependencies, and shipping through a pull request. Use for any change here; for the look itself also load design-system, and for the GitHub numbers load github-data.
 ---
 
 # Working on kthread.dev
 
-`AGENTS.md` holds the rules (brief, content, accessibility, security, code
-style); read it first and let it win over anything here. This skill is the
-procedures: what to run, in what order, and what to check. Do the work in
-this one session; there's no need for subagents on a site this size.
+`AGENTS.md` holds the rules (the brief, content, accessibility, security,
+code style) and wins over anything here. This skill is the procedures:
+what to run, in what order, and what to check. Work in one session; the
+site is small enough that subagents only cost context.
 
 ## Where things are
 
-- Copy and data: `src/app/content.ts`, nothing else. The page
-  (`src/app/page.tsx`), the Markdown version (`src/app/index.md/route.ts`)
-  and the JSON-LD all read from it, so a new field on `Product` usually
-  needs all three updated.
-- One product's dialog: `src/components/site/ProjectDialog.tsx`. The
-  screen: `src/components/site/Frame.tsx`. Tokens and utilities:
+- Copy and data: `src/app/content.ts`. Numbers: `src/data/github.json`
+  through `src/app/github.ts`. The page (`src/app/page.tsx`), the Markdown
+  (`src/app/index.md/route.ts`), the JSON-LD (in `page.tsx`), the metadata
+  (`layout.tsx`) and the share image (`opengraph-image.tsx`) all read from
+  them, so a new field usually needs all of them updated.
+- The scene: `src/components/site/Frame.tsx` (the sky, the steps, the
+  ground with the links, and the grain SVG), `Sky.tsx` (the clouds,
+  WebGL), `page.tsx` (the block: the open frame with its four doors, and
+  the wall with VX), `Sheet.tsx` (dialogs). Inks, layout and the snap:
   `src/app/globals.css`.
-- Headers and CSP: `public/_headers`, filled in by `scripts/csp.mjs` after
-  `next build`. The `/` Worker: `src/worker.ts`.
+- Headers and CSP: `public/_headers`, its script hashes filled in by
+  `scripts/csp.mjs` after `next build`. The `/` Worker: `src/worker.ts`.
 
-## Adding or updating a product
+## Building
 
-1. Read the repository, not memory: `gh api repos/<owner>/<repo>/readme -H
-   'Accept: application/vnd.github.raw'`, the manifest (`Cargo.toml`,
-   `package.json`, `build.zig.zon`, `CMakeLists.txt`), the license and the
-   latest release (`gh api repos/<owner>/<repo>/releases`).
-2. For group work (an org such as Poopware Laboratories), check vx's part
-   with `gh api repos/<owner>/<repo>/contributors` and set `group` with an
-   accurate `role` ("main contributor", "contributor"). Don't list a
-   group's repos that are mostly someone else's work.
-3. Fill the `Product` fields: `summary` is one sentence; `notes` are two or
-   three specifics from the README, one sentence each; `status` uses the
-   repo's own words ("experimental", "early days"); `license` is the SPDX
-   id. Avoid version numbers in `status` for repos that release daily.
-4. Order `products` by how much each says about vx's work.
-5. Screenshots, only from the repo or vx; a product can have a few, the
-   main one first. Download into the scratchpad, look at them, then
-   convert each at 640 and at its own width (up to 1280; never enlarge).
-   Where `avifenc` is missing, ffmpeg's libaom writes AVIF:
+`pnpm build` runs `next build` and then `scripts/csp.mjs`. It must pass.
 
-   ```sh
-   full=$(identify -format %w shot.png)
-   for w in 640 $full; do
-     convert shot.png -filter Lanczos -resize ${w}x /tmp/s$w.png
-     avifenc -q 70 -s 4 /tmp/s$w.png public/work/<id>-$w.avif \
-       || ffmpeg -y -i /tmp/s$w.png -c:v libaom-av1 -still-picture 1 -crf 28 -pix_fmt yuv444p public/work/<id>-$w.avif
-     convert /tmp/s$w.png -quality 82 public/work/<id>-$w.webp
-   done
-   ```
-
-   Add it to `images` with its `widths`, the largest file's `width` and
-   `height`, and `alt` that says what the screenshot shows.
-6. Give it a `kind` of two or three words for its button. The page is one
-   screen: check the buttons still fit at 375 by 667 (see Verifying).
-7. Run new copy past the content rules in `AGENTS.md`: plain, sentence
-   case, no em dashes, no marketing words, only checkable claims. Units
-   like `MB/s` can break at the slash on phones; a word joiner
-   (`MB/⁠s`) keeps them whole.
-8. Update the product list in `AGENTS.md` ("Today's are ...").
+- `csp.mjs` should print a handful of hashes ("4 inline script hashes from
+  3 pages" today). If it reports a line over 2,000 characters, look for
+  new inline scripts.
+- If `next build` stops on a Next.js security advisory, update `next` and
+  `eslint-config-next` together (see Dependencies).
+- `pnpm exec tsc --noEmit` before a build complains about `LayoutProps`:
+  `next build` generates those types. Ignore it, or build first.
+- `pnpm lint` is broken until typescript-eslint supports TypeScript 7.
 
 ## Verifying a change
 
-1. `pnpm build`. It runs `next build` and then `scripts/csp.mjs`.
-   - If `next build` stops with a Next.js security advisory, the installed
-     Next has a known vulnerability: update `next` and
-     `eslint-config-next` together.
-   - `csp.mjs` joins each run of adjacent inline scripts (Next.js's
-     streamed `self.__next_f.push` data) into one before hashing, because
-     how many there are depends on the machine's streams. It should print
-     a handful of hashes; if it ever reports a line over 2,000 characters,
-     look at what new inline scripts the page has gained.
-   - `pnpm exec tsc --noEmit` before a build complains about `LayoutProps`;
-     those types are generated by `next build`, so ignore it.
-2. Look at it. `pnpm wrangler dev` serves `out/` as production does
-   (restart it after each build). For screenshots without a browser
-   session, serve `out/` and use headless Firefox at both widths:
+1. Build, then serve `out/` the way production does:
+   `pnpm wrangler dev --port 8787` (in the background; restart it after
+   every build, since it caches `out/`).
+2. Run `scripts/check.mjs` from this skill with Playwright. Playwright is
+   not a dependency of the site, so install it in the scratchpad and copy
+   the script next to it (ESM resolves `playwright` from the script's own
+   folder):
 
    ```sh
-   python3 -m http.server 8765 -d out &
-   firefox --headless --profile "$(mktemp -d)" --no-remote --window-size=1440,900 --screenshot desk.png http://localhost:8765/
-   firefox --headless --profile "$(mktemp -d)" --no-remote --window-size=390,844 --screenshot phone.png http://localhost:8765/
+   cd <scratchpad> && mkdir -p pw && cd pw && npm init -y >/dev/null
+   npm i playwright && npx playwright install chromium
+   cp <repo>/.claude/skills/website/scripts/check.mjs .
+   node check.mjs http://localhost:8787 <scratchpad>/shot
    ```
 
-   Screenshots are only of the closed page; the dialogs' lazy images
-   load when they open, so open one to check it (Playwright, above).
-   Send vx screenshots of every visible change.
-3. Check `/index.md` reads correctly (`curl localhost:8765/index.md`).
-4. With a real browser and `pnpm wrangler dev`, open `/` and a missing path
-   with the console open: no CSP or Trusted Types errors.
-
-## Changing the design
-
-`AGENTS.md` sets the direction (one screen laid out as a 1960s Aeroflot
-poster: the painted field with the slogan, the lamp bar, the paper strip;
-Antonio, Golos Text and Michroma; motion in CSS with a switch); talk to vx
-before moving away from it. For a design pass, use the `unslop` skill's
-audit and passes, inside the rules in `AGENTS.md`.
-
-The paint is SVG in `src/components/site/Paint.tsx`: `Texture` (washes,
-grain, brush streaks, stars) fills the field, and `Needle` sits in its own
-box (`.needle-box`), beside the slogan from 64rem up and above it below
-that, so the two never cross. Every colour, the filters' included, is a
-token in `globals.css` (`--paint-*`, through `flood-color` and
-`flood-opacity` on the filters), so a colour change is one token per
-theme. Keep the paint flat: noise cut into a few steps of alpha, never a
-gradient. New motion goes in `globals.css`, `transform`, `translate` and
-`opacity` only, and must stop when the Motion switch is off (the rules at
-the end of the file stop every animation and transition).
-
-The lamp bar and each product's numbers come from `src/data/github.json`.
-Don't edit it by hand: run `GITHUB_TOKEN=... node scripts/github.mjs`, or
-let the daily workflow do it.
-
-After any change, check at 1440×900, 1366×768, 1920×1080, 768×1024,
-390×844 and 375×667, in both colour schemes (Playwright's `colorScheme`), with Playwright's Chromium against
-`pnpm wrangler dev`, that:
-
-- the page doesn't scroll (`scrollHeight` equals `innerHeight`)
-- the needle and the slogan don't overlap, and the slogan keeps 4.5:1
-  over the paint behind it in both themes
-- every line of text keeps 4.5:1 over what's rendered behind it: hide the
-  text, screenshot, and compare each line's colour with every pixel in
-  its box, in a separate blank page (the CSP blocks `data:` images)
-- a dialog opens on click, takes focus, closes on Esc and gives focus back
-- the switch stops every animation (`document.getAnimations()` is empty)
-  and stays off after a reload, and starts off under `reducedMotion`
+   It screenshots every size the brief names (the first screen and the
+   whole page), fails if any of them scrolls sideways, opens each dialog
+   from its bay and checks focus moves to Close, Esc closes it and focus
+   returns to the bay, checks a bay floods limestone on hover, that
+   reduced motion leaves no transitions, that a missing path gets a 404,
+   and prints
+   every console error (CSP and Trusted Types violations show up there).
+3. Look at the screenshots, all of them, and send vx the ones that show a
+   visible change. `firefox --screenshot` catches the page before its
+   fonts settle; use Playwright.
+4. `curl localhost:8787/index.md`, and
+   `curl -H 'Accept: text/markdown' localhost:8787/` (the Worker), read
+   correctly.
 
 ## Dependencies
 
-Dependabot opens one PR per package, and each rewrites `pnpm-lock.yaml`,
-so merging them one by one conflicts. Instead, on a branch:
+Dependabot opens one PR per npm package (weekly) and per Action
+(monthly), and each rewrites `pnpm-lock.yaml`, so merging them one by one
+conflicts. Instead, on a branch:
 
 ```sh
+pnpm outdated
 pnpm add next@<v> react@<v> react-dom@<v>          # react and react-dom always match
-pnpm add -D eslint@^<v> eslint-config-next@<v> ... # eslint-config-next tracks next
+pnpm add -D eslint-config-next@<v> ...              # eslint-config-next tracks next
+pnpm self-update                                    # also bumps packageManager
 pnpm build
 ```
 
-Open one PR that says `Closes #n` for each Dependabot PR, wait for
-Workers Builds to pass, and merge; GitHub closes the others. `pnpm lint`
-stays broken until typescript-eslint supports TypeScript 7. Keep wrangler's
-`compatibility_date` no newer than the bundled `workerd`.
+Peer warnings about eslint and TypeScript are the known lint breakage.
+Keep wrangler's `compatibility_date` no newer than the `workerd` it ships
+(`ls node_modules/.pnpm | grep workerd-linux`). For Actions, check the
+latest majors with `gh api repos/<owner>/<action>/releases/latest`.
+Open one PR whose body says `Closes #n` for each Dependabot PR it
+replaces.
 
 ## Shipping
 
 Branch from `main`, commit with a short imperative summary and a body
-that explains why, push, and open a PR with `gh pr create`. Workers Builds
-builds every branch; `main` deploys to kthread.dev on merge. Merge only
-when vx asks.
+that explains why, push, and open a PR with `gh pr create`. Workers
+Builds builds every branch and posts a preview URL on the PR; `main`
+deploys to kthread.dev on merge. Merge only when vx asks. After a merge,
+delete the branch locally and on GitHub (`git branch -d`,
+`git push origin --delete`, `git fetch --prune`).

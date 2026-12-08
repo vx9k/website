@@ -1,189 +1,114 @@
-import type { CSSProperties } from "react";
 import Frame from "@/components/site/Frame";
-import ProjectDialog from "@/components/site/ProjectDialog";
 import Sheet, { opens } from "@/components/site/Sheet";
-import { bare, contact, intro, products, site, skills, title } from "./content";
-import { day, github, plural, statsFor, year } from "./github";
+import { bare, contact, doors, intro, showcase, site, skills, title } from "./content";
+import { day, github, plural } from "./github";
 
-// Structured data for search engines: vx, and the products as vx's work
-// (or, for group work, the group's, with vx as a contributor).
-// It's a data block, not a script, so the CSP doesn't apply to it; "<" is
-// escaped so nothing in it can close the tag.
+// Structured data for search engines: vx, and where vx's work is. It's a
+// data block, not a script, so the CSP doesn't apply to it; "<" is escaped
+// so nothing in it can close the tag.
 const jsonLd = JSON.stringify({
   "@context": "https://schema.org",
   "@type": "ProfilePage",
   mainEntity: {
     "@type": "Person",
     name: site.name,
-    jobTitle: "Software engineer",
+    knowsAbout: showcase,
     url: site.url,
     email: `mailto:${contact.email}`,
     sameAs: [site.github, site.x],
-    memberOf: { "@type": "Organization", name: intro.lab.name, url: intro.lab.href },
-    address: { "@type": "PostalAddress", addressCountry: "UY" },
   },
-  hasPart: products.map((p) => ({
-    "@type": "SoftwareSourceCode",
-    name: p.name,
-    description: p.summary,
-    codeRepository: p.repo,
-    programmingLanguage: p.stack[0],
-    license: `https://spdx.org/licenses/${p.license}`,
-    ...(p.group
-      ? {
-          author: { "@type": "Organization", name: p.group.name, url: p.group.href },
-          contributor: { "@type": "Person", name: site.name },
-        }
-      : { author: { "@type": "Person", name: site.name } }),
-  })),
 }).replace(/</g, "\\u003c");
 
-// The order things rise in on load (.rise in globals.css).
-const order = (i: number) => ({ "--i": i }) as CSSProperties;
+const n = github.repos.length;
+const repos = `${n} public ${n === 1 ? "repository" : "repositories"}`;
 
-// One screen: the slogan on the paint, the lamp bar, and on the paper strip
-// who vx is, the work as a numbered programme, and the year. Everything
-// else opens in a dialog.
+// The doors on the ground floor, in order: each one's way in (a link or a
+// dialog) and the figure carved beside it, from the GitHub data and the
+// lists in content.ts.
+const groundFloor = [
+  { id: "work", href: site.github, plate: github.languages.slice(0, 3).map((l) => l.name).join(" / ") },
+  { id: "repos", plate: `${plural(github.commits, "commit")} / ${repos}` },
+  { id: "skills", plate: skills.map((g) => g.group).join(" / ") },
+  { id: "contact", plate: contact.email, address: true },
+] as const;
+
+// The upper floors of the frame: open bays with a rail across each, empty.
+const floors = Array.from({ length: 12 }, (_, i) => i);
+
+// The facade: a marble block, its left part an open frame (three floors of
+// empty bays over a ground floor of four doors), its right part a blank
+// wall with VX cut into it. Work opens GitHub; the others open dialogs.
 export default function Home() {
   return (
     <>
-      <Frame
-        slogan={intro.line}
-        nav={
-          <>
-            <li className="nav-wide">
-              <button type="button" {...opens("repos")} aria-haspopup="dialog" className="navlink">
-                {title("repos")}
-              </button>
-            </li>
-            <li>
-              <button type="button" {...opens("skills")} aria-haspopup="dialog" className="navlink">
-                {title("skills")}
-              </button>
-            </li>
-            <li>
-              <button type="button" {...opens("contact")} aria-haspopup="dialog" className="navlink">
-                {title("contact")}
-              </button>
-            </li>
-          </>
-        }
-      >
-        <div className="about rise" style={order(1)}>
-          <p className="status">{intro.status}</p>
-          <p className="lede">
-            {intro.lede}{" "}
-            <span className="whitespace-nowrap">{intro.lab.role}</span> of{" "}
-            <a href={intro.lab.href} className="link">
-              {intro.lab.name}
-            </a>
-            .
-          </p>
-          {/* Where the strip has room, it answers "how do I reach you"
-              without a click; elsewhere Contact is in the header. */}
-          <ul className="reach">
-            <li>
-              <a href={`mailto:${contact.email}`} className="link inline-flex min-h-6 items-center">
-                {contact.email}
-              </a>
-            </li>
-            <li>
-              <a href={site.github} className="link inline-flex min-h-6 items-center">
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href={site.x} className="link inline-flex min-h-6 items-center">
-                X
-              </a>
-            </li>
-          </ul>
-        </div>
-
-        <section aria-labelledby="work-title" className="work">
-          <h2 id="work-title" className="strip-title rise" style={order(2)}>
-            {title("work")}
-          </h2>
-          <ol className="programme">
-            {products.map((p, i) => {
-              const live = statsFor(p.repo);
-              return (
-                <li key={p.id} className="rise flex" style={order(3 + i)}>
-                  <button type="button" {...opens(`p-${p.id}`)} aria-haspopup="dialog" className="entry">
-                    <span aria-hidden className="entry-n">
-                      {String(i + 1).padStart(2, "0")}
-                    </span>
-                    <span className="entry-name">
-                      {p.name}
-                      <span className="entry-kind">{p.kind}</span>
-                    </span>
-                    {live && <span className="entry-fig">{plural(live.commits, "commit")}</span>}
-                  </button>
-                </li>
-              );
-            })}
-          </ol>
-        </section>
-
-        {/* The poster's stacked date in red, here the year of the data. */}
-        <div aria-hidden className="colophon rise" style={order(10)}>
-          <div className="year">
-            <svg viewBox="0 0 32 32" className="year-star">
-              <path d="M16 1.6L20.2 13.8L33.1 14L22.8 21.8L26.6 34.2L16 26.8L5.4 34.2L9.2 21.8L-1.1 14L11.8 13.8Z" />
-            </svg>
-            <span>{year.slice(0, 2)}</span>
-            <span>{year.slice(2)}</span>
+      <Frame>
+        <div className="block">
+          <div className="wall">
+            <h1 className="inscription">{intro.name}</h1>
+            <p className="plate status">
+              <span aria-hidden className="stamp" />
+              {intro.status}
+            </p>
           </div>
-          <p className="colophon-site">{bare(site.url)}</p>
+          <div className="frame">
+            <div aria-hidden className="floors">
+              {floors.map((f) => (
+                <span key={f} className="bay" />
+              ))}
+            </div>
+            <nav aria-label="Index">
+              <ul className="doors">
+                {groundFloor.map((d) => {
+                  const inside = (
+                    <>
+                      <span className="door-title">{title(d.id)}</span>
+                      <span className={"address" in d ? "plate address" : "plate"}>{d.plate}</span>
+                    </>
+                  );
+                  return (
+                    <li key={d.id} className="door-cell">
+                      {"href" in d ? (
+                        <a href={d.href} className="door">
+                          {inside}
+                        </a>
+                      ) : (
+                        <button type="button" {...opens(d.id)} aria-haspopup="dialog" className="door">
+                          {inside}
+                        </button>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            </nav>
+          </div>
         </div>
       </Frame>
 
-      {products.map((p) => (
-        <ProjectDialog key={p.id} product={p} />
-      ))}
-
       <Sheet id="repos" title={title("repos")} sub={`Refreshed from GitHub on ${day(github.generated)}`}>
         <div className="flex flex-col gap-10">
-          <p className="max-w-[60ch] text-muted text-pretty">
-            Every public repository I’ve committed to, on my profile and at {intro.lab.name}, with my commits in each. A workflow reads them from GitHub every day.
-          </p>
-          <ul className="ledger">
-            {github.repos.map((r) => (
-              <li key={r.repo} className="ledger-row">
-                <div className="flex min-w-0 flex-col gap-1">
-                  <a href={r.url} className="ledger-name link">
-                    {r.name}
-                  </a>
-                  {r.description && <p className="text-muted text-pretty">{r.description}</p>}
-                </div>
-                <dl className="ledger-facts">
-                  <div>
-                    <dt>Commits</dt>
-                    <dd>{r.commits.toLocaleString("en-US")}</dd>
-                  </div>
-                  <div>
-                    <dt>Stars</dt>
-                    <dd>{r.stars}</dd>
-                  </div>
-                  <div>
-                    <dt>Language</dt>
-                    <dd>{r.language ?? "None"}</dd>
-                  </div>
-                  <div>
-                    <dt>Last push</dt>
-                    <dd>{day(r.pushed)}</dd>
-                  </div>
-                </dl>
-              </li>
-            ))}
-          </ul>
+          <p className="max-w-[60ch] text-pretty">{doors.work.spec} A workflow reads these totals from GitHub every day.</p>
+          <dl className="totals">
+            <div>
+              <dt>Commits</dt>
+              <dd>{github.commits.toLocaleString("en-US")}</dd>
+            </div>
+            <div>
+              <dt>Public repositories</dt>
+              <dd>{github.repos.length}</dd>
+            </div>
+            {github.calendar && (
+              <div>
+                <dt>Contributions this year</dt>
+                <dd>{github.calendar.total.toLocaleString("en-US")}</dd>
+              </div>
+            )}
+          </dl>
           <section aria-labelledby="langs-title" className="flex flex-col gap-4">
-            <h3 id="langs-title" className="strip-title">
+            <h3 id="langs-title" className="sheet-h3">
               Languages
             </h3>
-            <p className="text-muted">
-              By bytes of code across these repositories, {plural(github.commits, "commit")} of mine in all.
-            </p>
+            <p>By bytes of code across my public repositories.</p>
             <ul className="langs">
               {github.languages.map((l) => (
                 <li key={l.name} className="lang">
@@ -198,6 +123,11 @@ export default function Home() {
               ))}
             </ul>
           </section>
+          <p>
+            <a href={`${site.github}?tab=repositories`} className="link inline-flex min-h-6 items-center">
+              All repositories on GitHub
+            </a>
+          </p>
         </div>
       </Sheet>
 
@@ -215,8 +145,8 @@ export default function Home() {
       </Sheet>
 
       <Sheet id="contact" title={title("contact")} sub={contact.heading}>
-        <p className="max-w-[52ch] text-muted text-pretty">{contact.body}</p>
-        <ul className="mt-6 flex flex-col gap-3 text-lg">
+        <p className="max-w-[52ch] text-pretty">{contact.body}</p>
+        <ul className="mt-6 flex flex-col gap-3">
           <li>
             <a href={`mailto:${contact.email}`} className="link inline-flex min-h-6 items-center">
               {contact.email}
@@ -232,7 +162,7 @@ export default function Home() {
               {bare(site.x)}
             </a>
           </li>
-          <li className="text-base text-muted">
+          <li>
             <a href={site.source} className="link inline-flex min-h-6 items-center">
               Source for this site
             </a>

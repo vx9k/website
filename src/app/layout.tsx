@@ -1,17 +1,14 @@
 import type { Metadata, Viewport } from "next";
-import { Antonio, Golos_Text, Michroma } from "next/font/google";
+import { Jost } from "next/font/google";
 import "./globals.css";
 import { site } from "./content";
 
-// Three faces, each with one job, self-hosted by next/font and subset to
-// latin. Antonio, narrow and heavy, sets the slogans and titles in
-// capitals, like the lettering on Soviet posters; Golos Text, drawn by
-// Paratype in Moscow, sets every sentence, label and figure; Michroma, wide
-// and even like the logotype under an Aeroflot poster, sets the wordmark
-// alone. The fallbacks in globals.css stand in until they load.
-const display = Antonio({ variable: "--font-face-display", subsets: ["latin"], weight: "700", display: "swap" });
-const body = Golos_Text({ variable: "--font-face-body", subsets: ["latin"], weight: ["400", "600"], display: "swap" });
-const wordmark = Michroma({ variable: "--font-face-wordmark", subsets: ["latin"], weight: "400", display: "swap", preload: false });
+// One face, self-hosted by next/font and subset to latin: Jost, a geometric
+// sans after the 1920s, the lettering of the Rationalist facades the site
+// is drawn from. Capitals, tracked wide, are cut into the stone (VX, the
+// doors, titles, plates); copy is in sentence case. The fallbacks in
+// globals.css stand in until it loads.
+const jost = Jost({ variable: "--font-face-jost", subsets: ["latin"], display: "swap" });
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
@@ -31,14 +28,10 @@ export const metadata: Metadata = {
   formatDetection: { telephone: false, email: false, address: false },
 };
 
-// Two themes, following the system; the browser chrome takes each one's
-// field: cream paper by day, the poster's night in the dark.
+// One theme, two inks: the browser chrome takes the limestone of the block.
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#ece3cf" },
-    { media: "(prefers-color-scheme: dark)", color: "#0b1030" },
-  ],
-  colorScheme: "light dark",
+  themeColor: "#dcd7cd",
+  colorScheme: "dark",
 };
 
 // The CSP requires Trusted Types for scripts (public/_headers), and Next.js
@@ -71,7 +64,7 @@ const analyticsToken = process.env.CF_WEB_ANALYTICS_TOKEN;
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en-US" dir="ltr" className={`${display.variable} ${body.variable} ${wordmark.variable}`}>
+    <html lang="en-US" dir="ltr" className={jost.variable}>
       <head>
         <script dangerouslySetInnerHTML={{ __html: trustedTypesPolicy }} />
       </head>

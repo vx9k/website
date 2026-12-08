@@ -1,51 +1,72 @@
 import type { ReactNode } from "react";
-import Lamps from "./Lamps";
-import { MotionScript, MotionToggle } from "./Motion";
-import { Needle, Texture } from "./Paint";
+import { bare, contact, site } from "@/app/content";
+import Sky from "./Sky";
 
-/** The one screen every page is, laid out like a 1960s Aeroflot poster.
+/** The scene every page is: a marble block under a dark sky, standing on
+ *  its steps, after the Italian Rationalist facades vx chose (December
+ *  2026). Printed in two inks, void and limestone, like a black-and-white
+ *  photograph.
  *
- *  Above, the painted field: the wordmark and the header on it, and the
- *  slogan (the page's h1) resting at its foot. Across the middle, the lamp
- *  bar: vx's contribution calendar as a mainframe console's lamp row.
- *  Below, the paper strip: the poster's band of plain paper, here holding
- *  the page's content. The field takes whatever height is left, so the
- *  whole thing is one screen at every size.
- *
- *  The only text on the paint is the header and the slogan, in the
- *  field's ink, kept clear of the needle on every layout. */
-export default function Frame({ slogan, nav, children }: { slogan: ReactNode; nav?: ReactNode; children: ReactNode }) {
+ *  The sky (Sky.tsx, dithered clouds) fills the scene behind the page's
+ *  building; the steps run the full width under it; the ground below
+ *  carries the ways to reach vx. Over everything, the grain: an inline SVG
+ *  (the CSP allows no `data:` images) of hard specks blended by
+ *  difference, so it shows on both inks. */
+export default function Frame({ children }: { children: ReactNode }) {
   return (
-    <div className="frame">
-      <div className="field">
-        <div aria-hidden className="field-paint">
-          <Texture />
-        </div>
-        <header className="field-head">
-          <a href="/" className="wordmark" aria-label="vx, home">
-            VX
-          </a>
-          <nav aria-label="More">
-            <ul className="nav">
-              {nav}
-              <li>
-                <MotionToggle />
-              </li>
-            </ul>
-          </nav>
-        </header>
-        <MotionScript />
-        <div aria-hidden className="needle-box">
-          <Needle />
-        </div>
-        <h1 className="slogan">{slogan}</h1>
-      </div>
-
-      <Lamps />
-
-      <main id="main" tabIndex={-1} className="strip focus:outline-none">
+    <div className="site">
+      <Grain />
+      <main id="main" tabIndex={-1} className="scene focus:outline-none">
+        <Sky />
         {children}
+        <div aria-hidden className="steps">
+          <span />
+          <span />
+          <span />
+          <span />
+        </div>
       </main>
+
+      <footer className="ground">
+        <ul className="ground-links">
+          <li>
+            <a href={`mailto:${contact.email}`} className="plate address ground-link">
+              {contact.email}
+            </a>
+          </li>
+          <li>
+            <a href={site.github} className="plate address ground-link">
+              {bare(site.github)}
+            </a>
+          </li>
+          <li>
+            <a href={site.x} className="plate address ground-link">
+              {bare(site.x)}
+            </a>
+          </li>
+          <li>
+            <a href={site.source} className="plate ground-link">
+              Source for this site
+            </a>
+          </li>
+        </ul>
+      </footer>
     </div>
+  );
+}
+
+/** Noise cut hard into specks, like the grain of a print. */
+function Grain() {
+  return (
+    <svg aria-hidden className="grain" width="100%" height="100%">
+      <filter id="grain" x="0" y="0" width="100%" height="100%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves={2} seed={13} stitchTiles="stitch" />
+        <feColorMatrix type="matrix" values="0 0 0 0 0.86  0 0 0 0 0.84  0 0 0 0 0.8  9 0 0 0 -6.1" />
+        <feComponentTransfer>
+          <feFuncA type="discrete" tableValues="0 1" />
+        </feComponentTransfer>
+      </filter>
+      <rect width="100%" height="100%" filter="url(#grain)" />
+    </svg>
   );
 }
