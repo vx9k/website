@@ -20,8 +20,10 @@
   --snap: 50ms linear;
   /* The lit wall of a recess: limestone hatch on void at 45 degrees. */
   --hatch: repeating-linear-gradient(-45deg, var(--limestone) 0 1px, transparent 1px 5px);
-  /* Pirata One's three sizes. Large: the skills, the bay titles and the
-     dialog titles. Medium: the totals. Small: headings inside a dialog. */
+  /* Pirata One's four sizes. Extra large: the skills, which fill the
+     monolith. Large: the bay titles, the dialog titles and the 404's line.
+     Medium: the totals. Small: headings inside a dialog. */
+  --display-xl: clamp(3.5rem, 0.5rem + 7.5vw, 9rem);
   --display-l: clamp(3rem, 1rem + 3.9vw, 4.5rem);
   --display-m: 3rem;
   --display-s: 2.25rem;
@@ -228,16 +230,18 @@ body {
   line-height: 0.95;
 }
 
-/* The skills, set large and run together, each closed by a slash that
-   assistive technology skips (the list already separates them). */
+/* The skills, the whole monolith on the home page: set as large as the
+   name was, run together, each closed by a slash that assistive
+   technology skips (the list already separates them). */
 .showcase {
+  grid-column: 1 / -1;
   display: flex;
   flex-wrap: wrap;
-  gap: 0 0.35em;
-  max-width: 16ch;
+  gap: 0 0.3em;
+  max-width: 20ch;
   font-family: var(--font-display);
   font-weight: 400;
-  font-size: var(--display-l);
+  font-size: var(--display-xl);
   line-height: 0.95;
   li {
     white-space: nowrap;

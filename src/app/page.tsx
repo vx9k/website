@@ -1,7 +1,7 @@
 import Copier from "@/components/site/Copier";
 import Frame from "@/components/site/Frame";
 import Sheet, { opens } from "@/components/site/Sheet";
-import { bare, bays, contact, intro, showcase, site, skills, title } from "./content";
+import { bare, bays, contact, showcase, site, skills, title } from "./content";
 import { day, github, plural } from "./github";
 
 // Structured data for search engines: vx, and where vx's work is. It's a
@@ -33,7 +33,7 @@ const colonnade = [
   { id: "contact", plate: contact.email, address: true },
 ] as const;
 
-// The facade: the monolith (the name at full height and the skills
+// The facade: the monolith (the skills at full height,
 // beside it), then the colonnade of four recessed bays, each a door. Work
 // opens GitHub; the others open their dialogs.
 export default function Home() {
@@ -42,7 +42,9 @@ export default function Home() {
       <Frame>
         <section className="monolith">
           <Copier />
-          <h1 className="monolith-name xerox">{intro.name}</h1>
+          {/* The page's heading, for assistive technology: VX is on the
+              lintel already, and once is enough to see. */}
+          <h1 className="sr-only">{site.name}</h1>
           <ul aria-label={title("skills")} className="showcase xerox">
             {showcase.map((s) => (
               <li key={s}>{s}</li>

@@ -45,13 +45,15 @@ Two, and only two.
   totals, the 404's line. Sentence case, never capitals in a run;
   `line-height: 0.95` for its descenders. Through `.xerox`. Its V reads
   as U: never give it "VX" or a capital V.
-- Pirata One has three sizes and no others: `--display-l` (72px on
-  desktop, 48px on phones), `--display-m` (totals, 48px) and
+- Pirata One has four sizes and no others: `--display-xl` (the skills
+  filling the monolith, 144px on wide screens, 56px on phones),
+  `--display-l` (72px on desktop, 48px on phones), `--display-m` (totals, 48px) and
   `--display-s` (headings inside a dialog, 36px).
 - **Grenze** (`--font-sans`, and `--font-mark` for VX), variable 100 to
-  900, a roman with blackletter cuts. "VX" at 900: the monolith
-  (`min(64vw, 62svh)` on phones, `min(36vw, 72svh)` from 64rem, since
-  its VX is about 1.35em wide) and the lintel (2.5rem). Plates (`plate`
+  900, a roman with blackletter cuts. "VX" at 900 on the lintel
+  (2.5rem): the one mark on the page. The home page's monolith has no
+  VX, only the skills; its `h1` is "vx", visually hidden. `.monolith-name`
+  is left for the 404's big "404". Plates (`plate`
   utility): capitals, `--plate` (14px), `0.12em` tracking: the lintel's
   status, serials, figures, labels, plinth links, Close. Copy: sentence
   case, `--copy` (17px), links included. Grenze runs small for its size,
@@ -70,9 +72,9 @@ Two, and only two.
 | VX                                          ■ OPEN TO WORK   |  .lintel (limestone)
 +--------------------------------------------------------------+
 |                                                              |
-|  VV   VV XX  XX                                              |  .monolith (void,
-|   VV VV   XXXX    C / x86 Assembly / Python / ...            |   ~a screen tall)
-|    VVV   XX  XX                                              |
+|  C / x86 Assembly / Python /                                 |  .monolith (void,
+|  JavaScript / TypeScript / HTML / CSS /                      |   ~a screen tall)
+|  Next.js / Node.js / nftables / nginx                        |
 +--------------------------------------------------------------+
 |  ■ 01    | ■ 02     | ■ 03    | ■ 04    |                    |  .colonnade (limestone
 |  W       | R        | S       | C       |  titles run up     |   piers) > .bays: 4 cols
