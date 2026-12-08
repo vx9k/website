@@ -30,7 +30,7 @@ const colonnade = [
   { id: "work", href: site.github, plate: github.languages.slice(0, 3).map((l) => l.name).join(" / ") },
   { id: "repos", plate: `${plural(github.commits, "commit")} / ${repos}` },
   { id: "skills", plate: skills.map((g) => g.group).join(" / ") },
-  { id: "contact", plate: contact.email },
+  { id: "contact", plate: contact.email, address: true },
 ] as const;
 
 // The facade: the monolith (the name at full height and the skills
@@ -62,7 +62,7 @@ export default function Home() {
                   <span className="bay-title xerox">{title(b.id)}</span>
                   <span className="bay-foot">
                     <span className="bay-spec">{bays[b.id].spec}</span>
-                    <span className="plate">{b.plate}</span>
+                    <span className={"address" in b ? "plate address" : "plate"}>{b.plate}</span>
                   </span>
                 </>
               );
@@ -145,7 +145,7 @@ export default function Home() {
 
       <Sheet id="contact" title={title("contact")} sub={contact.heading}>
         <p className="max-w-[52ch] text-pretty">{contact.body}</p>
-        <ul className="mt-6 flex flex-col gap-3 text-lg">
+        <ul className="mt-6 flex flex-col gap-3">
           <li>
             <a href={`mailto:${contact.email}`} className="link inline-flex min-h-6 items-center">
               {contact.email}
@@ -161,7 +161,7 @@ export default function Home() {
               {bare(site.x)}
             </a>
           </li>
-          <li className="text-base">
+          <li>
             <a href={site.source} className="link inline-flex min-h-6 items-center">
               Source for this site
             </a>

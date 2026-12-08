@@ -46,10 +46,15 @@ and capitals, never tint. A flooded bay redefines `--hatch` in void ink.
   titles (vertical, bottom to top), dialog titles, totals. Sentence case,
   never capitals in a run; `line-height: 0.95` for its descenders.
   Through `.xerox`. Its V reads as U: never give it "VX" or a capital V.
+- Pirata One has three sizes and no others: `--display-l` (the skills,
+  bay titles, dialog titles, the 404's line; 72px on desktop, 48px on
+  phones), `--display-m` (totals, 48px) and `--display-s` (headings
+  inside a dialog, 36px). All three go through `#xerox`.
 - **Space Grotesk** (`--font-sans`), 400 to 500. Plates (`plate`
   utility): capitals, 0.75rem, `0.12em` tracking, tabular figures: the
-  lintel's role and status, serials, figures, labels, plinth links. Copy:
-  sentence case, 1rem.
+  lintel's status, serials, figures, labels, plinth links. An address on
+  a plate (email, github.com/…, x.com/…) adds `.address` and keeps its own
+  lowercase. Copy: sentence case, 1rem, links included: no other sizes.
 - The share image reads `src/assets/fonts/`: `jacquard-24.ttf` (subset to
   ASCII plus U+2019 with `pyftsubset`) and `pirata-one.ttf`, unmodified,
   because its licence reserves the name Pirata and a subset counts as a
@@ -82,7 +87,8 @@ and capitals, never tint. A flooded bay redefines `--hatch` in void ink.
   rest) is void with its right wall and floor hatched (`::before`,
   `::after`): light from the upper left. Rows: serial plate, title, foot
   (a 1px rule, the spec line, the plate of figures). `.bay-spec` holds
-  two lines so plates align across a row.
+  two lines and its plate two lines, so the feet and titles line up across
+  a row whichever wraps.
 - Dialogs (`Sheet.tsx`): void with a limestone pier on their leading edge;
   a drawer from the right from 48rem, a sheet from the bottom below it.
 

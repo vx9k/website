@@ -31,17 +31,17 @@ export default function Frame({ children }: { children: ReactNode }) {
       <footer className="plinth">
         <ul className="plinth-links">
           <li>
-            <a href={`mailto:${contact.email}`} className="plate plinth-link">
+            <a href={`mailto:${contact.email}`} className="plate address plinth-link">
               {contact.email}
             </a>
           </li>
           <li>
-            <a href={site.github} className="plate plinth-link">
+            <a href={site.github} className="plate address plinth-link">
               {bare(site.github)}
             </a>
           </li>
           <li>
-            <a href={site.x} className="plate plinth-link">
+            <a href={site.x} className="plate address plinth-link">
               {bare(site.x)}
             </a>
           </li>

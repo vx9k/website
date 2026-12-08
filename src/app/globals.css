@@ -20,6 +20,11 @@
   --snap: 50ms linear;
   /* The lit wall of a recess: limestone hatch on void at 45 degrees. */
   --hatch: repeating-linear-gradient(-45deg, var(--limestone) 0 1px, transparent 1px 5px);
+  /* Pirata One's three sizes. Large: the skills, the bay titles and the
+     dialog titles. Medium: the totals. Small: headings inside a dialog. */
+  --display-l: clamp(3rem, 1rem + 3.9vw, 4.5rem);
+  --display-m: 3rem;
+  --display-s: 2.25rem;
 }
 
 @theme inline {
@@ -213,7 +218,7 @@ body {
 .notice {
   max-width: 18ch;
   font-family: var(--font-display);
-  font-size: clamp(2.25rem, 1.2rem + 3.4vw, 5rem);
+  font-size: var(--display-l);
   line-height: 0.95;
 }
 
@@ -226,7 +231,7 @@ body {
   max-width: 16ch;
   font-family: var(--font-display);
   font-weight: 400;
-  font-size: clamp(2.25rem, 1.2rem + 3.4vw, 5rem);
+  font-size: var(--display-l);
   line-height: 0.95;
   li {
     white-space: nowrap;
@@ -325,7 +330,7 @@ body {
   rotate: 180deg;
   font-family: var(--font-display);
   font-weight: 400;
-  font-size: clamp(4rem, min(7.5vw, 8svh), 7.5rem);
+  font-size: var(--display-l);
   line-height: 0.95;
   white-space: nowrap;
 }
@@ -337,6 +342,9 @@ body {
   border-top: 1px solid currentColor;
 }
 /* Two lines at least, so the plates line up across a row of bays. */
+.bay-foot .plate {
+  min-height: 3em;
+}
 .bay-spec {
   min-height: 2.7em;
   max-width: 28ch;
@@ -366,9 +374,9 @@ body {
     text-decoration-color: currentColor;
   }
 }
-.plinth-links li:first-child .plinth-link {
+/* An address on a plate keeps its own case: lowercase, as it's typed. */
+.address {
   text-transform: none;
-  letter-spacing: 0.04em;
 }
 
 /* ---------------------------------------------------------------- dialogs
@@ -418,7 +426,7 @@ body {
 .sheet-title {
   font-family: var(--font-display);
   font-weight: 400;
-  font-size: clamp(3rem, 2.4rem + 2.4vw, 4.75rem);
+  font-size: var(--display-l);
   line-height: 0.95;
   overflow-wrap: break-word;
   filter: url(#xerox);
@@ -433,9 +441,9 @@ body {
 .sheet-h3 {
   font-family: var(--font-display);
   font-weight: 400;
-  font-size: 2.25rem;
+  font-size: var(--display-s);
   line-height: 0.95;
-  text-transform: uppercase;
+  filter: url(#xerox);
 }
 .sheet-body {
   padding: 1.5rem 1.25rem 2.5rem;
@@ -496,7 +504,8 @@ body {
   dd {
     font-family: var(--font-display);
     font-weight: 400;
-    font-size: 3.25rem;
+    font-size: var(--display-m);
+    filter: url(#xerox);
     line-height: 0.85;
     font-variant-numeric: tabular-nums;
   }
