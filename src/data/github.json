@@ -41,7 +41,7 @@
       "description": "Source for kthread.dev: a static Next.js + Tailwind portfolio served from Cloudflare Workers",
       "language": "TypeScript",
       "stars": 0,
-      "commits": 85,
+      "commits": 87,
       "pushed": "2026-12-08",
       "fork": false,
       "release": null
@@ -129,15 +129,15 @@
       }
     }
   ],
-  "commits": 978,
+  "commits": 980,
   "languages": [
     {
       "name": "Rust",
-      "share": 50.1
+      "share": 50.3
     },
     {
       "name": "C",
-      "share": 31.8
+      "share": 31.9
     },
     {
       "name": "Zig",
@@ -145,7 +145,7 @@
     },
     {
       "name": "Python",
-      "share": 3.3
+      "share": 3.4
     },
     {
       "name": "Shell",
@@ -160,12 +160,12 @@
       "share": 0.5
     },
     {
-      "name": "TypeScript",
-      "share": 0.4
+      "name": "GLSL",
+      "share": 0.3
     }
   ],
   "calendar": {
-    "total": 1905,
+    "total": 1907,
     "end": "2026-12-08",
     "weeks": [
       [
