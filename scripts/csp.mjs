@@ -1,7 +1,7 @@
 // Fills in the Content-Security-Policy in out/_headers with a hash of
 // every inline script in the static export. Next.js writes its bootstrap
-// and each page's data into inline <script> tags (and the 404 carries its
-// own language picker), and a static site has no server to hand out
+// and each page's data into inline <script> tags, and a static site has
+// no server to hand out
 // nonces, so the policy allows exactly these scripts by hash. The hashes
 // change with every build, which is why this runs after `next build`
 // instead of the hashes living in public/_headers.

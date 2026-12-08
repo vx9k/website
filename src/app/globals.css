@@ -200,8 +200,8 @@ body {
   forced-color-adjust: none;
 }
 
-/* The dialogs' buttons: full-width rows with an index, three across a
-   phone, stacked in the rail. They invert on hover and focus. */
+/* The dialogs' buttons: full-width rows, three across a phone, stacked in
+   the rail. They invert on hover and focus. */
 .rail-nav {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -236,38 +236,21 @@ body {
   transition:
     background-color var(--snap),
     color var(--snap);
-  .idx {
-    display: none;
-  }
   @media (width >= 64rem) {
     min-height: 3.25rem;
     padding-inline: 1.5rem;
     font-size: 0.75rem;
-    .idx {
-      display: inline;
-    }
   }
   &:hover,
   &:focus-visible {
     background: var(--ink);
     color: var(--canvas);
-    .idx {
-      color: var(--canvas);
-    }
   }
   &:focus-visible {
     outline-offset: -4px;
     outline-color: var(--canvas);
   }
 }
-.idx {
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  letter-spacing: 0.08em;
-  color: var(--ash);
-  font-variant-numeric: tabular-nums;
-}
-
 .rail-foot {
   grid-area: foot;
   display: flex;
@@ -435,24 +418,14 @@ body {
   transition:
     background-color var(--snap),
     color var(--snap);
-  .idx {
-    display: none;
-  }
   @media (width >= 48rem) {
-    grid-template-areas: "idx title meta";
-    grid-template-columns: 4rem minmax(0, 1fr) minmax(0, 22rem);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 22rem);
     gap: 1.5rem;
-    .idx {
-      display: block;
-      grid-area: idx;
-      align-self: start;
-    }
   }
   &:hover,
   &:focus-visible {
     background: var(--ink);
     color: var(--canvas);
-    .idx,
     .text-ash {
       color: var(--canvas);
     }

@@ -25,14 +25,11 @@ const n = github.repos.length;
 const repos = `${n} public ${n === 1 ? "repository" : "repositories"}`;
 const tags = github.languages.slice(0, 5).map((l) => l.name);
 
-// The dialogs' buttons in the rail, each a full-width row with its index.
-const dialogs = (["repos", "skills", "contact"] as const).map((id, i) => (
+// The dialogs' buttons in the rail, each a full-width row.
+const dialogs = (["repos", "skills", "contact"] as const).map((id) => (
   <li key={id}>
     <button type="button" {...opens(id)} aria-haspopup="dialog" className="rail-row">
       {title(id)}
-      <span aria-hidden className="idx">
-        {String(i + 1).padStart(2, "0")}
-      </span>
     </button>
   </li>
 ));
@@ -54,9 +51,6 @@ export default function Home() {
 
         <section aria-labelledby="work-title" className="work-slab">
           <a href={site.github} className="work-link">
-            <span aria-hidden className="idx">
-              01
-            </span>
             <h2 id="work-title" className="work-title">
               {title("work")}
             </h2>
