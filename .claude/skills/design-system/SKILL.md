@@ -1,23 +1,26 @@
 ---
 name: design-system
-description: The design system of kthread.dev, a monumental concrete facade printed in two inks - the inks, the two faces, the lintel, monolith, colonnade of bays and plinth, the print effects (toner grit, photocopy filter, hatching), the snap and accessibility rules, and how to add or change anything. Use before any visual change to this site, from a colour or a font size to a new bay or dialog.
+description: The design system of kthread.dev, an Italian Rationalist facade under a dark sky printed in two inks - the inks, the one face (Jost), the scene (sky, block, frame of bays and doors, wall with VX, steps, ground), the grain, the hatching, the dithered clouds shader, the snap and accessibility rules, and how to add or change anything. Use before any visual change to this site, from a colour or a font size to a new door or dialog.
 ---
 
 # kthread.dev's design system
 
-A monumental poured-concrete facade, printed like a photocopied tape
-cover: chosen by vx in December 2026, after Raster, Fondazione Prada and
-the copied covers of kellersynth and industrial black metal. `AGENTS.md`
-("The brief") is the source of truth; this is how it's built. Talk to vx
-before moving the direction itself.
+A white marble block under a dark sky, printed like a black-and-white
+photograph: chosen by vx in December 2026, after Terragni's Casa del
+Fascio in Como and the marble buildings of the same school, taken for
+their architecture alone (mass, a grid of deep openings against blank
+wall, a plinth of steps). `AGENTS.md` ("The brief") is the source of
+truth; this is how it's built. Talk to vx before moving the direction
+itself.
 
 ## Never
 
 Greys or any third ink, rounded corners, soft shadows, soft gradients,
-serif faces, monospace, Pirata One setting a capital V (it reads as U), historical motifs (arches,
-columns, steles, Roman numerals), occult or genre imagery, drawn
-pictures, generated images, a light theme, eased motion, any animation but the copier pass, fake
-system serials ("SYS-01 // ..."), taglines. No project listings,
+a second face, blackletter, serifs, monospace, fascist or other political
+symbols and lettering, historical ornament (arches, columns, steles,
+Roman numerals), drawn pictures, generated images, a light theme, eased
+motion, any animation but the clouds, fake system serials ("SYS-01 //
+..."), taglines, the skills on the facade. No project listings,
 repository names, location or group name anywhere, metadata and Markdown
 included.
 
@@ -25,114 +28,114 @@ included.
 
 | Token | Value | Use | On void |
 |---|---|---|---|
-| `--void` | `#111110` | page ground, bays, dialogs, ink on limestone | |
-| `--limestone` | `#dcd7cd` | all text on void; the lintel, piers, plinth | 13.2:1 |
-| `--stamp` | `#b82929` | a 0.625rem square, never text | 3.1:1 |
-| `--hatch` | 45-degree 1px lines, 5px pitch | the lit walls of a recess, empty language cells | |
-| `--pier` | `1.25rem` | gaps between bays, the dialogs' edge | |
-| `--pad` | `clamp(1rem, 3vw, 2.5rem)` | horizontal padding of the bars and monolith | |
+| `--void` | `#111110` | sky, ground, bays, doors, dialogs, ink on limestone | |
+| `--limestone` | `#dcd7cd` | the block, the steps, all text on void | 13.2:1 |
+| `--stamp` | `#b82929` | a 0.5rem square beside the status, never text | 3.1:1 |
+| `--hatch` | 45-degree 1px lines, 5px pitch | the lit right wall of an opening, empty language cells | |
+| `--member` | `clamp(0.625rem, 1.2vw, 1rem)` | the stone between openings, the dialogs' edge | |
+| `--pad` | `clamp(1rem, 3vw, 2.5rem)` | the space each side of the block | |
+| `--block` | `min(76rem, 100% - 2 * --pad)` | the block's width; the steps grow from it | |
 | `--snap` | `50ms linear` | the only transition | |
 
-Secondary text is limestone too, set smaller; hierarchy is size, weight
-and capitals, never tint. A flooded bay redefines `--hatch` in void ink.
+Secondary text is limestone too, set smaller; hierarchy is size,
+tracking and capitals, never tint. A flooded door redefines `--hatch` in
+void ink.
 
-## Faces
+## Face: Jost, and only Jost
 
-Two, and only two.
+Variable 100 to 900 through `next/font` (`--font-face-jost`, fallbacks
+Futura and Century Gothic). Weight 500 for everything set in capitals,
+400 for copy and totals.
 
-- **Pirata One** (`--font-display`), one weight: the skills
-  (`.showcase`), bay titles (vertical, bottom to top), dialog titles,
-  totals, the 404's line. Sentence case, never capitals in a run;
-  `line-height: 0.95` for its descenders. Through `.xerox`. Its V reads
-  as U: never give it "VX" or a capital V.
-- Pirata One has four sizes and no others: `--display-xl` (the skills
-  filling the monolith, 144px on wide screens, 56px on phones),
-  `--display-l` (72px on desktop, 48px on phones), `--display-m` (totals, 48px) and
-  `--display-s` (headings inside a dialog, 36px).
-- **Grenze** (`--font-sans`, and `--font-mark` for VX), variable 100 to
-  900, a roman with blackletter cuts. "VX" at 900 on the lintel
-  (2.5rem): the one mark on the page. The home page's monolith has no
-  VX, only the skills; its `h1` is "vx", visually hidden. `.monolith-name`
-  is left for the 404's big "404". Plates (`plate`
-  utility): capitals, `--plate` (14px), `0.12em` tracking: the lintel's
-  status, serials, figures, labels, plinth links, Close. Copy: sentence
-  case, `--copy` (17px), links included. Grenze runs small for its size,
-  hence 14 and 17. Figures are lining everywhere (its default is
-  old-style). An address on a plate (email, github.com/..., x.com/...)
-  adds `.address` and keeps its own lowercase.
-- The share image reads `src/assets/fonts/`: `grenze-900.ttf` (subset to
-  ASCII plus U+2019 with `pyftsubset`) and `pirata-one.ttf`, unmodified,
-  because its licence reserves the name Pirata and a subset counts as a
-  modified version.
+- `.inscription`: VX (and the 404's "404"), cut into the wall,
+  `clamp(2.5rem, 1.5rem + 3vw, 4.5rem)`, tracked `0.35em`. The page's `h1`
+  and its only VX.
+- `.door-title`: capitals tracked `0.1em`, sized
+  `min(clamp(0.875rem, 0.55rem + 0.5vw, 1.125rem), 10.5cqi)`, where each
+  door is an inline-size container, so "Repositories" keeps to one line
+  at every width.
+- `.sheet-title` (dialog titles, up to 2.75rem), `.sheet-h3`, `.totals dd`
+  (2.75rem, weight 400).
+- Plates (`plate` and `label` utilities): capitals at `--plate` (12px),
+  tracked `0.16em`: the status, figures, labels, ground links, Close. An
+  address on a plate (email, github.com/..., x.com/...) adds `.address`
+  and keeps its own lowercase.
+- Copy: sentence case at `--copy` (17px), links included.
+- The share image reads `src/assets/fonts/jost-500.ttf` (subset to ASCII
+  plus U+2019 with `pyftsubset`; Jost's licence reserves no name).
 
-## Structure (top to bottom; the page scrolls, never sideways)
+## Structure (the scene, then the ground; never scrolls sideways)
 
 ```
-+--------------------------------------------------------------+
-| VX                                          ■ OPEN TO WORK   |  .lintel (limestone)
-+--------------------------------------------------------------+
-|                                                              |
-|  C / x86 Assembly / Python /                                 |  .monolith (void,
-|  JavaScript / TypeScript / HTML / CSS /                      |   ~a screen tall)
-|  Next.js / Node.js / nftables / nginx                        |
-+--------------------------------------------------------------+
-|  ■ 01    | ■ 02     | ■ 03    | ■ 04    |                    |  .colonnade (limestone
-|  W       | R        | S       | C       |  titles run up     |   piers) > .bays: 4 cols
-|  O       | E ...    | ...     | ...     |                    |   from 64rem, 2 from 40,
-|  line    | line     | line    | line    |                    |   1 on phones
-|  PLATE   | PLATE    | PLATE   | PLATE   |                    |
-+--------------------------------------------------------------+
-| dev@...   GITHUB.COM/VX9K   X.COM/...   SOURCE FOR THIS SITE |  .plinth (limestone)
-+--------------------------------------------------------------+
+  sky (.sky, the clouds, behind everything in .scene)
+
+   +--------------------------------------+-------------------+
+   | [  ] [  ] [  ] [  ]   .floors        | V X               |  .wall: VX + status
+   | [==] [==] [==] [==]   3 x 4 bays,    | ■ OPEN TO WORK    |  on one top slab,
+   | [  ] [  ] [  ] [  ]   a rail each    |---+-----+-----+---|  hairline joints
+   |                                      |   |     |     |   |  below it
+   | WORK  | REPOSITORIES | SKILLS | CONT |   |     |     |   |
+   | PLATE | PLATE        | PLATE  | PLATE|---+-----+-----+---|
+   +--------------------------------------+-------------------+
+  ==================== .steps: four bands, the last full width ===
+  .ground: dev@...  github.com/vx9k  x.com/...  SOURCE FOR THIS SITE
 ```
 
-- Every grid column is `minmax(0, 1fr)` or `auto` beside one; a bare
-  `auto` column lets long content push past the viewport.
-- A bay (`.bay`, an `<a>` for Work, a `<button>` opening a dialog for the
-  rest) is void with its right wall and floor hatched (`::before`,
-  `::after`): light from the upper left. Rows: serial plate, title, foot
-  (a 1px rule, the spec line, the plate of figures). `.bay-spec` holds
-  two lines and its plate two lines, so the feet and titles line up across
-  a row whichever wraps.
-- Dialogs (`Sheet.tsx`): void with a limestone pier on their leading edge;
-  a drawer from the right from 48rem, a sheet from the bottom below it.
+- `.scene` is a screen tall at least, with the block at its foot. `.block`
+  puts `.frame` and `.wall` side by side (2fr : 1fr) from 64rem; below
+  that the wall stacks over the frame and is only as tall as what's cut
+  into it.
+- `.wall`'s joints are background gradients (5.5rem courses, 11rem
+  slabs) under a solid top slab 11rem tall, so no joint runs through VX.
+  `.block-small` (the 404) is one slab with no joints.
+- `.floors` and `.doors` are 4-column grids with `--member` gaps; the
+  doors go 2 by 2 below 40rem. A bay (`.bay`, `aria-hidden`) is void with
+  a hatched right wall (`::before`) and a limestone rail (`::after`). A
+  door (`.door`, an `<a>` for Work, a `<button>` opening a dialog for the
+  rest) is a taller bay with no rail: its title and plate sit at its foot.
+- Every grid column is `minmax(0, 1fr)`; a bare `auto` column lets long
+  content push past the viewport.
+- Dialogs (`Sheet.tsx`): void with a limestone edge (`--member`) on their
+  leading side; a drawer from the right from 48rem, a sheet from the
+  bottom below it.
 
-## The print (`Frame.tsx`)
+## The grain (`Frame.tsx`)
 
-- `#grit`: fractal noise cut to hard specks, a fixed SVG over the page
-  with `mix-blend-mode: difference` at 0.55 opacity. Keep it sparse:
-  text must still read at 4.5:1 through it.
-- `#xerox`: noise displaces the glyph edges (scale 3.5), then alpha is cut
-  back to one ink. Use it on display type only; it eats small text.
-- Both are inline SVG (the CSP blocks `data:` images). Forced colours hide
-  them.
+`#grain`: fractal noise cut to hard specks, a fixed SVG over the page
+with `mix-blend-mode: difference` at 0.45 opacity, so it shows on both
+inks. Inline SVG (the CSP blocks `data:` images). Keep it sparse: text
+must still read at 4.5:1 through it. Forced colours hide it.
 
-## The copier pass (`Copier.tsx`)
+## The clouds (`Sky.tsx`)
 
 The one client component and the one animation: a WebGL fragment shader
-behind the monolith (`.copier`, `z-index: -1` in an isolated
-`.monolith`). A light bar sweeps down every 14 seconds, leaving streaks
-and grit; everything is ordered-dithered (8×8 Bayer) into void and
-limestone at half resolution with `image-rendering: pixelated`. The
-dither threshold has a floor (`+.03`) so the glow's tail never prints a
-grey screen of dots. It runs only while on screen and the tab is
-visible, draws one still frame under reduced motion, and is hidden in
-forced colours. Keep its inks in step with `--void` and `--limestone`.
+filling `.scene` behind the block (`.sky`, `z-index: -1` in the isolated
+scene). Five octaves of value noise, domain-warped and stretched sideways
+into weather banks; only the densest cloud catches light, never fully,
+and it thins towards the horizon. Ordered-dithered (8×8 Bayer, a `+.04`
+floor so faint light never prints a grey screen) into void and limestone.
+
+Kept cheap: drawn at a third of the CSS pixels (`SCALE`) and scaled up
+with `image-rendering: pixelated`, at most 20 frames a second
+(`FRAME_MS`), only while on screen (IntersectionObserver) and the tab is
+visible, a low-power context. Reduced motion gets one still frame; forced
+colours hide it. Keep its inks in step with `--void` and `--limestone`.
+To tune the look, render variants to a scratch page with Playwright
+before changing the component.
 
 ## Interaction
 
-- Hover and focus flood a bay or Close with limestone, void ink, in
-  `--snap`. A flooded bay's focus outline is inset, in void. Nothing else
-  moves; reduced motion removes every transition.
-- Targets at least 24px; plinth links have `min-height: 1.5rem`.
+- Hover and focus flood a door or Close with limestone, void ink, in
+  `--snap`. A flooded door's focus outline is inset, in void. Nothing
+  else moves; reduced motion removes every transition.
+- Targets at least 24px; ground links have `min-height: 1.5rem`.
 
 ## Adding something
 
-1. Ask whether it can be left out. The facade is four doors; a fifth bay
-   changes the colonnade's grid at every width.
-2. Build it from what's here: a limestone bar, a void slab, a bay, a
-   plate, a dialog. No new colour, ever; a new token only for a value
-   used twice.
+1. Ask whether it can be left out. The ground floor is four doors; a
+   fifth changes the frame's grid at every width.
+2. Build it from what's here: the block, a bay, a door, a plate, a
+   dialog. No new colour, ever; a new token only for a value used twice.
 3. Copy goes in `content.ts`, figures come from `github.json`.
 4. Check with the website skill's `check.mjs` at every size, and look at
    the full-page screenshots.

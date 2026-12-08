@@ -1,10 +1,11 @@
 @import "tailwindcss" source("..");
 
 /* ---------------------------------------------------------------- palette
-   A facade printed in two inks, like a photocopied tape cover: void and
-   limestone, and one red stamp. No greys: depth is drawn, not shaded.
-   Hatching marks the sunlit walls of a recess (light from the upper left,
-   45 degrees), solid void the walls in shadow. Corners are square.
+   A Rationalist facade under a dark sky, printed in two inks like a
+   black-and-white photograph: void and limestone, and one red stamp. No
+   greys: depth is drawn, not shaded. Light comes from the upper left, so
+   the right wall of every opening is lit (hatched) and the rest of it is
+   in shadow (solid void). Corners are square.
 
    Contrast: --limestone on --void 13.2:1, both ways. --stamp is 3.1:1 on
    --void and 4.3:1 on --limestone: a mark (3:1), never text. */
@@ -14,29 +15,21 @@
   --void: #111110;
   --limestone: #dcd7cd;
   --stamp: #b82929;
-  --pier: 1.25rem;
+  /* The frame's members: the stone between openings. */
+  --member: clamp(0.625rem, 1.2vw, 1rem);
   --pad: clamp(1rem, 3vw, 2.5rem);
+  --block: min(76rem, 100% - 2 * var(--pad));
   /* A floodlight snapping on: no easing. */
   --snap: 50ms linear;
-  /* The lit wall of a recess: limestone hatch on void at 45 degrees. */
+  /* The lit wall of an opening: limestone hatch on void at 45 degrees. */
   --hatch: repeating-linear-gradient(-45deg, var(--limestone) 0 1px, transparent 1px 5px);
-  /* Pirata One's four sizes. Extra large: the skills, which fill the
-     monolith. Large: the bay titles, the dialog titles and the 404's line.
-     Medium: the totals. Small: headings inside a dialog. */
-  --display-xl: clamp(3.5rem, 0.5rem + 7.5vw, 9rem);
-  --display-l: clamp(3rem, 1rem + 3.9vw, 4.5rem);
-  --display-m: 3rem;
-  --display-s: 2.25rem;
-  /* Grenze runs small for its size: plates at 14px, copy at 17px. */
-  --plate: 0.875rem;
+  /* Type: Jost only. Plates are capitals at 12px, copy is 17px. */
+  --plate: 0.75rem;
   --copy: 1.0625rem;
 }
 
 @theme inline {
-  /* The mark is Grenze at its heaviest: Pirata One's V reads as a U. */
-  --font-mark: var(--font-face-text), Georgia, serif;
-  --font-display: var(--font-face-display), Georgia, serif;
-  --font-sans: var(--font-face-text), Georgia, serif;
+  --font-sans: var(--font-face-jost), "Futura", "Century Gothic", sans-serif;
   --radius-*: initial;
 }
 
@@ -56,9 +49,6 @@
     font-family: var(--font-sans);
     -webkit-text-size-adjust: 100%;
     font-synthesis: none;
-    /* Grenze's default figures are old-style: they'd sink below the
-       capitals on plates. */
-    font-variant-numeric: lining-nums;
   }
 
   body {
@@ -84,28 +74,26 @@
 
 /* ------------------------------------------------------------- utilities */
 
-/* Plates: Grenze in capitals, tracked wide, like stamped serials. */
+/* Plates and labels: capitals cut into the stone, tracked wide. */
 @utility plate {
-  font-family: var(--font-sans);
   font-size: var(--plate);
   font-weight: 500;
   line-height: 1.5;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
-  font-variant-numeric: lining-nums tabular-nums;
+  font-variant-numeric: tabular-nums;
 }
-
-/* Labels in the dialogs: plates. */
 @utility label {
   font-size: var(--plate);
   font-weight: 500;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
 }
 
-/* Display type, photocopied: run through #xerox (Frame.tsx). */
-@utility xerox {
-  filter: url(#xerox);
+/* An address on a plate keeps its own case: lowercase, as it's typed. */
+.address {
+  text-transform: none;
+  letter-spacing: 0.08em;
 }
 
 /* The skip link: limestone, over whatever it lands on. */
@@ -130,18 +118,27 @@
   }
 }
 
-/* --------------------------------------------------------------- facade
-   The page scrolls, top to bottom: the lintel, the monolith (a screen
-   tall), the colonnade, the plinth. */
+.stamp {
+  display: inline-block;
+  width: 0.5rem;
+  height: 0.5rem;
+  flex: none;
+  background: var(--stamp);
+  forced-color-adjust: none;
+}
+
+/* ----------------------------------------------------------------- scene
+   The sky, the block standing on its steps at the foot of the first
+   screen, then the ground with the links. Nothing scrolls sideways. */
 
 html,
 body {
   overflow-x: clip;
 }
 
-/* The toner grit, over everything, inked by difference so it shows on
-   both inks. It never takes a click. */
-.print {
+/* The grain, over everything, inked by difference so it shows on both
+   inks. It never takes a click. */
+.grain {
   position: fixed;
   inset: 0;
   z-index: 20;
@@ -149,63 +146,21 @@ body {
   height: 100%;
   pointer-events: none;
   mix-blend-mode: difference;
-  opacity: 0.55;
+  opacity: 0.45;
 }
 
-/* The lintel: a limestone bar, the name, role and status stamped into it
-   in void. */
-.lintel {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 0.25rem 1.5rem;
-  padding: 0.5rem var(--pad);
-  background: var(--limestone);
-  color: var(--void);
-}
-.wordmark {
-  display: inline-flex;
-  min-height: 2.75rem;
-  align-items: center;
-  justify-self: start;
-  font-family: var(--font-mark);
-  font-weight: 900;
-  font-size: 2.5rem;
-  line-height: 0.85;
-}
-.status {
-  display: flex;
-  align-items: center;
-  justify-self: end;
-  gap: 0.625rem;
-}
-.stamp {
-  display: inline-block;
-  width: 0.625rem;
-  height: 0.625rem;
-  flex: none;
-  background: var(--stamp);
-  forced-color-adjust: none;
-}
-
-/* The monolith: the name a screen tall, the skills beside it on wide
-   screens and under it on narrow ones. */
-.monolith {
+.scene {
   position: relative;
   isolation: isolate;
-  display: grid;
-  min-height: calc(100svh - 3.75rem);
-  align-content: end;
-  gap: 1.5rem;
-  padding: 1.5rem var(--pad) var(--pad);
-  @media (width >= 64rem) {
-    grid-template-columns: auto minmax(0, 1fr);
-    align-items: end;
-    gap: 3rem;
-  }
+  display: flex;
+  min-height: 100svh;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding-top: clamp(5rem, 24svh, 16rem);
 }
-/* The copier pass (Copier.tsx), behind the monolith's type. */
-.copier {
+
+/* The clouds (Sky.tsx), behind everything in the scene. */
+.sky {
   position: absolute;
   inset: 0;
   z-index: -1;
@@ -213,108 +168,131 @@ body {
   height: 100%;
   image-rendering: pixelated;
 }
-.monolith-name {
-  font-family: var(--font-mark);
-  font-weight: 900;
-  font-size: min(64vw, 62svh);
-  line-height: 0.8;
-  @media (width >= 64rem) {
-    font-size: min(36vw, 72svh);
-  }
-}
-/* The 404's one line, in the display face. */
-.notice {
-  max-width: 18ch;
-  font-family: var(--font-display);
-  font-size: var(--display-l);
-  line-height: 0.95;
-}
 
-/* The skills, the whole monolith on the home page: set as large as the
-   name was, run together, each closed by a slash that assistive
-   technology skips (the list already separates them). */
-.showcase {
-  grid-column: 1 / -1;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 0.3em;
-  max-width: 20ch;
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: var(--display-xl);
-  line-height: 0.95;
-  li {
-    white-space: nowrap;
-  }
-  li:not(:last-child)::after {
-    content: " /" / "";
-  }
-}
-
-/* The colonnade: limestone piers (the container's ground, showing through
-   the gaps) and void bays recessed between them. */
-.colonnade {
-  background: var(--limestone);
-  padding: var(--pier);
-}
-.bays {
+/* The block: limestone, its left part the frame, its right the wall. Below
+   64rem the wall comes first, over the frame, and is only as tall as what
+   is cut into it (one slab, no joints). */
+.block {
   display: grid;
-  gap: var(--pier);
-  @media (width >= 40rem) {
+  width: var(--block);
+  margin-inline: auto;
+  grid-template-areas: "wall" "frame";
+  background: var(--limestone);
+  color: var(--void);
+  @media (width >= 64rem) {
+    grid-template-areas: "frame wall";
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  }
+}
+.block-small {
+  width: min(40rem, 100% - 2 * var(--pad));
+  grid-template-areas: "wall";
+  grid-template-columns: minmax(0, 1fr);
+  /* One slab: too small for joints. */
+  .wall {
+    background: var(--limestone);
+  }
+}
+
+/* The wall: blank marble, its slabs marked by hairline joints. The top
+   slab is one wide stone, so what's cut into it has no joint through it. */
+.wall {
+  grid-area: wall;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1rem;
+  padding: clamp(1.25rem, 3vw, 2.5rem);
+  background:
+    linear-gradient(var(--limestone), var(--limestone)) top / 100% calc(11rem - 1px) no-repeat,
+    linear-gradient(var(--void) 1px, transparent 1px) 0 0 / 100% 5.5rem,
+    linear-gradient(90deg, var(--void) 1px, transparent 1px) -1px 0 / 11rem 100%,
+    var(--limestone);
+}
+.inscription {
+  font-size: clamp(2.5rem, 1.5rem + 3vw, 4.5rem);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+}
+.status {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+}
+.notice {
+  max-width: 34ch;
+}
+
+/* The frame: three floors of empty bays over a ground floor of doors,
+   with stone members between them. */
+.frame {
+  grid-area: frame;
+  display: flex;
+  flex-direction: column;
+  gap: var(--member);
+  padding: var(--member);
+}
+.floors,
+.doors {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--member);
+}
+/* An open bay: in shadow, its right wall lit, a rail across it. */
+.bay,
+.door {
+  position: relative;
+  background: var(--void);
+  &::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 0.5rem;
+    background: var(--hatch);
+    pointer-events: none;
+  }
+}
+.bay {
+  height: clamp(3rem, 10svh, 7rem);
+  &::after {
+    content: "";
+    position: absolute;
+    top: 58%;
+    right: 0.5rem;
+    left: 0;
+    height: 3px;
+    background: var(--limestone);
+  }
+}
+
+/* The doors: the ground floor, taller, each a way in. A floodlight
+   inverts one on hover and focus. On a phone they stand two by two. */
+.doors {
+  @media (width < 40rem) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  @media (width >= 64rem) {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
 }
-.bay-cell {
+.door-cell {
   display: flex;
 }
-/* A bay: void, its upper and left walls in shadow (solid void), its lower
-   and right walls lit (hatched). The door fills it. A floodlight inverts
-   it on hover and focus. */
-.bay {
-  position: relative;
-  display: grid;
+.door {
+  container-type: inline-size;
+  display: flex;
   width: 100%;
-  /* Phones: as tall as the title needs. */
-  min-height: 0;
-  @media (width >= 40rem) {
-    min-height: 30rem;
-  }
-  grid-template-rows: auto minmax(0, 1fr) auto;
-  gap: 1.25rem;
-  padding: 1.25rem 2rem 2rem 1.25rem;
-  background: var(--void);
+  min-height: clamp(7rem, 17svh, 10rem);
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  padding: 0.875rem 1.25rem 0.875rem 0.875rem;
   color: var(--limestone);
   text-align: left;
   transition:
     background-color var(--snap),
     color var(--snap);
-  @media (width >= 64rem) {
-    min-height: max(34rem, 82svh);
-  }
-  &::before,
-  &::after {
-    content: "";
-    position: absolute;
-    background: var(--hatch);
-    pointer-events: none;
-  }
-  /* The lit right wall. */
-  &::before {
-    top: 0.75rem;
-    right: 0;
-    bottom: 0;
-    width: 0.75rem;
-  }
-  /* The lit floor. */
-  &::after {
-    right: 0;
-    bottom: 0;
-    left: 0.75rem;
-    height: 0.75rem;
-  }
   &:hover,
   &:focus-visible {
     background: var(--limestone);
@@ -325,56 +303,58 @@ body {
     outline: 3px solid var(--void);
     outline-offset: -0.5rem;
   }
+  .plate {
+    overflow-wrap: anywhere;
+  }
 }
-.bay-serial {
-  display: flex;
-  align-items: center;
-  gap: 0.625rem;
-}
-/* The title runs up the bay, bottom to top, like lettering cut into a
-   column. */
-.bay-title {
-  align-self: end;
-  justify-self: start;
-  writing-mode: vertical-rl;
-  rotate: 180deg;
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: var(--display-l);
-  line-height: 0.95;
-  white-space: nowrap;
-}
-.bay-foot {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-  padding-top: 0.75rem;
-  border-top: 1px solid currentColor;
-}
-/* Two lines at least, so the plates line up across a row of bays. */
-.bay-foot .plate {
-  min-height: 3em;
-}
-.bay-spec {
-  min-height: 2.7em;
-  max-width: 28ch;
-  font-size: var(--copy);
-  line-height: 1.35;
+.door-title {
+  /* Sized to the door, so the longest title (Repositories) keeps to one
+     line at every width. */
+  font-size: min(clamp(0.875rem, 0.55rem + 0.5vw, 1.125rem), 10.5cqi);
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
 }
 
-/* The plinth: a limestone bar of plates. */
-.plinth {
-  padding: 1.25rem var(--pad) 1.5rem;
-  background: var(--limestone);
-  color: var(--void);
-  border-top: 0.75rem solid var(--void);
+/* The steps: four bands, each wider than the one above, the last the full
+   width of the page. */
+.steps {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+  padding-top: 0.3rem;
+  span {
+    display: block;
+    height: 0.6rem;
+    background: var(--limestone);
+  }
+  span:nth-child(1) {
+    width: min(100%, var(--block) + 2rem);
+  }
+  span:nth-child(2) {
+    width: min(100%, var(--block) + 5rem);
+  }
+  span:nth-child(3) {
+    width: min(100%, var(--block) + 9rem);
+  }
+  span:nth-child(4) {
+    width: 100%;
+  }
 }
-.plinth-links {
+
+/* The ground: the ways to reach vx, on void. */
+.ground {
+  padding: 2rem var(--pad) 2.5rem;
+}
+.ground-links {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   gap: 0.25rem 2rem;
 }
-.plinth-link {
+.ground-link {
   display: inline-flex;
   min-height: 1.5rem;
   align-items: center;
@@ -384,14 +364,10 @@ body {
     text-decoration-color: currentColor;
   }
 }
-/* An address on a plate keeps its own case: lowercase, as it's typed. */
-.address {
-  text-transform: none;
-}
 
 /* ---------------------------------------------------------------- dialogs
    Repositories, Skills and Contact open in a modal dialog (Sheet.tsx): a
-   void slab behind a limestone pier, from the right on wide screens and
+   void slab behind a limestone edge, from the right on wide screens and
    from the bottom on narrow ones. They snap in. */
 
 .sheet {
@@ -402,7 +378,7 @@ body {
   overflow-y: auto;
   overscroll-behavior: contain;
   border: 0;
-  border-top: var(--pier) solid var(--limestone);
+  border-top: var(--member) solid var(--limestone);
   padding: 0;
   background: var(--void);
   color: var(--limestone);
@@ -415,7 +391,7 @@ body {
     height: 100dvh;
     max-height: 100dvh;
     border-top: 0;
-    border-left: var(--pier) solid var(--limestone);
+    border-left: var(--member) solid var(--limestone);
   }
 }
 .sheet-head {
@@ -434,26 +410,26 @@ body {
   }
 }
 .sheet-title {
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: var(--display-l);
-  line-height: 0.95;
+  font-size: clamp(1.75rem, 1.4rem + 1.4vw, 2.75rem);
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
   overflow-wrap: break-word;
-  filter: url(#xerox);
 }
 .sheet-sub {
   margin-top: 0.75rem;
   font-size: var(--plate);
   font-weight: 500;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
 }
 .sheet-h3 {
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: var(--display-s);
-  line-height: 0.95;
-  filter: url(#xerox);
+  font-size: 1.125rem;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
 }
 .sheet-body {
   padding: 1.5rem 1.25rem 2.5rem;
@@ -462,7 +438,7 @@ body {
   }
 }
 
-/* Close: a stamped plate that inverts. */
+/* Close: a plate that inverts. */
 .key {
   display: inline-flex;
   min-height: 2.5rem;
@@ -472,7 +448,7 @@ body {
   border: 1px solid var(--limestone);
   font-size: var(--plate);
   font-weight: 500;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
   transition:
     background-color var(--snap),
@@ -508,16 +484,14 @@ body {
   dt {
     font-size: var(--plate);
     font-weight: 500;
-    letter-spacing: 0.12em;
+    letter-spacing: 0.16em;
     text-transform: uppercase;
   }
   dd {
-    font-family: var(--font-display);
+    font-size: 2.75rem;
     font-weight: 400;
-    font-size: var(--display-m);
-    filter: url(#xerox);
-    line-height: 0.85;
-    font-variant-numeric: lining-nums tabular-nums;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
   }
 }
 .langs {
@@ -532,7 +506,7 @@ body {
   gap: 1rem;
   font-size: var(--plate);
   font-weight: 500;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
 }
 /* Filled cells solid, empty ones hatched: two inks, no grey. */
@@ -551,8 +525,8 @@ body {
 }
 
 /* ----------------------------------------------------------------- motion
-   Nothing animates. The bays and Close snap in 50ms; a system that asks
-   for reduced motion gets no transitions at all. */
+   The sky drifts (Sky.tsx stops it); the doors and Close snap in 50ms. A
+   system that asks for reduced motion gets no transitions at all. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -561,30 +535,31 @@ body {
   }
 }
 
-/* Windows contrast themes: the print and the photocopy filter go, borders
-   become system lines, and bays use the system's highlight. The stamp and
-   the language bars keep their own colours. */
+/* Windows contrast themes: the sky, the grain and the joints go, borders
+   become system lines, and doors use the system's highlight. The stamp
+   and the language bars keep their own colours. */
 @media (forced-colors: active) {
-  .print,
-  .copier {
+  .grain,
+  .sky {
     display: none;
   }
-  .xerox,
-  .sheet-title {
-    filter: none;
+  .wall {
+    background-image: none;
   }
   * {
     border-color: CanvasText;
   }
   .bay::before,
-  .bay::after {
+  .bay::after,
+  .door::before {
     display: none;
   }
-  .bay {
+  .bay,
+  .door {
     border: 1px solid CanvasText;
   }
-  .bay:hover,
-  .bay:focus-visible,
+  .door:hover,
+  .door:focus-visible,
   .key:hover,
   .key:focus-visible {
     background: Highlight;

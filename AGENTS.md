@@ -10,18 +10,18 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 # vx — portfolio
 
-The personal site of vx ([github.com/vx9k](https://github.com/vx9k)), live at [kthread.dev](https://kthread.dev): a portfolio, in English, designed as a monumental concrete facade printed in two inks. Its job is to say who vx is in a sentence, point to the work on GitHub, and give a way to get in touch.
+The personal site of vx ([github.com/vx9k](https://github.com/vx9k)), live at [kthread.dev](https://kthread.dev): a portfolio, in English, drawn as an Italian Rationalist facade under a dark sky, printed in two inks like a black-and-white photograph. Its job is to say who vx is in a sentence, point to the work on GitHub, and give a way to get in touch.
 
 ## The brief
 
-- **A facade you scroll down.** vx's choice (December 2026): the page is a full-bleed vertical elevation (`Frame.tsx`, `page.tsx`). The lintel, a limestone bar with the name and the status stamped into it; the monolith, a screen tall, with vx's skills set large across it (no second VX: the lintel's is the only mark, vx's choice); the colonnade, four void bays recessed between limestone piers, each a door: Work (to GitHub), Repositories, Skills, Contact (dialogs); and the plinth, a limestone bar with the email, GitHub, X and source links. The page scrolls; nothing scrolls sideways. The earlier one-screen rule is gone.
-- **Monumental, raw, printed.** After poured-concrete monumental facades, Raster and Fondazione Prada, and the photocopied tape covers of kellersynth and industrial black metal: mass, hard light, and a print that looks copied. Bays are recessed: their lit right wall and floor are drawn as 45-degree hatching, their shadowed walls are solid void (light from the upper left). Display type runs through an SVG photocopy filter (`#xerox`), and toner grit (`#grit`, hard specks blended by difference) covers the page; both are inline SVG in `Frame.tsx`. Behind the monolith, the copier pass (`Copier.tsx`, WebGL): a light bar sweeps down every fourteen seconds and leaves streaks and grit, dithered into the two inks. No historical motifs (arches, columns, steles, Roman numerals), no serifs, no occult or genre imagery, no rounded corners anywhere, no soft shadows or soft gradients (the hatching is hard-stop), no drawn pictures, no generated images.
-- **Two faces, after the tape covers.** vx's choice (December 2026). Pirata One, a narrow modern blackletter, sets the display: the skills filling the monolith, bay titles (running bottom to top), dialog titles and totals, in sentence case (blackletter capitals aren't drawn to run together), through `#xerox`. Its V reads as a U, so it never sets "VX" or any capital V. Grenze, a roman with blackletter cuts, sets everything else: "VX" at 900 (the lintel; the monolith has none), plates (capitals, `0.12em` tracking: the lintel, serials, figures, labels) and copy (sentence case), with lining figures. No third face, no monospace, nothing generic.
-- **Two inks and a stamp.** Dark only, no theme switch. Void `#111110` and limestone `#DCD7CD`, nothing between: no greys, so secondary text is limestone too, set smaller. Red `#B82929` is a stamp, a small square beside the status and each bay's serial, never text (3.1:1 on void). Hover and focus flood a bay with limestone, void ink, in 50ms linear. Every colour is a token in `globals.css`. The mark is VX in limestone cut from a red square (`src/app/icon.svg`, rendered at 180px as `apple-icon.png` with `rsvg-convert`).
+- **A block under a dark sky.** vx's choice (December 2026), after Terragni's Casa del Fascio in Como and the white marble buildings of the same school, taken for their architecture alone: mass, a grid of deep openings against blank wall, a plinth of steps. The first screen is the scene (`Frame.tsx`, `page.tsx`): the sky, and at its foot one limestone block standing on four steps. The block's left part is an open frame, three floors of empty bays (in shadow, a rail across each) over a ground floor of four doors: Work (to GitHub), Repositories, Skills, Contact (dialogs). Its right part is blank wall, marked by hairline joints, with VX and the status cut into the top slab: the only VX on the page. Below 64rem the wall stacks over the frame. Under the steps, the ground carries the email, GitHub, X and source links. Nothing scrolls sideways.
+- **Monumental, raw, printed.** Hard light from the upper left: each opening's right wall is lit, drawn as 45-degree hatching, and the rest of it is solid void. A grain of hard specks (`#grain`, inline SVG in `Frame.tsx`, blended by difference) covers the page. The sky is the WebGL clouds (`Sky.tsx`), ordered-dithered into the two inks. No skills on the facade (they're behind their door), no historical ornament (arches, columns, steles, Roman numerals), no fascist or other political symbols or lettering, no blackletter, no serifs, no rounded corners, no soft shadows or soft gradients, no drawn pictures, no generated images.
+- **One face: Jost.** vx's choice (December 2026): a geometric sans after the 1920s, the lettering of the Rationalist facades, and the only face. VX (`.inscription`, weight 500, tracked 0.35em), door titles, dialog titles and plates are capitals, tracked wide; copy is sentence case. The earlier Pirata One and Grenze are gone: blackletter on this architecture reads as fascist imagery. No second face, no monospace.
+- **Two inks and a stamp.** Dark only, no theme switch. Void `#111110` and limestone `#DCD7CD`, nothing between: no greys, so secondary text is limestone too, set smaller. Red `#B82929` is a stamp, a small square beside the status, never text (3.1:1 on void). Hover and focus flood a door with limestone, void ink, in 50ms linear. Every colour is a token in `globals.css`. The mark is VX in limestone cut from a red square (`src/app/icon.svg`, rendered at 180px as `apple-icon.png` with `rsvg-convert`).
 - **No project listings, no location, no group.** vx's choice: the page lists no projects, names no repositories, no place and not Poopware Laboratories, in visible copy, metadata, JSON-LD or the Markdown. Work is one bay that opens github.com/vx9k; the Repositories dialog shows only GitHub's totals and the languages by bytes.
-- **No role, no statement.** vx's choice: the page doesn't call vx a software engineer (or anything else) and has no sentence about vx, in visible copy, metadata, JSON-LD or the share image; the title is just "vx". The monolith shows the skills instead (`showcase` in `content.ts`: the names from vx's list, not the sentences).
-- **Plain copy.** No taglines, no clichés, no fake system serials ("SYS-01 // ..."), no genre wording. Each bay has one plain line and a plate of real figures.
-- **Motion: the copier pass and the snap.** The copier pass is the one thing that moves, and only while the monolith is on screen and the tab is visible; a system that asks for reduced motion gets one still frame of it, and without JavaScript or WebGL the monolith is plain void. The bays and Close invert in 50ms linear, with no transitions under reduced motion. There's no Motion switch, and nothing is stored on the visitor's device.
+- **No role, no statement.** vx's choice: the page doesn't call vx a software engineer (or anything else) and has no sentence about vx, in visible copy, metadata, JSON-LD or the share image; the title is just "vx". The skills live behind their door; `showcase` in `content.ts` (the names from vx's list, not the sentences) feeds only the share image's description, the JSON-LD and the Markdown.
+- **Plain copy.** No taglines, no clichés, no fake system serials ("SYS-01 // ..."), no genre wording. Each door has its title and one plate of real figures; its line of copy (`spec`) opens its dialog and its Markdown section.
+- **Motion: the clouds and the snap.** The clouds drift, and they're the one thing that moves: drawn at a third of the resolution, at most 20 frames a second, and only while the sky is on screen and the tab is visible. A system that asks for reduced motion gets one still sky; without JavaScript or WebGL the sky is plain void. The doors and Close invert in 50ms linear, with no transitions under reduced motion. There's no Motion switch, and nothing is stored on the visitor's device.
 - **Fast and accessible.** Static, small, usable without JavaScript (the dialogs open with invoker commands), WCAG 2.2 AA.
 
 ## Commands
@@ -64,25 +64,25 @@ There are no tests. Verify a change by building, serving `out/` (`pnpm wrangler 
 src/worker.ts         runs for "/" only: Markdown for Accept: text/markdown, else the HTML
 src/app/
   layout.tsx          <html>, fonts, metadata, viewport, the Trusted Types policy, the skip link, the analytics beacon
-  page.tsx            the monolith (with the copier pass), the colonnade of bays, the dialogs, and its JSON-LD
+  page.tsx            the block (the frame of bays and doors, the wall with VX), the dialogs, and its JSON-LD
   not-found.tsx       exported as 404.html, in the same frame
-  content.ts          everything the page says: the name and status, the bays' lines, skills and the showcase, contact, links
+  content.ts          everything the page says: the name and status, the doors' lines, skills (and `showcase`, the names), contact, links
   github.ts           the GitHub data's types and helpers (dates as "16 Nov 2026", plurals)
-  globals.css         the inks, utilities, the facade, the bays, the dialogs, reduced motion, forced colours
+  globals.css         the inks, utilities, the scene, the block, the doors, the dialogs, reduced motion, forced colours
   index.md/route.ts   the page as Markdown, for agents
   robots.txt/route.ts robots.txt, with the Content Signal
   opengraph-image.tsx, sitemap.ts, manifest.ts, icon.svg, apple-icon.png
 src/data/github.json  what scripts/github.mjs last read from GitHub; written by the daily workflow, not by hand
-src/components/site/  Frame (the lintel, the plinth, and the print: grit and the photocopy filter),
+src/components/site/  Frame (the scene: the sky, the steps, the ground with the links, and the grain),
                       Sheet (the dialog frame and the invoker-command helpers),
-                      Copier (the copier pass behind the monolith: WebGL, the one client component)
-src/assets/fonts/     Grenze Black (subset to ASCII) and Pirata One (unmodified: its licence reserves the name), for the share image, with the OFL licence
+                      Sky (the dithered clouds: WebGL, the one client component)
+src/assets/fonts/     Jost Medium (subset to ASCII), for the share image, with the OFL licence
 public/_headers, public/_redirects
 scripts/csp.mjs       after next build: hashes the inline scripts into the CSP
 scripts/github.mjs    refreshes src/data/github.json from the GitHub API (run daily by .github/workflows/github-data.yml)
 ```
 
-The page is server components rendering static markup, with one client component: `Copier.tsx`, which needs WebGL. Keep it that way: add `"use client"` only where a browser API or event handler needs it. The only inline script of the site's own is the Trusted Types policy in `layout.tsx`, hashed into the CSP like Next's.
+The page is server components rendering static markup, with one client component: `Sky.tsx`, which needs WebGL. Keep it that way: add `"use client"` only where a browser API or event handler needs it. The only inline script of the site's own is the Trusted Types policy in `layout.tsx`, hashed into the CSP like Next's.
 
 ## Content rules
 
@@ -97,15 +97,15 @@ The page is server components rendering static markup, with one client component
 
 Target WCAG 2.2 AA, checked at phone and desktop widths:
 
-- Semantic landmarks, one `h1` ("vx", visually hidden in the monolith on the home page; "404" on the 404), a heading outline without gaps (`h1`, then an `h2` titling each dialog), the colonnade as a `nav` labelled "Index", `aria-labelledby` on each dialog, the skip link, visible focus on everything (a sharp outline that takes no space, inset in void on a flooded bay), and `aria-hidden` on purely decorative marks: the stamps and the print SVG.
-- Dialogs are modal: opening one moves focus to its Close button, focus stays inside until it closes, and closing returns it to the bay that opened it. Every button that opens one has `aria-haspopup="dialog"`.
-- Text at 4.5:1: limestone and void are 13.2:1 both ways, and nothing else is text. The grit is sparse enough to leave it readable; keep it so. Check at 1440×900, 1366×768, 1920×1080, 768×1024, 390×844 and 375×667: no sideways scroll at any of them.
+- Semantic landmarks, one `h1` (VX cut into the wall on the home page; "404" on the 404), a heading outline without gaps (`h1`, then an `h2` titling each dialog), the doors as a `nav` labelled "Index", `aria-labelledby` on each dialog, the skip link, visible focus on everything (a sharp outline that takes no space, inset in void on a flooded bay), and `aria-hidden` on purely decorative marks: the stamps and the print SVG.
+- Dialogs are modal: opening one moves focus to its Close button, focus stays inside until it closes, and closing returns it to the door that opened it. Every button that opens one has `aria-haspopup="dialog"`.
+- Text at 4.5:1: limestone and void are 13.2:1 both ways, and nothing else is text. The grain and the clouds are sparse enough to leave it readable; keep it so. Check at 1440×900, 1366×768, 1920×1080, 768×1024, 390×844 and 375×667: no sideways scroll at any of them.
 - Targets at least 24px. Images get real `alt` text describing what they show; decorative ones get `alt=""`.
-- `prefers-reduced-motion` removes every transition. Forced colours (Windows contrast themes) drop the print, the copier pass and the photocopy filter, draw bays with a system border and the system highlight, and let the stamps and language bars keep their colours (`forced-color-adjust: none`).
+- `prefers-reduced-motion` removes every transition. Forced colours (Windows contrast themes) drop the grain, the sky and the wall's joints, draw bays and doors with a system border and the system highlight, and let the stamps and language bars keep their colours (`forced-color-adjust: none`).
 
 ## Performance
 
-The site is static and small; keep it that way. Runtime dependencies are Next and React, nothing else. Fonts are self-hosted by `next/font`; the share image, which `next/og` draws without it, reads Grenze Black (subset to ASCII) and Pirata One (whole, since a subset would be a modified version of a font with a reserved name) from `src/assets/fonts/` (with its OFL licence). The grit and the photocopy filter are inline SVG filters, a few hundred bytes; there are no images on the page, and `next/image` optimisation isn't available in a static export anyway. No analytics beyond Cloudflare Web Analytics, and no trackers or third-party embeds, without the owner's say-so (see the CSP below). Prefer CSS to JavaScript for motion; no animation libraries.
+The site is static and small; keep it that way. Runtime dependencies are Next and React, nothing else. Fonts are self-hosted by `next/font`; the share image, which `next/og` draws without it, reads Jost Medium (subset to ASCII) from `src/assets/fonts/` (with its OFL licence). The grain is an inline SVG filter, a few hundred bytes, and the clouds a shader of a few hundred more; there are no images on the page, and `next/image` optimisation isn't available in a static export anyway. No analytics beyond Cloudflare Web Analytics, and no trackers or third-party embeds, without the owner's say-so (see the CSP below). Prefer CSS to JavaScript for motion; no animation libraries.
 
 ## Security headers
 

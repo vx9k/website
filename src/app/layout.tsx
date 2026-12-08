@@ -1,16 +1,14 @@
 import type { Metadata, Viewport } from "next";
-import { Grenze, Pirata_One } from "next/font/google";
+import { Jost } from "next/font/google";
 import "./globals.css";
 import { site } from "./content";
 
-// Two faces, self-hosted by next/font and subset to latin. Pirata One, a
-// narrow modern blackletter, sets the display: the skills, the titles and
-// the figures, in sentence case. Grenze, a roman with blackletter cuts,
-// sets everything else: the copy, the plates (capitals, wide tracking),
-// and "VX" at 900, since Pirata One's V reads as a U. The fallbacks in
-// globals.css stand in until they load.
-const display = Pirata_One({ variable: "--font-face-display", weight: "400", subsets: ["latin"], display: "swap" });
-const text = Grenze({ variable: "--font-face-text", subsets: ["latin"], display: "swap" });
+// One face, self-hosted by next/font and subset to latin: Jost, a geometric
+// sans after the 1920s, the lettering of the Rationalist facades the site
+// is drawn from. Capitals, tracked wide, are cut into the stone (VX, the
+// doors, titles, plates); copy is in sentence case. The fallbacks in
+// globals.css stand in until it loads.
+const jost = Jost({ variable: "--font-face-jost", subsets: ["latin"], display: "swap" });
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
@@ -30,7 +28,7 @@ export const metadata: Metadata = {
   formatDetection: { telephone: false, email: false, address: false },
 };
 
-// One theme, two inks: the browser chrome takes the limestone of the lintel.
+// One theme, two inks: the browser chrome takes the limestone of the block.
 export const viewport: Viewport = {
   themeColor: "#dcd7cd",
   colorScheme: "dark",
@@ -66,7 +64,7 @@ const analyticsToken = process.env.CF_WEB_ANALYTICS_TOKEN;
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en-US" dir="ltr" className={`${display.variable} ${text.variable}`}>
+    <html lang="en-US" dir="ltr" className={jost.variable}>
       <head>
         <script dangerouslySetInnerHTML={{ __html: trustedTypesPolicy }} />
       </head>

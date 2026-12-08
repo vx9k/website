@@ -14,18 +14,19 @@ export const site = {
   source: "https://github.com/vx9k/website",
 };
 
-// No role and no statement, by vx's choice: the monolith shows the skills
-// (`showcase`, below) beside the name.
+// No role and no statement, by vx's choice: the wall carries the name and
+// the status, and nothing else.
 export const intro = {
   name: "VX",
   // vx's GitHub profile is marked available for hire.
   status: "Open to work",
 };
 
-// The colonnade: four bays, each a door. Work goes to GitHub; the others
-// open their dialogs. `spec` is the bay's one line of copy; its plate of
-// figures is filled in by page.tsx from the GitHub data and the lists below.
-export const bays = {
+// The four doors on the ground floor. Work goes to GitHub; the others open
+// their dialogs. `spec` is each one's line of copy, used in the dialogs and
+// the Markdown; the figure on each door is filled in by page.tsx from the
+// GitHub data and the lists below.
+export const doors = {
   work: { spec: "All of my work is public on GitHub." },
   repos: { spec: "Totals and languages, read from GitHub every day." },
   skills: { spec: "Everything I work with, by group." },
@@ -40,9 +41,10 @@ export const skills = [
   { group: "AI", items: ["How LLMs work", "Working with AI"] },
 ];
 
-// The skills the monolith sets large: every item of vx's list that's a
-// name, as written. The networking layers and the AI lines are sentences;
-// they stay in the Skills dialog.
+// The skills as names, for the share image's description, the JSON-LD and
+// the Markdown: every item of vx's list that's a name, as written. The
+// networking layers and the AI lines are sentences; they stay in the Skills
+// dialog.
 export const showcase = skills
   .filter((g) => g.group !== "AI")
   .flatMap((g) => g.items)

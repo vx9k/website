@@ -1,4 +1,4 @@
-import { bays, contact, intro, showcase, site, skills, title } from "../content";
+import { doors, contact, intro, showcase, site, skills, title } from "../content";
 import { day, github } from "../github";
 
 // The page as Markdown, for agents: src/worker.ts serves it at "/" to
@@ -7,7 +7,7 @@ import { day, github } from "../github";
 export const dynamic = "force-static";
 
 function markdown() {
-  const lines = [`# ${site.title}`, "", intro.status, "", showcase.join(", "), "", `## ${title("work")}`, "", `${bays.work.spec} <${site.github}>`];
+  const lines = [`# ${site.title}`, "", intro.status, "", showcase.join(", "), "", `## ${title("work")}`, "", `${doors.work.spec} <${site.github}>`];
 
   lines.push(
     "",

@@ -1,52 +1,51 @@
 import type { ReactNode } from "react";
-import { bare, contact, intro, site } from "@/app/content";
+import { bare, contact, site } from "@/app/content";
+import Sky from "./Sky";
 
-/** The facade every page is, printed in two inks: void and limestone, and
- *  a red stamp.
+/** The scene every page is: a marble block under a dark sky, standing on
+ *  its steps, after the Italian Rationalist facades vx chose (December
+ *  2026). Printed in two inks, void and limestone, like a black-and-white
+ *  photograph.
  *
- *  The lintel, a limestone bar across the top with the name and the status
- *  stamped into it; the page's slabs; and the plinth, a second
- *  limestone bar with the ways to reach vx. Above everything, Print: the
- *  toner grit over the whole page, and the photocopy filter the display
- *  type runs through (`.xerox` in globals.css). Both are inline SVG: the
- *  CSP allows no `data:` images, and they're a few hundred bytes. */
+ *  The sky (Sky.tsx, dithered clouds) fills the scene behind the page's
+ *  building; the steps run the full width under it; the ground below
+ *  carries the ways to reach vx. Over everything, the grain: an inline SVG
+ *  (the CSP allows no `data:` images) of hard specks blended by
+ *  difference, so it shows on both inks. */
 export default function Frame({ children }: { children: ReactNode }) {
   return (
-    <div className="facade">
-      <Print />
-      <header className="lintel">
-        <a href="/" className="wordmark xerox" aria-label={`${site.name}, home`}>
-          {intro.name}
-        </a>
-        <p className="plate status">
-          <span aria-hidden className="stamp" />
-          {intro.status}
-        </p>
-      </header>
-
-      <main id="main" tabIndex={-1} className="focus:outline-none">
+    <div className="site">
+      <Grain />
+      <main id="main" tabIndex={-1} className="scene focus:outline-none">
+        <Sky />
         {children}
+        <div aria-hidden className="steps">
+          <span />
+          <span />
+          <span />
+          <span />
+        </div>
       </main>
 
-      <footer className="plinth">
-        <ul className="plinth-links">
+      <footer className="ground">
+        <ul className="ground-links">
           <li>
-            <a href={`mailto:${contact.email}`} className="plate address plinth-link">
+            <a href={`mailto:${contact.email}`} className="plate address ground-link">
               {contact.email}
             </a>
           </li>
           <li>
-            <a href={site.github} className="plate address plinth-link">
+            <a href={site.github} className="plate address ground-link">
               {bare(site.github)}
             </a>
           </li>
           <li>
-            <a href={site.x} className="plate address plinth-link">
+            <a href={site.x} className="plate address ground-link">
               {bare(site.x)}
             </a>
           </li>
           <li>
-            <a href={site.source} className="plate plinth-link">
+            <a href={site.source} className="plate ground-link">
               Source for this site
             </a>
           </li>
@@ -56,29 +55,18 @@ export default function Frame({ children }: { children: ReactNode }) {
   );
 }
 
-/** The print: noise cut hard into specks (no soft steps, like toner), laid
- *  over the page with difference blending, so a speck shows limestone on
- *  void and void on limestone. And the photocopy filter: the glyphs'
- *  edges pushed about by fine noise, then cut back to one ink, so they
- *  come out bitten like a copied tape cover. */
-function Print() {
+/** Noise cut hard into specks, like the grain of a print. */
+function Grain() {
   return (
-    <svg aria-hidden className="print" width="100%" height="100%">
-      <filter id="grit" x="0" y="0" width="100%" height="100%">
+    <svg aria-hidden className="grain" width="100%" height="100%">
+      <filter id="grain" x="0" y="0" width="100%" height="100%">
         <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves={2} seed={13} stitchTiles="stitch" />
         <feColorMatrix type="matrix" values="0 0 0 0 0.86  0 0 0 0 0.84  0 0 0 0 0.8  9 0 0 0 -6.1" />
         <feComponentTransfer>
           <feFuncA type="discrete" tableValues="0 1" />
         </feComponentTransfer>
       </filter>
-      <filter id="xerox" x="-2%" y="-2%" width="104%" height="104%">
-        <feTurbulence type="fractalNoise" baseFrequency="0.55" numOctaves={2} seed={7} result="n" />
-        <feDisplacementMap in="SourceGraphic" in2="n" scale="3.5" xChannelSelector="R" yChannelSelector="G" result="d" />
-        <feComponentTransfer in="d">
-          <feFuncA type="discrete" tableValues="0 0 1 1" />
-        </feComponentTransfer>
-      </filter>
-      <rect width="100%" height="100%" filter="url(#grit)" />
+      <rect width="100%" height="100%" filter="url(#grain)" />
     </svg>
   );
 }

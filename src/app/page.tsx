@@ -1,7 +1,6 @@
-import Copier from "@/components/site/Copier";
 import Frame from "@/components/site/Frame";
 import Sheet, { opens } from "@/components/site/Sheet";
-import { bare, bays, contact, showcase, site, skills, title } from "./content";
+import { bare, contact, doors, intro, showcase, site, skills, title } from "./content";
 import { day, github, plural } from "./github";
 
 // Structured data for search engines: vx, and where vx's work is. It's a
@@ -23,72 +22,72 @@ const jsonLd = JSON.stringify({
 const n = github.repos.length;
 const repos = `${n} public ${n === 1 ? "repository" : "repositories"}`;
 
-// The colonnade's bays, in order: each one's door (a link or a dialog), its
-// line of copy and its plate of figures, from the GitHub data and the lists
-// in content.ts.
-const colonnade = [
+// The doors on the ground floor, in order: each one's way in (a link or a
+// dialog) and the figure carved beside it, from the GitHub data and the
+// lists in content.ts.
+const groundFloor = [
   { id: "work", href: site.github, plate: github.languages.slice(0, 3).map((l) => l.name).join(" / ") },
   { id: "repos", plate: `${plural(github.commits, "commit")} / ${repos}` },
   { id: "skills", plate: skills.map((g) => g.group).join(" / ") },
   { id: "contact", plate: contact.email, address: true },
 ] as const;
 
-// The facade: the monolith (the skills at full height,
-// beside it), then the colonnade of four recessed bays, each a door. Work
-// opens GitHub; the others open their dialogs.
+// The upper floors of the frame: open bays with a rail across each, empty.
+const floors = Array.from({ length: 12 }, (_, i) => i);
+
+// The facade: a marble block, its left part an open frame (three floors of
+// empty bays over a ground floor of four doors), its right part a blank
+// wall with VX cut into it. Work opens GitHub; the others open dialogs.
 export default function Home() {
   return (
     <>
       <Frame>
-        <section className="monolith">
-          <Copier />
-          {/* The page's heading, for assistive technology: VX is on the
-              lintel already, and once is enough to see. */}
-          <h1 className="sr-only">{site.name}</h1>
-          <ul aria-label={title("skills")} className="showcase xerox">
-            {showcase.map((s) => (
-              <li key={s}>{s}</li>
-            ))}
-          </ul>
-        </section>
-
-        <nav aria-label="Index" className="colonnade">
-          <ul className="bays">
-            {colonnade.map((b, i) => {
-              const inside = (
-                <>
-                  <span className="plate bay-serial">
-                    <span aria-hidden className="stamp" />
-                    {String(i + 1).padStart(2, "0")}
-                  </span>
-                  <span className="bay-title xerox">{title(b.id)}</span>
-                  <span className="bay-foot">
-                    <span className="bay-spec">{bays[b.id].spec}</span>
-                    <span className={"address" in b ? "plate address" : "plate"}>{b.plate}</span>
-                  </span>
-                </>
-              );
-              return (
-                <li key={b.id} className="bay-cell">
-                  {"href" in b ? (
-                    <a href={b.href} className="bay">
-                      {inside}
-                    </a>
-                  ) : (
-                    <button type="button" {...opens(b.id)} aria-haspopup="dialog" className="bay">
-                      {inside}
-                    </button>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
-        </nav>
+        <div className="block">
+          <div className="wall">
+            <h1 className="inscription">{intro.name}</h1>
+            <p className="plate status">
+              <span aria-hidden className="stamp" />
+              {intro.status}
+            </p>
+          </div>
+          <div className="frame">
+            <div aria-hidden className="floors">
+              {floors.map((f) => (
+                <span key={f} className="bay" />
+              ))}
+            </div>
+            <nav aria-label="Index">
+              <ul className="doors">
+                {groundFloor.map((d) => {
+                  const inside = (
+                    <>
+                      <span className="door-title">{title(d.id)}</span>
+                      <span className={"address" in d ? "plate address" : "plate"}>{d.plate}</span>
+                    </>
+                  );
+                  return (
+                    <li key={d.id} className="door-cell">
+                      {"href" in d ? (
+                        <a href={d.href} className="door">
+                          {inside}
+                        </a>
+                      ) : (
+                        <button type="button" {...opens(d.id)} aria-haspopup="dialog" className="door">
+                          {inside}
+                        </button>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            </nav>
+          </div>
+        </div>
       </Frame>
 
       <Sheet id="repos" title={title("repos")} sub={`Refreshed from GitHub on ${day(github.generated)}`}>
         <div className="flex flex-col gap-10">
-          <p className="max-w-[60ch] text-pretty">{bays.work.spec} A workflow reads these totals from GitHub every day.</p>
+          <p className="max-w-[60ch] text-pretty">{doors.work.spec} A workflow reads these totals from GitHub every day.</p>
           <dl className="totals">
             <div>
               <dt>Commits</dt>

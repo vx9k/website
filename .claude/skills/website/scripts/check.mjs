@@ -4,7 +4,7 @@
 //   node check.mjs http://localhost:8787 /path/to/shot-prefix
 //
 // Screenshots each size the brief names (the first screen and the whole
-// page), then exercises the dialogs, the bays' floodlight, reduced motion
+// page), then exercises the dialogs, the doors' floodlight, reduced motion
 // and the 404, and prints every console error. Exits 1 if anything fails.
 import { chromium } from "playwright";
 
@@ -36,8 +36,8 @@ page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
 page.on("pageerror", (e) => errors.push(e.message));
 await page.goto(base + "/", { waitUntil: "networkidle" });
 
-// Each dialog's bay: opens it, focus moves to Close, Esc closes it, focus
-// returns to the bay.
+// Each dialog's door: opens it, focus moves to Close, Esc closes it, focus
+// returns to the door.
 for (const id of ["repos", "skills", "contact"]) {
   const door = page.locator(`button[command="show-modal"][commandfor="${id}"]`);
   await door.click();
@@ -49,14 +49,14 @@ for (const id of ["repos", "skills", "contact"]) {
   await page.waitForTimeout(150);
   const open = await page.evaluate(() => !!document.querySelector("dialog[open]"));
   const back = await page.evaluate((id) => document.activeElement?.getAttribute("commandfor") === id, id);
-  check(!open && back, `${id}: Esc closes and focus returns to its bay`);
+  check(!open && back, `${id}: Esc closes and focus returns to its door`);
 }
 
-// The floodlight: a bay inverts to limestone on hover.
-await page.locator(".bay").first().hover();
+// The floodlight: a door inverts to limestone on hover.
+await page.locator(".door").first().hover();
 await page.waitForTimeout(100);
-const bg = await page.evaluate(() => getComputedStyle(document.querySelector(".bay")).backgroundColor);
-check(bg === "rgb(220, 215, 205)", `a bay floods limestone on hover (${bg})`);
+const bg = await page.evaluate(() => getComputedStyle(document.querySelector(".door")).backgroundColor);
+check(bg === "rgb(220, 215, 205)", `a door floods limestone on hover (${bg})`);
 await page.screenshot({ path: `${out}-hover.png`, fullPage: true });
 
 // Missing paths get the 404 page with a 404 status.

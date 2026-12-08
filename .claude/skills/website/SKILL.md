@@ -17,10 +17,11 @@ site is small enough that subagents only cost context.
   (`src/app/index.md/route.ts`), the JSON-LD (in `page.tsx`), the metadata
   (`layout.tsx`) and the share image (`opengraph-image.tsx`) all read from
   them, so a new field usually needs all of them updated.
-- The facade: `src/components/site/Frame.tsx` (the lintel, the plinth,
-  and the print SVG: grit and the photocopy filter), `page.tsx` (the
-  monolith and the colonnade of bays), `Sheet.tsx` (dialogs). Inks,
-  layout and the snap: `src/app/globals.css`.
+- The scene: `src/components/site/Frame.tsx` (the sky, the steps, the
+  ground with the links, and the grain SVG), `Sky.tsx` (the clouds,
+  WebGL), `page.tsx` (the block: the open frame with its four doors, and
+  the wall with VX), `Sheet.tsx` (dialogs). Inks, layout and the snap:
+  `src/app/globals.css`.
 - Headers and CSP: `public/_headers`, its script hashes filled in by
   `scripts/csp.mjs` after `next build`. The `/` Worker: `src/worker.ts`.
 
