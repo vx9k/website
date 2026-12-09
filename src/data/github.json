@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-08",
+  "generated": "2026-12-09",
   "user": "vx9k",
   "org": "poopware-laboratories",
   "repos": [
@@ -54,8 +54,8 @@
       "description": "A modern modal code editor for the terminal, written in Zig. Kakoune-style selections, multiple cursors, no dependencies beyond mimalloc.",
       "language": "Zig",
       "stars": 2,
-      "commits": 37,
-      "pushed": "2026-11-15",
+      "commits": 61,
+      "pushed": "2026-12-09",
       "fork": false,
       "release": null
     },
@@ -129,27 +129,27 @@
       }
     }
   ],
-  "commits": 980,
+  "commits": 1004,
   "languages": [
     {
       "name": "Rust",
-      "share": 50.3
+      "share": 49.3
     },
     {
       "name": "C",
-      "share": 31.9
+      "share": 31.3
     },
     {
       "name": "Zig",
-      "share": 11.2
+      "share": 13
     },
     {
       "name": "Python",
-      "share": 3.4
+      "share": 3.3
     },
     {
       "name": "Shell",
-      "share": 1.2
+      "share": 1.1
     },
     {
       "name": "Objective-C",
@@ -165,8 +165,8 @@
     }
   ],
   "calendar": {
-    "total": 1907,
-    "end": "2026-12-08",
+    "total": 1955,
+    "end": "2026-12-09",
     "weeks": [
       [
         0,
@@ -639,7 +639,8 @@
       [
         2,
         2,
-        1
+        1,
+        2
       ]
     ]
   }
