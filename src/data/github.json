@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-09",
+  "generated": "2026-12-10",
   "user": "vx9k",
   "org": "poopware-laboratories",
   "repos": [
@@ -11,8 +11,8 @@
       "description": "💩 A poop-themed terminal that is anything but crap: a fast, lightweight, hardware-accelerated terminal emulator in Rust for Linux, macOS and FreeBSD, with its own Vulkan renderer, tabs, themes, Sixel and kitty graphics, the kitty keyboard protocol, shell integration, SIMD parsing and its own font engine.",
       "language": "Rust",
       "stars": 6,
-      "commits": 431,
-      "pushed": "2026-12-08",
+      "commits": 438,
+      "pushed": "2026-12-10",
       "fork": false,
       "release": {
         "tag": "v26.12.1",
@@ -42,7 +42,7 @@
       "language": "TypeScript",
       "stars": 0,
       "commits": 87,
-      "pushed": "2026-12-08",
+      "pushed": "2026-12-10",
       "fork": false,
       "release": null
     },
@@ -54,7 +54,7 @@
       "description": "A modern modal code editor for the terminal, written in Zig. Kakoune-style selections, multiple cursors, no dependencies beyond mimalloc.",
       "language": "Zig",
       "stars": 2,
-      "commits": 61,
+      "commits": 62,
       "pushed": "2026-12-09",
       "fork": false,
       "release": null
@@ -129,15 +129,15 @@
       }
     }
   ],
-  "commits": 1004,
+  "commits": 1012,
   "languages": [
     {
       "name": "Rust",
-      "share": 49.3
+      "share": 49.2
     },
     {
       "name": "C",
-      "share": 31.3
+      "share": 31.2
     },
     {
       "name": "Zig",
@@ -145,7 +145,7 @@
     },
     {
       "name": "Python",
-      "share": 3.3
+      "share": 3.5
     },
     {
       "name": "Shell",
@@ -165,8 +165,8 @@
     }
   ],
   "calendar": {
-    "total": 1955,
-    "end": "2026-12-09",
+    "total": 1969,
+    "end": "2026-12-10",
     "weeks": [
       [
         0,
@@ -640,7 +640,8 @@
         2,
         2,
         1,
-        2
+        2,
+        1
       ]
     ]
   }
