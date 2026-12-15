@@ -1,6 +1,6 @@
 import { fetchGithubData } from "./github/fetch";
 import { writeGithubData } from "./github/store";
-import { ALSO_PUBLIC, getProjects } from "./projects";
+import { ALSO_PUBLIC, getProjects, ORG } from "./projects";
 
 type CronEnv = { GITHUB: KVNamespace; GITHUB_TOKEN: string };
 
@@ -18,7 +18,7 @@ export async function runCron(
 	}
 	const repos = [...getProjects().map((p) => p.repo), ...ALSO_PUBLIC];
 	try {
-		const data = await fetchGithubData(env.GITHUB_TOKEN, "vx9k", repos);
+		const data = await fetchGithubData(env.GITHUB_TOKEN, "vx9k", { repos, org: ORG });
 		await writeGithubData(env.GITHUB, data);
 	} catch (error) {
 		console.error("cron: GitHub fetch failed; keeping the stored figures", error);

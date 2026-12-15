@@ -6,7 +6,7 @@
 			"type": "skill-md",
 			"description": "Read vx's site kthread.dev (projects, GitHub figures, guestbook) as Markdown, JSON or over MCP. Everything is read-only.",
 			"url": "/.well-known/agent-skills/read-kthread-dev/SKILL.md",
-			"digest": "sha256:8d06054a78683995cc0caf7be20536224f067c67ca35deed55be12a82262b04e"
+			"digest": "sha256:a3cd33a3d63156361473eb2c467fa24b297c9e6c2785ec01ce4c7657548b8008"
 		}
 	]
 }

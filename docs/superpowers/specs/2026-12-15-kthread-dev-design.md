@@ -11,7 +11,7 @@ Visitors should be able to see what vx builds in a few seconds, open a project f
 ## Goals
 
 - A home page, a page per project, a guestbook and a private admin page, in direction C ("dark cinematic") as mocked up on 2026-12-15.
-- Only vx's own public work. At launch: Hemalith (lead) and wt-nix. Configs (`nix`, `dots`, `nvim`) appear only as a quiet "Also public" line.
+- Only vx's own public work. At launch: Hemalith (lead) and wt-nix. Configs (`nix`, `dots`, `nvim`) appear only as a quiet "Also public" line. Below them, the repos in the `poopware-laboratories` organization with commits by vx, each with vx's share of the commits (added 2026-12-15 at vx's request).
 - GitHub figures (stars, language, last push, commits) refreshed daily by the Worker itself, with no commits to the repo.
 - Project screenshots and banners served resized by Cloudflare.
 - A view counter and a guestbook, moderated automatically, with flagged notes held for vx.

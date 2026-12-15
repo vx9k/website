@@ -38,8 +38,38 @@ const reposResponse = {
 			latestRelease: null,
 			defaultBranchRef: { target: { history: { totalCount: 23 } } },
 		},
+		org: {
+			name: "Poopware Laboratories",
+			url: "https://github.com/poopware-laboratories",
+			repositories: {
+				nodes: [
+					orgRepo("caca", "A modal code editor.", "Zig", 2, 62, 142),
+					orgRepo("foxbat", "Someone else's OS.", "Python", 1, 0, 52),
+					orgRepo(".github", null, null, 0, 1, 3),
+					orgRepo("poopterm", "A terminal.", "Rust", 7, 446, 815),
+				],
+			},
+		},
 	},
 };
+
+function orgRepo(
+	name: string,
+	description: string | null,
+	language: string | null,
+	stars: number,
+	mine: number,
+	all: number,
+) {
+	return {
+		name,
+		description,
+		stargazerCount: stars,
+		url: `https://github.com/poopware-laboratories/${name}`,
+		primaryLanguage: language ? { name: language } : null,
+		defaultBranchRef: { target: { mine: { totalCount: mine }, all: { totalCount: all } } },
+	};
+}
 
 /** A fetch that answers GitHub's GraphQL endpoint with the fixtures above. */
 function fakeGithub(overrides: { status?: number; reject?: boolean } = {}) {
@@ -67,7 +97,13 @@ afterEach(() => {
 describe("fetchGithubData", () => {
 	it("maps stars, language, last push, release, commits and this year's contributions", async () => {
 		const { impl, calls } = fakeGithub();
-		const data = await fetchGithubData("tok", "vx9k", ["hemalith", "wt-nix"], impl, NOW);
+		const data = await fetchGithubData(
+			"tok",
+			"vx9k",
+			{ repos: ["hemalith", "wt-nix"], org: "poopware-laboratories" },
+			impl,
+			NOW,
+		);
 		expect(data.fetchedAt).toBe(NOW.toISOString());
 		expect(data.contributionsThisYear).toBe(412);
 		expect(data.repos.hemalith).toEqual({
@@ -88,22 +124,78 @@ describe("fetchGithubData", () => {
 		expect(calls[1]?.variables).toMatchObject({ id: "U_vx" });
 	});
 
+	it("lists the org's repos vx has commits in, most commits first, without .github", async () => {
+		const { impl, calls } = fakeGithub();
+		const data = await fetchGithubData(
+			"tok",
+			"vx9k",
+			{ repos: ["hemalith"], org: "poopware-laboratories" },
+			impl,
+			NOW,
+		);
+		expect(calls[1]?.variables).toMatchObject({ org: "poopware-laboratories" });
+		expect(calls[1]?.query).not.toContain("poopware-laboratories");
+		expect(data.org).toEqual({
+			login: "poopware-laboratories",
+			name: "Poopware Laboratories",
+			url: "https://github.com/poopware-laboratories",
+			repos: [
+				{
+					name: "poopterm",
+					description: "A terminal.",
+					language: "Rust",
+					stars: 7,
+					url: "https://github.com/poopware-laboratories/poopterm",
+					commits: 446,
+					totalCommits: 815,
+				},
+				{
+					name: "caca",
+					description: "A modal code editor.",
+					language: "Zig",
+					stars: 2,
+					url: "https://github.com/poopware-laboratories/caca",
+					commits: 62,
+					totalCommits: 142,
+				},
+			],
+		});
+	});
+
+	it("asks for no org when none is given", async () => {
+		const { impl, calls } = fakeGithub();
+		const data = await fetchGithubData("tok", "vx9k", { repos: ["hemalith"] }, impl, NOW);
+		expect(calls[1]?.query).not.toContain("organization");
+		expect(data.org).toBeNull();
+	});
+
+	it("refuses an org name that isn't a plain GitHub login", async () => {
+		const { impl } = fakeGithub();
+		await expect(
+			fetchGithubData("tok", "vx9k", { repos: [], org: 'x"){evil}' }, impl, NOW),
+		).rejects.toThrow();
+	});
+
 	it("treats a 403 rate-limit answer as a failure", async () => {
 		const { impl } = fakeGithub({ status: 403 });
-		await expect(fetchGithubData("tok", "vx9k", ["hemalith"], impl, NOW)).rejects.toThrow();
+		await expect(
+			fetchGithubData("tok", "vx9k", { repos: ["hemalith"] }, impl, NOW),
+		).rejects.toThrow();
 	});
 
 	it("treats GraphQL errors in a 200 answer as a failure", async () => {
 		const impl = (async () =>
 			Response.json({ errors: [{ message: "bad credentials" }] })) as unknown as typeof fetch;
-		await expect(fetchGithubData("tok", "vx9k", ["hemalith"], impl, NOW)).rejects.toThrow(
-			"bad credentials",
-		);
+		await expect(
+			fetchGithubData("tok", "vx9k", { repos: ["hemalith"] }, impl, NOW),
+		).rejects.toThrow("bad credentials");
 	});
 
 	it("refuses repo names that aren't plain GitHub names", async () => {
 		const { impl } = fakeGithub();
-		await expect(fetchGithubData("tok", "vx9k", ['x"){evil}'], impl, NOW)).rejects.toThrow();
+		await expect(
+			fetchGithubData("tok", "vx9k", { repos: ['x"){evil}'] }, impl, NOW),
+		).rejects.toThrow();
 	});
 });
 
@@ -131,6 +223,7 @@ describe("runCron", () => {
 		expect(result).toBe("updated");
 		expect(revalidate).toHaveBeenCalledTimes(1);
 		expect((await readGithubData(kv))?.repos.hemalith?.stars).toBe(1);
+		expect((await readGithubData(kv))?.org?.login).toBe("poopware-laboratories");
 	});
 
 	it("keeps the old value when the fetch fails", async () => {

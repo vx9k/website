@@ -20,6 +20,9 @@ export type Project = {
 /** vx's other public repos, shown only as a quiet line of links. */
 export const ALSO_PUBLIC = ["nix", "dots", "nvim"] as const;
 
+/** The GitHub organization whose repos vx has commits in are listed on the home page. */
+export const ORG = "poopware-laboratories";
+
 export function getProjects(): Project[] {
 	return [...PROJECTS].sort((a, b) => a.order - b.order);
 }

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Footer } from "@/components/footer";
 import { JsonLd } from "@/components/json-ld";
 import { Nav } from "@/components/nav";
+import { OrgContributions } from "@/components/org-contributions";
 import { ProjectCard } from "@/components/project-card";
 import { getGithubData } from "@/lib/github/data";
 import { ALSO_PUBLIC, getProjects } from "@/lib/projects";
@@ -59,6 +60,7 @@ export default async function Home() {
 						</p>
 					) : null}
 				</div>
+				{github?.org ? <OrgContributions org={github.org} /> : null}
 			</main>
 			<Footer />
 			<JsonLd data={homeStructuredData()} />

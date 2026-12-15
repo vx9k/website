@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { guestbookJson, projectJson } from "@/lib/api";
+import { contributionsJson, guestbookJson, projectJson } from "@/lib/api";
 import type { GithubData } from "@/lib/github/types";
 import { insertNote, listPublished, setStatus } from "@/lib/notes";
 import { getProject, type Project } from "@/lib/projects";
@@ -42,6 +42,48 @@ describe("projectJson", () => {
 	});
 });
 
+describe("contributionsJson", () => {
+	it("gives the org and its repos with vx's commits, emoji dropped", () => {
+		const repo = {
+			name: "poopterm",
+			description: "💩 A terminal.",
+			language: "Rust",
+			stars: 7,
+			url: "https://github.com/poopware-laboratories/poopterm",
+			commits: 446,
+			totalCommits: 815,
+		};
+		const org = {
+			login: "poopware-laboratories",
+			name: "Poopware Laboratories",
+			url: "https://github.com/poopware-laboratories",
+			repos: [repo],
+		};
+		expect(contributionsJson({ ...gh, org })).toEqual({
+			org: {
+				login: "poopware-laboratories",
+				name: "Poopware Laboratories",
+				url: "https://github.com/poopware-laboratories",
+			},
+			repos: [
+				{
+					name: "poopterm",
+					description: "A terminal.",
+					language: "Rust",
+					stars: 7,
+					url: "https://github.com/poopware-laboratories/poopterm",
+					commits: 446,
+					total_commits: 815,
+				},
+			],
+		});
+	});
+
+	it("gives no org before the first refresh", () => {
+		expect(contributionsJson(null)).toEqual({ org: null, repos: [] });
+	});
+});
+
 describe("guestbookJson", () => {
 	it("holds only published notes, without reasons or originals", async () => {
 		const db = createTestD1();
@@ -78,6 +120,7 @@ describe("discovery files", () => {
 		const spec = json("public/openapi.json");
 		expect(spec.openapi).toMatch(/^3\.1\./);
 		expect(Object.keys(spec.paths).sort()).toEqual([
+			"/api/contributions",
 			"/api/guestbook",
 			"/api/projects",
 			"/api/projects/{slug}",
@@ -106,6 +149,7 @@ describe("discovery files", () => {
 			"list_projects",
 			"get_project",
 			"read_guestbook",
+			"list_contributions",
 		]);
 	});
 

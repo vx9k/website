@@ -1,7 +1,22 @@
-import type { GithubData, RepoFigures } from "./types";
+import type { GithubData, OrgContributions, OrgRepo, RepoFigures } from "./types";
 
 const ENDPOINT = "https://api.github.com/graphql";
 const REPO_NAME = /^[A-Za-z0-9._-]{1,100}$/;
+const LOGIN = /^[A-Za-z0-9-]{1,39}$/;
+// Org settings, not work: never listed.
+const SKIPPED_ORG_REPOS = new Set([".github"]);
+
+// The org's public repos, each with vx's commits and all commits on the default branch.
+const ORG_FIELD = `org: organization(login: $org) {
+    name url
+    repositories(first: 100, privacy: PUBLIC, isFork: false, orderBy: { field: PUSHED_AT, direction: DESC }) {
+      nodes {
+        name description stargazerCount url
+        primaryLanguage { name }
+        defaultBranchRef { target { ... on Commit { mine: history(author: { id: $id }) { totalCount } all: history { totalCount } } } }
+      }
+    }
+  }`;
 
 const USER_QUERY = `query($login: String!, $from: DateTime!, $to: DateTime!) {
   user(login: $login) {
@@ -11,8 +26,13 @@ const USER_QUERY = `query($login: String!, $from: DateTime!, $to: DateTime!) {
 }`;
 
 // One aliased field per repo, each with its own variable, so names never enter the query text.
-function reposQuery(count: number): string {
-	const vars = Array.from({ length: count }, (_, i) => `$n${i}: String!`).join(", ");
+function reposQuery(count: number, withOrg: boolean): string {
+	const vars = [
+		...Array.from({ length: count }, (_, i) => `$n${i}: String!`),
+		...(withOrg ? ["$org: String!"] : []),
+	]
+		.map((v) => `, ${v}`)
+		.join("");
 	const fields = Array.from(
 		{ length: count },
 		(_, i) => `r${i}: repository(owner: $login, name: $n${i}) {
@@ -21,8 +41,42 @@ function reposQuery(count: number): string {
     latestRelease { tagName url }
     defaultBranchRef { target { ... on Commit { history(author: { id: $id }) { totalCount } } } }
   }`,
-	).join("\n  ");
-	return `query($login: String!, $id: ID!, ${vars}) {\n  ${fields}\n}`;
+	);
+	if (withOrg) fields.push(ORG_FIELD);
+	return `query($login: String!, $id: ID!${vars}) {\n  ${fields.join("\n  ")}\n}`;
+}
+
+type OrgNode = {
+	name: string;
+	url: string;
+	repositories: {
+		nodes: {
+			name: string;
+			description: string | null;
+			stargazerCount: number;
+			url: string;
+			primaryLanguage: { name: string } | null;
+			defaultBranchRef: {
+				target: { mine?: { totalCount: number }; all?: { totalCount: number } };
+			} | null;
+		}[];
+	};
+};
+
+function toOrg(login: string, node: OrgNode): OrgContributions {
+	const repos: OrgRepo[] = node.repositories.nodes
+		.map((r) => ({
+			name: r.name,
+			description: r.description,
+			language: r.primaryLanguage?.name ?? null,
+			stars: r.stargazerCount,
+			url: r.url,
+			commits: r.defaultBranchRef?.target.mine?.totalCount ?? 0,
+			totalCommits: r.defaultBranchRef?.target.all?.totalCount ?? 0,
+		}))
+		.filter((r) => r.commits > 0 && !SKIPPED_ORG_REPOS.has(r.name))
+		.sort((a, b) => b.commits - a.commits || a.name.localeCompare(b.name));
+	return { login, name: node.name, url: node.url, repos };
 }
 
 type RepoNode = {
@@ -74,18 +128,20 @@ function toFigures(node: RepoNode): RepoFigures {
 
 /**
  * Reads the figures the site shows, in two GraphQL calls: vx's id and contributions
- * this year, then every repo at once (commits filtered to vx's id).
+ * this year, then every repo at once (commits filtered to vx's id), with the repos vx
+ * has commits in from one organization.
  */
 export async function fetchGithubData(
 	token: string,
 	user: "vx9k",
-	repos: string[],
+	{ repos, org }: { repos: string[]; org?: string },
 	fetchImpl: typeof fetch = fetch,
 	now: Date = new Date(),
 ): Promise<GithubData> {
 	for (const name of repos) {
 		if (!REPO_NAME.test(name)) throw new Error(`Not a repository name: ${name}`);
 	}
+	if (org !== undefined && !LOGIN.test(org)) throw new Error(`Not an organization: ${org}`);
 	const from = new Date(Date.UTC(now.getUTCFullYear(), 0, 1)).toISOString();
 	const userData = await graphql<{
 		user: {
@@ -95,19 +151,20 @@ export async function fetchGithubData(
 	}>(fetchImpl, token, USER_QUERY, { login: user, from, to: now.toISOString() });
 
 	const variables: Record<string, string> = { login: user, id: userData.user.id };
+	if (org) variables.org = org;
 	repos.forEach((name, i) => {
 		variables[`n${i}`] = name;
 	});
-	const repoData = await graphql<Record<string, RepoNode | null>>(
+	const repoData = await graphql<Record<string, RepoNode | null> & { org?: OrgNode | null }>(
 		fetchImpl,
 		token,
-		reposQuery(repos.length),
+		reposQuery(repos.length, Boolean(org)),
 		variables,
 	);
 
 	const figures: Record<string, RepoFigures> = {};
 	repos.forEach((name, i) => {
-		const node = repoData[`r${i}`];
+		const node = repoData[`r${i}`] as RepoNode | null | undefined;
 		if (node) figures[name] = toFigures(node);
 	});
 	return {
@@ -115,5 +172,6 @@ export async function fetchGithubData(
 		repos: figures,
 		contributionsThisYear:
 			userData.user.contributionsCollection.contributionCalendar.totalContributions,
+		org: org && repoData.org ? toOrg(org, repoData.org) : null,
 	};
 }
