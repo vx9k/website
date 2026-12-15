@@ -4,6 +4,7 @@ import { GuestbookForm } from "@/components/guestbook-form";
 import { Nav } from "@/components/nav";
 import { relativeTime } from "@/lib/format";
 import { getGuestbook } from "@/lib/guestbook-data";
+import { TURNSTILE_SCRIPT_ID } from "@/lib/turnstile-site-key";
 
 export const metadata: Metadata = {
 	title: "Guestbook · vx",
@@ -25,7 +26,12 @@ export default async function GuestbookPage() {
 					automatically; some wait for a quick look first.
 				</p>
 				{/* Loaded with the page's nonce, added by the Worker. */}
-				<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer />
+				<script
+					id={TURNSTILE_SCRIPT_ID}
+					src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"
+					async
+					defer
+				/>
 				<GuestbookForm />
 				<section aria-labelledby="notes-heading" className="mt-12">
 					<h2 id="notes-heading" className="sr-only">

@@ -85,9 +85,11 @@ jobs:
 
       - name: Build
         if: steps.app.outputs.exists == 'true'
-        # The end-to-end tests run against this build, so it uses Turnstile's test site key.
+        # The end-to-end tests run against this build: Turnstile's test site key, and no
+        # Web Analytics beacon, so test runs aren't counted as visits.
         env:
           NEXT_PUBLIC_TURNSTILE_SITE_KEY: 1x00000000000000000000AA
+          NEXT_PUBLIC_CF_ANALYTICS_TOKEN: ""
         run: pnpm run --if-present build
 
       # Serves the built Worker locally (test values from .dev.vars.example, no

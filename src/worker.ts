@@ -6,15 +6,22 @@ import { default as openNext } from "../.open-next/worker.js";
 import { isAdminPath } from "./lib/access";
 import { isAdmin } from "./lib/admin-guard";
 import { runCron } from "./lib/cron";
+import { makeNonce, withNonce, withPlainHeaders } from "./lib/headers";
 
 export default {
 	async fetch(request, env, ctx) {
 		// /admin needs Cloudflare Access. Access stands in front of it on kthread.dev; this
 		// also covers any route around Access (a preview URL, a direct request).
 		if (isAdminPath(new URL(request.url).pathname) && !(await isAdmin(request.headers, env))) {
-			return new Response("Forbidden", { status: 403, headers: { "content-type": "text/plain" } });
+			return withPlainHeaders(
+				new Response("Forbidden", { status: 403, headers: { "content-type": "text/plain" } }),
+			);
 		}
-		return openNext.fetch(request, env, ctx);
+		const response: Response = await openNext.fetch(request, env, ctx);
+		// Pages get a fresh nonce on every response, cached or not; everything else the
+		// plain headers. Static files get the same plain headers from public/_headers.
+		const isPage = response.headers.get("content-type")?.startsWith("text/html");
+		return isPage ? withNonce(response, makeNonce()) : withPlainHeaders(response);
 	},
 
 	// Daily at 06:00 UTC (wrangler.jsonc): refresh the GitHub figures. Revalidation goes

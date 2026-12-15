@@ -4,7 +4,7 @@ import { useActionState, useState } from "react";
 import { signGuestbook } from "@/app/guestbook/actions";
 import type { SignState } from "@/app/guestbook/state";
 import { NOTE_MAX } from "@/lib/notes";
-import { TURNSTILE_SITE_KEY } from "@/lib/turnstile-site-key";
+import { resetTurnstile, Turnstile } from "./turnstile";
 
 const label = "text-muted text-xs";
 const input =
@@ -27,7 +27,7 @@ export function GuestbookForm() {
 			onReset={() => {
 				// React resets the form after a successful action; the used token must go too.
 				setCount(0);
-				(window as { turnstile?: { reset: () => void } }).turnstile?.reset();
+				resetTurnstile();
 			}}
 			className="flex flex-col gap-3"
 			aria-describedby={result.message ? "sign-result" : undefined}
@@ -61,11 +61,7 @@ export function GuestbookForm() {
 				/>
 			</label>
 			<div className="flex flex-wrap items-center justify-between gap-3">
-				<div
-					className="cf-turnstile min-h-[65px]"
-					data-sitekey={TURNSTILE_SITE_KEY}
-					data-theme="dark"
-				/>
+				<Turnstile />
 				<p id="note-count" className="text-muted text-xs">
 					{count} / {NOTE_MAX}
 				</p>

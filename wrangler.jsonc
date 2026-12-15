@@ -47,7 +47,6 @@
 		"SITE_URL": "https://kthread.dev",
 		"ALERT_FROM": "queue@mail.kthread.dev",
 		"ACCESS_TEAM_DOMAIN": "kptr.cloudflareaccess.com",
-		"ACCESS_AUD": "147f788262872e721b0239dd146fe33ef146e53e87534609e6ad887a1aca9f36",
-		"CF_ANALYTICS_TOKEN": "87555d639440432fa517e7dd21ecea63"
+		"ACCESS_AUD": "147f788262872e721b0239dd146fe33ef146e53e87534609e6ad887a1aca9f36"
 	}
 }

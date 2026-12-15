@@ -2,6 +2,7 @@ import { initOpenNextCloudflareForDev } from "@opennextjs/cloudflare";
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+	poweredByHeader: false,
 	reactCompiler: true,
 	// Every next/image goes through Cloudflare image transformations.
 	images: { loader: "custom", loaderFile: "./src/lib/image-loader.ts" },

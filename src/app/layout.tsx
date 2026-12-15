@@ -1,6 +1,7 @@
 import { GeistSans } from "geist/font/sans";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import { ANALYTICS_TOKEN } from "@/lib/analytics";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -18,6 +19,14 @@ export default function RootLayout({ children }: { children: ReactNode }) {
 					Skip to content
 				</a>
 				{children}
+				{ANALYTICS_TOKEN ? (
+					// The Worker adds this response's nonce to it.
+					<script
+						defer
+						src="https://static.cloudflareinsights.com/beacon.min.js"
+						data-cf-beacon={JSON.stringify({ token: ANALYTICS_TOKEN })}
+					/>
+				) : null}
 			</body>
 		</html>
 	);
