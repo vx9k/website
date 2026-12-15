@@ -13,4 +13,13 @@ updates:
       actions:
         patterns: ["*"]
 
-  # npm: add an entry here once package.json exists.
+  # The app's dependencies, same cooldown.
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      npm:
+        patterns: ["*"]

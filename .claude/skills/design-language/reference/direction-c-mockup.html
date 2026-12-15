@@ -1,0 +1,134 @@
+<style>
+  .c{background:#0b0b0c;color:#e9e7e2;font-family:'Geist','Inter',system-ui,sans-serif;font-size:13px;line-height:1.5;padding:28px 32px;border-radius:6px;background-image:radial-gradient(ellipse at 15% 0%,#1f2a2633,transparent 55%)}
+  .c .mut{color:#8b8a86}.c .dim{color:#5f5e5a}
+  .c .nav{display:flex;justify-content:space-between;font-size:12px}.c .nav span+span{margin-left:18px}
+  .c .frame{border:1px solid #232326}
+  .c .pill{display:inline-block;border:1px solid #2c2c30;padding:1px 8px;font-size:11px;color:#8b8a86;margin-right:6px}
+  .c .btn{display:inline-block;background:#e9e7e2;color:#0b0b0c;padding:6px 14px;font-size:12px;font-weight:500}
+  .c .btn.ghost{background:none;color:#e9e7e2;border:1px solid #3a3a3e}
+  .c .field{border:1px solid #2c2c30;padding:8px 10px;color:#5f5e5a;font-size:12px}
+  .c h1{font-size:34px;font-weight:500;letter-spacing:-.025em;line-height:1.1;margin:0;color:#e9e7e2}
+  .c h4{font-size:11px;font-weight:500;color:#8b8a86;text-transform:uppercase;letter-spacing:.08em;margin:0 0 10px}
+  .c .hem{background:linear-gradient(180deg,transparent 45%,#0b0b0c),linear-gradient(120deg,#2b3f35,#6b5d3a 60%,#1b1f2c)}
+  .c .wt{background:linear-gradient(180deg,transparent 45%,#0b0b0c),linear-gradient(120deg,#22314d,#3f5f8f 60%,#151b26)}
+  .c .row{display:flex;justify-content:space-between;align-items:baseline}
+  .c .entry{padding:12px 0;border-bottom:1px solid #1c1c1f}
+  .note{font-size:12px;color:#888;margin:6px 0 26px}
+</style>
+
+<h2>Direction C, four pages</h2>
+<p class="subtitle">Only your own public work now: Hemalith and wt-nix, with descriptions taken from GitHub. Text in [brackets] is a slot for your words. Numbers are samples. Tell me what to change on any of the four.</p>
+
+<!-- 1. HOME -->
+<div class="mockup"><div class="mockup-header">1 · Home  /</div><div class="mockup-body" style="padding:0">
+<div class="c">
+  <div class="nav"><span>vx</span><div class="mut"><span>Work</span><span>Guestbook</span><span>GitHub ↗</span></div></div>
+  <div style="margin:56px 0 40px">
+    <h1>[Your one line.]<br><span class="mut">[An optional second, in grey.]</span></h1>
+  </div>
+  <div class="frame">
+    <div class="hem" style="height:200px"></div>
+    <div style="padding:14px 16px" class="row">
+      <div><div style="font-size:15px">Hemalith</div><div class="mut" style="max-width:520px">A voxel sandbox written from scratch in C11 and Vulkan, with physics that tries to behave like the real world.</div></div>
+      <div class="mut" style="font-size:12px;white-space:nowrap">★ 1 · C · updated 3 days ago</div>
+    </div>
+  </div>
+  <div class="frame" style="margin-top:10px">
+    <div class="wt" style="height:110px"></div>
+    <div style="padding:12px 16px" class="row">
+      <div><div style="font-size:15px">wt-nix</div><div class="mut">War Thunder for NixOS: a flake wrapping Gaijin's official Linux launcher.</div></div>
+      <div class="mut" style="font-size:12px;white-space:nowrap">Shell · Nix</div>
+    </div>
+  </div>
+  <div style="margin-top:18px" class="row">
+    <div class="dim" style="font-size:12px">Also public: <span class="mut">nix</span> · <span class="mut">dots</span> · <span class="mut">nvim</span></div>
+    <div class="dim" style="font-size:12px">412 commits this year</div>
+  </div>
+  <div style="margin-top:44px;padding-top:14px;border-top:1px solid #1c1c1f;font-size:11px" class="row dim">
+    <span>◉ 1,204 views</span><span>Leave a note in the guestbook ↗</span>
+  </div>
+</div>
+</div></div>
+<p class="note">The lead project gets the big banner; the rest get shorter ones. Banners lift slightly and brighten on hover (none of that under reduced motion). Stars, language, "updated" and the commit count come from KV, refreshed by the daily cron.</p>
+
+<!-- 2. PROJECT PAGE -->
+<div class="mockup"><div class="mockup-header">2 · Project  /work/hemalith</div><div class="mockup-body" style="padding:0">
+<div class="c" style="padding:0 0 28px">
+  <div class="hem" style="height:240px;display:flex;align-items:end;padding:0 32px 18px">
+    <div><div class="mut" style="font-size:12px">← Work</div><h1 style="margin-top:6px">Hemalith</h1></div>
+  </div>
+  <div style="padding:0 32px">
+    <div style="margin:4px 0 18px"><span class="pill">C11</span><span class="pill">Vulkan</span><span class="pill">★ 1</span><span class="pill">updated 12 Dec 2026</span></div>
+    <div style="display:grid;grid-template-columns:2fr 1fr;gap:28px">
+      <div>
+        <p style="margin:0 0 12px">A voxel sandbox written from scratch in C11 and Vulkan, with physics that tries to behave like the real world, a simulated human body instead of a health bar, and a renderer tuned for low-end hardware.</p>
+        <p class="mut" style="margin:0">[Room for a few paragraphs of yours: what it is, what was hard, what's next.]</p>
+      </div>
+      <div style="font-size:12px">
+        <h4>Links</h4>
+        <div>Source ↗</div><div class="mut">Latest release ↗</div>
+        <h4 style="margin-top:16px">Activity</h4>
+        <div class="mut">184 commits · last push 3 days ago</div>
+      </div>
+    </div>
+    <h4 style="margin-top:26px">Screenshots</h4>
+    <div style="display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px">
+      <div class="frame" style="height:120px;background:linear-gradient(120deg,#33483c,#7a6a42)"></div>
+      <div class="frame" style="height:120px;background:linear-gradient(160deg,#20262f,#4b5c4f)"></div>
+      <div class="frame" style="height:120px;background:linear-gradient(60deg,#3b2f24,#8a7a55)"></div>
+    </div>
+    <div class="dim" style="font-size:11px;margin-top:8px">Click to view full size. Each is resized by Cloudflare to the screen's width.</div>
+  </div>
+</div>
+</div></div>
+<p class="note">Each project's text lives in a Markdown file in the repo next to its images, so adding a project is a commit. The figures on the right come from KV.</p>
+
+<!-- 3. GUESTBOOK -->
+<div class="mockup"><div class="mockup-header">3 · Guestbook  /guestbook</div><div class="mockup-body" style="padding:0">
+<div class="c">
+  <div class="nav"><span>vx</span><div class="mut"><span>Work</span><span style="color:#e9e7e2">Guestbook</span><span>GitHub ↗</span></div></div>
+  <h1 style="margin:44px 0 6px">Guestbook</h1>
+  <div class="mut" style="margin-bottom:22px">Leave a note. 38 so far.</div>
+  <div style="display:grid;grid-template-columns:1fr 2fr;gap:8px">
+    <div class="field">Name</div>
+    <div class="field">Website (optional)</div>
+    <div class="field" style="grid-column:1/-1;height:58px">Your note</div>
+  </div>
+  <div class="row" style="margin-top:10px">
+    <div class="frame dim" style="padding:6px 10px;font-size:11px">☐ Turnstile · checks you're human, usually invisibly</div>
+    <div><span class="dim" style="font-size:11px;margin-right:12px">0 / 280</span><span class="btn">Sign</span></div>
+  </div>
+  <div class="frame" style="margin-top:14px;padding:10px 12px;font-size:12px;border-color:#3a3a3e">Thanks. Your note is waiting for a quick look and will appear soon.</div>
+  <div style="margin-top:26px">
+    <div class="entry"><div class="row"><span>mara</span><span class="dim" style="font-size:11px">2 hours ago</span></div><div class="mut">The physics in hemalith look ****ing great, following along.</div></div>
+    <div class="entry"><div class="row"><span>k. <span class="dim">· k.dev ↗</span></span><span class="dim" style="font-size:11px">yesterday</span></div><div class="mut">wt-nix saved my weekend. Thank you.</div></div>
+    <div class="entry"><div class="row"><span>anon</span><span class="dim" style="font-size:11px">12 Dec</span></div><div class="mut">Clean site.</div></div>
+  </div>
+</div>
+</div></div>
+<p class="note">Clean notes appear at once with swear words masked, like the first entry. A note the AI flags gets the "waiting for a quick look" message instead and goes to your queue.</p>
+
+<!-- 4. ADMIN -->
+<div class="mockup"><div class="mockup-header">4 · Admin  /admin  (behind Cloudflare Access, only your email gets in)</div><div class="mockup-body" style="padding:0">
+<div class="c">
+  <div class="row"><h1 style="font-size:22px">Queue</h1><span class="mut" style="font-size:12px">Signed in through Cloudflare Access</span></div>
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:18px 0 22px">
+    <div class="frame" style="padding:10px 12px"><div class="dim" style="font-size:11px">Waiting</div><div style="font-size:20px">2</div></div>
+    <div class="frame" style="padding:10px 12px"><div class="dim" style="font-size:11px">Published</div><div style="font-size:20px">38</div></div>
+    <div class="frame" style="padding:10px 12px"><div class="dim" style="font-size:11px">Blocked by Turnstile</div><div style="font-size:20px">117</div></div>
+    <div class="frame" style="padding:10px 12px"><div class="dim" style="font-size:11px">Views, 30 days</div><div style="font-size:20px">1,204</div></div>
+  </div>
+  <div class="frame" style="padding:12px 14px">
+    <div class="row"><span>dz <span class="dim">· 1 hour ago</span></span><span class="pill" style="color:#d9a25b;border-color:#5a4426">Flagged: hate</span></div>
+    <div class="mut" style="margin:6px 0 10px">[the flagged note shows here, unmasked, for you to judge]</div>
+    <div><span class="btn">Approve</span>&nbsp;<span class="btn ghost">Delete</span>&nbsp;<span class="btn ghost">Delete and block IP</span></div>
+  </div>
+  <div class="frame" style="padding:12px 14px;margin-top:8px">
+    <div class="row"><span>sam <span class="dim">· 4 hours ago</span></span><span class="pill" style="color:#d9a25b;border-color:#5a4426">Flagged: links</span></div>
+    <div class="mut" style="margin:6px 0 10px">Check out my site for cheap ...</div>
+    <div><span class="btn">Approve</span>&nbsp;<span class="btn ghost">Delete</span>&nbsp;<span class="btn ghost">Delete and block IP</span></div>
+  </div>
+  <div class="dim" style="font-size:11px;margin-top:14px">Published notes can be removed from here too.</div>
+</div>
+</div></div>
+<p class="note">How you'd hear about the queue (an email, or just checking) is still open; I'll ask in the terminal.</p>

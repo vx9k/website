@@ -1,0 +1,46 @@
+@import "tailwindcss" source("..");
+
+/* Direction C. Only these tokens exist: the default palette is cleared so a raw
+   Tailwind colour can't slip in. Text contrast on bg: fg 15.9:1, muted 5.7:1,
+   flag 8.7:1 (see .claude/skills/design-language). */
+@theme {
+	--color-*: initial;
+	--color-bg: #0b0b0c;
+	--color-fg: #e9e7e2;
+	--color-muted: #8b8a86;
+	--color-line: #232326;
+	--color-line-strong: #3a3a3e;
+	--color-flag: #d9a25b;
+	--font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+	html {
+		color-scheme: dark;
+		background-color: var(--color-bg);
+		color: var(--color-fg);
+		-webkit-text-size-adjust: 100%;
+	}
+
+	body {
+		min-height: 100dvh;
+		font-family: var(--font-sans);
+		font-size: 0.875rem;
+		line-height: 1.6;
+		/* The one decorative gradient: a soft glow at the top left. */
+		background-image: radial-gradient(ellipse at 15% 0%, #1f2a2633, transparent 55%);
+		background-repeat: no-repeat;
+		background-attachment: fixed;
+	}
+
+	:focus-visible {
+		outline: 2px solid var(--color-fg);
+		outline-offset: 2px;
+	}
+
+	@media (forced-colors: active) {
+		:focus-visible {
+			outline-color: Highlight;
+		}
+	}
+}

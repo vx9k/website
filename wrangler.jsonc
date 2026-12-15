@@ -1,0 +1,73 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "website",
+	// Wraps OpenNext's handler: headers, Markdown negotiation, /mcp, the cron.
+	"main": "src/worker.ts",
+	// No newer than the workerd that wrangler ships, or local serving fails.
+	"compatibility_date": "2026-12-08",
+	"compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+	"assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+	"routes": [{ "pattern": "kthread.dev", "custom_domain": true }],
+	// Only kthread.dev serves the site. Branch previews stay on; /admin checks the
+	// Access token itself, so a preview URL can't reach it.
+	"workers_dev": false,
+	"preview_urls": true,
+	"observability": { "enabled": true },
+	"triggers": { "crons": ["0 6 * * *"] },
+	"services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "website" }],
+	"kv_namespaces": [
+		{ "binding": "GITHUB", "id": "d7ac96df1ac448ea8e14f1295336553a" },
+		{ "binding": "NEXT_INC_CACHE_KV", "id": "6e1cac8912b24474ac5104e911558e34" }
+	],
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "website",
+			"database_id": "28457425-2550-4e70-9e25-24fe747925ef",
+			"migrations_dir": "migrations"
+		},
+		{
+			"binding": "NEXT_TAG_CACHE_D1",
+			"database_name": "website",
+			"database_id": "28457425-2550-4e70-9e25-24fe747925ef",
+			"migrations_dir": "migrations"
+		}
+	],
+	"durable_objects": {
+		"bindings": [{ "name": "NEXT_CACHE_DO_QUEUE", "class_name": "DOQueueHandler" }]
+	},
+	"migrations": [{ "tag": "v1", "new_sqlite_classes": ["DOQueueHandler"] }],
+	// Locally (`wrangler dev --local`) AI is unavailable and the guestbook holds
+	// the notes it can't check, as production would.
+	"ai": { "binding": "AI" },
+	// No fixed destination: the address comes from the ADMIN_EMAIL secret and must
+	// be a verified Email Routing destination.
+	"send_email": [{ "name": "EMAIL" }],
+	"vars": {
+		"SITE_URL": "https://kthread.dev",
+		"ALERT_FROM": "queue@mail.kthread.dev",
+		"ACCESS_TEAM_DOMAIN": "kptr.cloudflareaccess.com",
+		"ACCESS_AUD": "147f788262872e721b0239dd146fe33ef146e53e87534609e6ad887a1aca9f36"
+	},
+	// Branch previews (`wrangler preview`) get their own empty data, so a preview's
+	// guestbook and counter never write to the live site's. The Access values are
+	// production's: no Access token is issued for a preview URL, so /admin stays 403.
+	"previews": {
+		"vars": {
+			"SITE_URL": "https://kthread.dev",
+			"ALERT_FROM": "queue@mail.kthread.dev",
+			"ACCESS_TEAM_DOMAIN": "kptr.cloudflareaccess.com",
+			"ACCESS_AUD": "147f788262872e721b0239dd146fe33ef146e53e87534609e6ad887a1aca9f36"
+		},
+		"kv_namespaces": [
+			{ "binding": "GITHUB", "id": "b059a3e4078a4dac8e7d914cb138c8d2" },
+			{ "binding": "NEXT_INC_CACHE_KV", "id": "90671971f5cf4a1dbe40d6a7bec9c482" }
+		],
+		"d1_databases": [
+			{ "binding": "DB", "database_id": "a32c9471-ca1c-41c7-a845-70779e3064cf" },
+			{ "binding": "NEXT_TAG_CACHE_D1", "database_id": "a32c9471-ca1c-41c7-a845-70779e3064cf" }
+		],
+		"send_email": [{ "name": "EMAIL" }],
+		"ai": { "binding": "AI" }
+	}
+}

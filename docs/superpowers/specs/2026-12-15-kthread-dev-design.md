@@ -1,6 +1,6 @@
 # kthread.dev — design
 
-Date: 2026-12-15. Status: awaiting vx's approval.
+Date: 2026-12-15. Status: approved by vx on 2026-12-15. Alerts go to vx's address, kept in the ADMIN_EMAIL Worker secret, never in the repo.
 
 ## Intent
 
@@ -36,12 +36,12 @@ Visitors should be able to see what vx builds in a few seconds, open a project f
 ## Constraints
 
 - **Workers Free:** 100,000 requests a day and 10 ms CPU per request. Pages must be pre-rendered or served from the incremental cache; only the counter, the guestbook post and the admin run code per request. Static assets don't count.
-- **KV Free:** 1,000 writes a day, so KV holds only the daily GitHub data, never per-visit data.
+- **KV Free:** 1,000 writes a day, so KV holds the daily GitHub data and OpenNext's page cache (written only when a page renders again), never per-visit data.
 - **D1 Free:** 5M rows read and 100k written a day. The counter and the guestbook live here.
 - **Workers AI Free:** 10,000 neurons a day, used only for guestbook moderation.
 - **Image transformations Free:** 5,000 unique transformations a month.
 - **Email:** the Worker may send only to verified destination addresses (free), from a domain with Email Routing, which is `mail.kthread.dev`.
-- **Existing setup:** the Worker is named `website`, serves `kthread.dev` as a Custom Domain, and Workers Builds deploys `main` with `pnpm build` then `pnpm wrangler deploy`, with previews on other branches. Web Analytics is already set to inject itself on `kthread.dev`.
+- **Existing setup:** the Worker is named `website`, serves `kthread.dev` as a Custom Domain, and Workers Builds deploys `main` with `pnpm build` then `pnpm wrangler deploy` (to become `pnpm opennextjs-cloudflare deploy` at launch, so the remote page cache is filled), with previews on other branches. Web Analytics is already set to inject itself on `kthread.dev`.
 
 ## Approaches considered
 
@@ -84,7 +84,7 @@ Visitors should be able to see what vx builds in a few seconds, open a project f
 
 ### Page cache
 
-- `@opennextjs/cloudflare` with its incremental cache in R2 and its tag cache in D1, so pages render once and are served from cache until a tag is revalidated (by the cron, or by a guestbook change). Revalidation goes through OpenNext's Durable Object queue (free on SQLite Durable Objects).
+- `@opennextjs/cloudflare` with its incremental cache in KV (R2 can't be enabled without a payment method on file) and its tag cache in D1, so pages render once and are served from cache until a tag is revalidated (by the cron, or by a guestbook change). Revalidation goes through OpenNext's Durable Object queue (free on SQLite Durable Objects).
 
 ### View counter (D1)
 
@@ -104,6 +104,20 @@ Visitors should be able to see what vx builds in a few seconds, open a project f
 - Email Routing is enabled on `mail.kthread.dev` only. Cloudflare adds that subdomain's MX, SPF and DKIM records. `kthread.dev`'s iCloud records are not touched.
 - vx's iCloud address is added as a verified destination; vx clicks the link in the verification email once.
 
+### For agents (added 2026-12-15 at vx's request: "as AI-friendly as possible")
+
+Cloudflare's own Markdown for Agents needs a Pro zone, so the site does the same work itself, aiming to pass every check of Cloudflare's Agent Readiness score (isitagentready.com, `content` profile) that applies to a content site:
+
+- **Markdown negotiation.** Every page has a Markdown twin. A request with `Accept: text/markdown` (preferred over HTML) gets it with `Content-Type: text/markdown; charset=utf-8` and `Vary: Accept`; the twin is also served at the page's path plus `.md` (`/index.md`, `/work/hemalith.md`, `/guestbook.md`). The twins are built from the same content and KV data as the pages, so they can't drift.
+- **`/llms.txt`** (llmstxt.org): the site in a few lines with links to every Markdown twin; **`/llms-full.txt`**: all twins in one file.
+- **`/robots.txt`** with Content Signals (`search=yes, ai-input=yes, ai-train=no`, carried over from vx's choice on the previous site) and the sitemap's address. **`/sitemap.xml`** listing every page.
+- **`Link` headers** on HTML pages: the Markdown twin (`rel="alternate"; type="text/markdown"`), `/llms.txt`, the sitemap, the API catalog.
+- **Structured data:** JSON-LD on each page (`Person` and `WebSite` on the home page, `SoftwareSourceCode` on each project page).
+- **A read-only public API and MCP server**, for agents that want data rather than pages: `GET /api/projects`, `GET /api/projects/{slug}` and `GET /api/guestbook` (published notes only) as JSON, described by an OpenAPI document; `/.well-known/api-catalog` (RFC 9727) pointing at it; a read-only MCP server at `/mcp` with the same three things as tools, and its server card under `/.well-known/`. Signing the guestbook stays a human, Turnstile-checked action; no agent write path.
+- **Agent Skills index** at `/.well-known/agent-skills/index.json` describing how to read the site.
+- Not applicable, so left out: OAuth discovery (nothing to log in to publicly), Web Bot Auth (the site sends no requests to other sites), commerce protocols (not scored).
+- Verified at launch by running the Agent Readiness scan and fixing what fails.
+
 ### Security and privacy
 
 - Security headers on every response: a CSP without `unsafe-inline` for scripts, done in a way that keeps pages cacheable (per-request nonces would force every page to render dynamically and break the CPU budget, so prefer hashes or `strict-dynamic`; builder's call), HSTS, `nosniff`, `X-Frame-Options: DENY`, a strict Referrer-Policy and Permissions-Policy. The CSP must allow Turnstile and Web Analytics.
@@ -115,9 +129,9 @@ Visitors should be able to see what vx builds in a few seconds, open a project f
 | Resource | Purpose |
 |---|---|
 | Worker `website` (existing) | The site, the cron, the API routes |
-| KV namespace | GitHub data |
+| KV namespace `GITHUB` | GitHub data |
 | D1 database | Views, notes, OpenNext's tag cache |
-| R2 bucket | OpenNext's incremental cache |
+| KV namespace `website-cache` | OpenNext's incremental cache |
 | Durable Object (SQLite) | OpenNext's revalidation queue |
 | Workers AI binding | Llama Guard moderation |
 | Turnstile widget | Guestbook form |
