@@ -48,5 +48,26 @@
 		"ALERT_FROM": "queue@mail.kthread.dev",
 		"ACCESS_TEAM_DOMAIN": "kptr.cloudflareaccess.com",
 		"ACCESS_AUD": "147f788262872e721b0239dd146fe33ef146e53e87534609e6ad887a1aca9f36"
+	},
+	// Branch previews (`wrangler preview`) get their own empty data, so a preview's
+	// guestbook and counter never write to the live site's. The Access values are
+	// production's: no Access token is issued for a preview URL, so /admin stays 403.
+	"previews": {
+		"vars": {
+			"SITE_URL": "https://kthread.dev",
+			"ALERT_FROM": "queue@mail.kthread.dev",
+			"ACCESS_TEAM_DOMAIN": "kptr.cloudflareaccess.com",
+			"ACCESS_AUD": "147f788262872e721b0239dd146fe33ef146e53e87534609e6ad887a1aca9f36"
+		},
+		"kv_namespaces": [
+			{ "binding": "GITHUB", "id": "b059a3e4078a4dac8e7d914cb138c8d2" },
+			{ "binding": "NEXT_INC_CACHE_KV", "id": "90671971f5cf4a1dbe40d6a7bec9c482" }
+		],
+		"d1_databases": [
+			{ "binding": "DB", "database_id": "a32c9471-ca1c-41c7-a845-70779e3064cf" },
+			{ "binding": "NEXT_TAG_CACHE_D1", "database_id": "a32c9471-ca1c-41c7-a845-70779e3064cf" }
+		],
+		"send_email": [{ "name": "EMAIL" }],
+		"ai": { "binding": "AI" }
 	}
 }
