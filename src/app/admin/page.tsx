@@ -9,7 +9,7 @@ import { viewsSince } from "@/lib/views";
 import { approveNote, deleteNote } from "./actions";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Admin · vx", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Admin", robots: { index: false, follow: false } };
 
 const label = "font-medium text-[0.6875rem] text-muted uppercase leading-[1.4] tracking-[0.08em]";
 const primary = "min-h-6 bg-fg px-3.5 py-1.5 font-medium text-bg text-xs";

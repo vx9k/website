@@ -7,7 +7,8 @@ import { getGuestbook } from "@/lib/guestbook-data";
 import { TURNSTILE_SCRIPT_ID } from "@/lib/turnstile-site-key";
 
 export const metadata: Metadata = {
-	title: "Guestbook · vx",
+	title: "Guestbook",
+	alternates: { canonical: "/guestbook" },
 	description: "Leave a note for vx.",
 };
 

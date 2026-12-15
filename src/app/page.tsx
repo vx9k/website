@@ -1,10 +1,13 @@
+import type { Metadata } from "next";
 import { Footer } from "@/components/footer";
-import { Nav } from "@/components/nav";
 import { JsonLd } from "@/components/json-ld";
+import { Nav } from "@/components/nav";
 import { ProjectCard } from "@/components/project-card";
 import { getGithubData } from "@/lib/github/data";
 import { ALSO_PUBLIC, getProjects } from "@/lib/projects";
 import { homeStructuredData } from "@/lib/structured-data";
+
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 export default async function Home() {
 	const github = await getGithubData();

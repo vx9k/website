@@ -21,7 +21,21 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
 	const project = getProject((await params).slug);
-	return project ? { title: `${project.title} · vx`, description: project.description } : {};
+	return project
+		? {
+				title: project.title,
+				description: project.description,
+				alternates: { canonical: `/work/${project.slug}` },
+				openGraph: {
+					title: project.title,
+					description: project.description,
+					url: `/work/${project.slug}`,
+					images: [
+						{ url: `/og/work/${project.slug}.png`, width: 1200, height: 630, alt: project.title },
+					],
+				},
+			}
+		: {};
 }
 
 const label = "font-medium text-[0.6875rem] text-muted uppercase leading-[1.4] tracking-[0.08em]";
