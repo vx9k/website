@@ -53,7 +53,7 @@ Sentence case everywhere except the small uppercase section labels, which are se
 - One column, `max-w-[56rem]`, centred, `px-8` (phone `px-5`). No sidebars.
 - Nav at the top: `vx` on the left (link home), `Work · Guestbook · GitHub ↗` on the right in `muted`; the current page in `fg`. Meta size.
 - Big vertical rhythm around the heading (about `mt-14 mb-10`), then tight spacing between cards (`gap-2.5`).
-- Footer: a `line` hairline, then `◉ <n> views` on the left and `Leave a note in the guestbook ↗` on the right, meta size, `muted`.
+- Footer: a `line` hairline, then `◉ <n> views` on the left and `Leave a note in the guestbook` on the right (no arrow: `↗` is for links that leave the site), meta size, `muted`.
 
 ## Banners and cards
 

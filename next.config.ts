@@ -3,6 +3,8 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
 	reactCompiler: true,
+	// Every next/image goes through Cloudflare image transformations.
+	images: { loader: "custom", loaderFile: "./src/lib/image-loader.ts" },
 };
 
 export default nextConfig;

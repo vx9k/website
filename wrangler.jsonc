@@ -37,6 +37,8 @@
 		"bindings": [{ "name": "NEXT_CACHE_DO_QUEUE", "class_name": "DOQueueHandler" }]
 	},
 	"migrations": [{ "tag": "v1", "new_sqlite_classes": ["DOQueueHandler"] }],
+	// Locally (`wrangler dev --local`) AI is unavailable and the guestbook holds
+	// the notes it can't check, as production would.
 	"ai": { "binding": "AI" },
 	// No fixed destination: the address comes from the ADMIN_EMAIL secret and must
 	// be a verified Email Routing destination.
