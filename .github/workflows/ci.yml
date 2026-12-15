@@ -1,0 +1,102 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# Read-only by default; a job asks for more only if it needs it.
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  workflows:
+    name: Workflows
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Syntax, expressions and shell scripts in every workflow.
+      - name: actionlint
+        run: docker run --rm -v "$PWD:/repo" --workdir /repo rhysd/actionlint:1.7.12 -color
+
+      # Security mistakes in workflows: unpinned actions, injection, leaked credentials.
+      - name: zizmor
+        uses: zizmorcore/zizmor-action@1b4550e929643b8b26a62303c6bd64814271a4f1 # v0.9.2
+        with:
+          advanced-security: false
+
+  app:
+    name: Lint, types and build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # The repo starts without an app; these steps wait until package.json exists.
+      - name: Look for the app
+        id: app
+        run: |
+          if [ -f package.json ]; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "No package.json yet: skipping."
+          fi
+
+      # Reads the pnpm version from package.json's packageManager field.
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        if: steps.app.outputs.exists == 'true'
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        if: steps.app.outputs.exists == 'true'
+        with:
+          # The newest stable Node (26.15.0 on 2026-12-15, also the LTS).
+          node-version: node
+          cache: pnpm
+
+      - name: Install
+        if: steps.app.outputs.exists == 'true'
+        run: pnpm install --frozen-lockfile
+
+      # Each check is a package.json script, so the tools behind them can change
+      # without touching CI. A script that doesn't exist yet is skipped.
+      - name: Format
+        if: steps.app.outputs.exists == 'true'
+        run: pnpm run --if-present format:check
+
+      - name: Lint
+        if: steps.app.outputs.exists == 'true'
+        run: pnpm run --if-present lint
+
+      - name: Types
+        if: steps.app.outputs.exists == 'true'
+        run: pnpm run --if-present typecheck
+
+      - name: Test
+        if: steps.app.outputs.exists == 'true'
+        run: pnpm run --if-present test
+
+      - name: Build
+        if: steps.app.outputs.exists == 'true'
+        run: pnpm run --if-present build
+
+  dependencies:
+    name: Dependency review
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Fails a PR that adds a dependency with a known vulnerability.
+      - uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+        with:
+          fail-on-severity: moderate
