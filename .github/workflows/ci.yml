@@ -87,6 +87,17 @@ jobs:
         if: steps.app.outputs.exists == 'true'
         run: pnpm run --if-present build
 
+      # Serves the built Worker locally (test values from .dev.vars.example, no
+      # Cloudflare login) and drives it with Chromium.
+      - name: End-to-end
+        if: steps.app.outputs.exists == 'true'
+        env:
+          WRANGLER_HIDE_BANNER: "true"
+        run: |
+          cp .dev.vars.example .dev.vars
+          pnpm exec playwright install --with-deps chromium
+          pnpm run --if-present test:e2e
+
   dependencies:
     name: Dependency review
     if: github.event_name == 'pull_request'

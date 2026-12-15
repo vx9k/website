@@ -1,0 +1,8 @@
+# Only these dependencies may run install scripts: esbuild and workerd fetch their
+# platform binaries (bundler and the local Workers runtime).
+allowBuilds:
+  esbuild: true
+  workerd: true
+
+minimumReleaseAgeExclude:
+  - "@types/react@19.3.4"

@@ -1,0 +1,52 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "website",
+	// Wraps OpenNext's handler: headers, Markdown negotiation, /mcp, the cron.
+	"main": "src/worker.ts",
+	// No newer than the workerd that wrangler ships, or local serving fails.
+	"compatibility_date": "2026-12-08",
+	"compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+	"assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+	"routes": [{ "pattern": "kthread.dev", "custom_domain": true }],
+	// Only kthread.dev serves the site. Branch previews stay on; /admin checks the
+	// Access token itself, so a preview URL can't reach it.
+	"workers_dev": false,
+	"preview_urls": true,
+	"observability": { "enabled": true },
+	"triggers": { "crons": ["0 6 * * *"] },
+	"services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "website" }],
+	"kv_namespaces": [
+		{ "binding": "GITHUB", "id": "d7ac96df1ac448ea8e14f1295336553a" },
+		{ "binding": "NEXT_INC_CACHE_KV", "id": "6e1cac8912b24474ac5104e911558e34" }
+	],
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "website",
+			"database_id": "28457425-2550-4e70-9e25-24fe747925ef",
+			"migrations_dir": "migrations"
+		},
+		{
+			"binding": "NEXT_TAG_CACHE_D1",
+			"database_name": "website",
+			"database_id": "28457425-2550-4e70-9e25-24fe747925ef",
+			"migrations_dir": "migrations"
+		}
+	],
+	"durable_objects": {
+		"bindings": [{ "name": "NEXT_CACHE_DO_QUEUE", "class_name": "DOQueueHandler" }]
+	},
+	"migrations": [{ "tag": "v1", "new_sqlite_classes": ["DOQueueHandler"] }],
+	"ai": { "binding": "AI" },
+	// No fixed destination: the address comes from the ADMIN_EMAIL secret and must
+	// be a verified Email Routing destination.
+	"send_email": [{ "name": "EMAIL" }],
+	"vars": {
+		"SITE_URL": "https://kthread.dev",
+		"ALERT_FROM": "queue@mail.kthread.dev",
+		"ACCESS_TEAM_DOMAIN": "kptr.cloudflareaccess.com",
+		"ACCESS_AUD": "147f788262872e721b0239dd146fe33ef146e53e87534609e6ad887a1aca9f36",
+		"CF_ANALYTICS_TOKEN": "87555d639440432fa517e7dd21ecea63",
+		"TURNSTILE_SITE_KEY": "0x4AAAAAAGwvewslgaovQQq9"
+	}
+}

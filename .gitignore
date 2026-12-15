@@ -1,6 +1,15 @@
+# Local tools
 .superpowers/
 node_modules/
+
+# Build output and local state
 .next/
 .open-next/
 .wrangler/
+next-env.d.ts
+*.tsbuildinfo
+test-results/
+playwright-report/
+
+# Local secrets (see .dev.vars.example)
 .dev.vars
