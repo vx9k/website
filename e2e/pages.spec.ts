@@ -49,3 +49,23 @@ test("revalidation needs the secret", async ({ request }) => {
 		).status(),
 	).toBe(401);
 });
+
+test("the footer shows the view count", async ({ page }) => {
+	await page.goto("/");
+	await expect(page.getByTestId("views")).toHaveText(/◉ \d+ views?/);
+});
+
+test("the view counter rejects paths that aren't site paths", async ({ request }) => {
+	for (const path of ["work", "//evil.example/", `/${"a".repeat(200)}`]) {
+		expect((await request.post("/api/views", { data: { path } })).status()).toBe(400);
+	}
+	expect((await request.post("/api/views", { data: { path: "/" } })).status()).toBe(204);
+});
+
+test("pages set no cookies and store nothing in the browser", async ({ page, context }) => {
+	await page.goto("/");
+	await expect(page.getByTestId("views")).toHaveText(/views?/);
+	expect(await context.cookies()).toEqual([]);
+	const stored = await page.evaluate(() => localStorage.length + sessionStorage.length);
+	expect(stored).toBe(0);
+});
