@@ -5,7 +5,7 @@ import { updateTag } from "next/cache";
 import { sendQueueAlert } from "@/lib/alerts";
 import { emailSender } from "@/lib/email";
 import { classify } from "@/lib/moderation/classify";
-import { moderate } from "@/lib/moderation/moderate";
+import { moderateNote } from "@/lib/moderation/moderate";
 import { GUESTBOOK_TAG, insertNote, validateNote } from "@/lib/notes";
 import { verifyTurnstile } from "@/lib/turnstile";
 import {
@@ -27,13 +27,14 @@ export async function signGuestbook(_prev: SignState, form: FormData): Promise<S
 		return { state: "error", message: NOT_HUMAN_MESSAGE };
 	}
 
-	const result = await moderate(valid.note.body, { classify: (text) => classify(env.AI, text) });
+	const result = await moderateNote(valid.note, { classify: (text) => classify(env.AI, text) });
 	const now = new Date();
 	try {
 		await insertNote(
 			env.DB,
 			{
 				...valid.note,
+				name: result.name,
 				body: result.body,
 				original: valid.note.body,
 				status: result.status,

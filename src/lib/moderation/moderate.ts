@@ -30,3 +30,15 @@ export async function moderate(
 	if (LINK.test(body)) return { status: "held", reason: "links", body: masked };
 	return { status: "published", reason: null, body: masked };
 }
+
+/**
+ * A whole note: the name is shown beside the body, so it gets the same checks. The
+ * classifier and the link check see both together; each is masked on its own.
+ */
+export async function moderateNote(
+	note: { name: string; body: string },
+	deps: { classify: (text: string) => Promise<Verdict> },
+): Promise<ModerationResult & { name: string }> {
+	const result = await moderate(`${note.name}\n${note.body}`, deps);
+	return { ...result, name: maskProfanity(note.name), body: maskProfanity(note.body) };
+}

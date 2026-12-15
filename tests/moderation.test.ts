@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { classify, type Verdict } from "@/lib/moderation/classify";
-import { moderate } from "@/lib/moderation/moderate";
+import { moderate, moderateNote } from "@/lib/moderation/moderate";
 import { maskProfanity } from "@/lib/moderation/profanity";
 
 const fakeAi = (output: unknown) => {
@@ -121,5 +121,36 @@ describe("moderate", () => {
 			},
 		});
 		expect(seen).toEqual(["this is fucking great"]);
+	});
+});
+
+describe("moderateNote", () => {
+	const safe = async (): Promise<Verdict> => ({ safe: true });
+
+	it("masks profanity in the name as well as the note", async () => {
+		expect(await moderateNote({ name: "fucking ana", body: "hello" }, { classify: safe })).toEqual({
+			status: "published",
+			reason: null,
+			name: "f****** ana",
+			body: "hello",
+		});
+	});
+
+	it("holds a note whose name is a link", async () => {
+		expect(
+			await moderateNote({ name: "www.spam.example", body: "hi" }, { classify: safe }),
+		).toMatchObject({
+			status: "held",
+			reason: "links",
+		});
+	});
+
+	it("shows the classifier the name too", async () => {
+		const classify = vi.fn(
+			async (_text: string): Promise<Verdict> => ({ safe: false, category: "hate" }),
+		);
+		const result = await moderateNote({ name: "a slur", body: "hello" }, { classify });
+		expect(classify.mock.calls[0]?.[0]).toContain("a slur");
+		expect(result).toMatchObject({ status: "held", reason: "hate" });
 	});
 });
