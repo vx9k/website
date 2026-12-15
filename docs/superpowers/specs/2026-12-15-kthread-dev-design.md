@@ -36,12 +36,12 @@ Visitors should be able to see what vx builds in a few seconds, open a project f
 ## Constraints
 
 - **Workers Free:** 100,000 requests a day and 10 ms CPU per request. Pages must be pre-rendered or served from the incremental cache; only the counter, the guestbook post and the admin run code per request. Static assets don't count.
-- **KV Free:** 1,000 writes a day, so KV holds only the daily GitHub data, never per-visit data.
+- **KV Free:** 1,000 writes a day, so KV holds the daily GitHub data and OpenNext's page cache (written only when a page renders again), never per-visit data.
 - **D1 Free:** 5M rows read and 100k written a day. The counter and the guestbook live here.
 - **Workers AI Free:** 10,000 neurons a day, used only for guestbook moderation.
 - **Image transformations Free:** 5,000 unique transformations a month.
 - **Email:** the Worker may send only to verified destination addresses (free), from a domain with Email Routing, which is `mail.kthread.dev`.
-- **Existing setup:** the Worker is named `website`, serves `kthread.dev` as a Custom Domain, and Workers Builds deploys `main` with `pnpm build` then `pnpm wrangler deploy`, with previews on other branches. Web Analytics is already set to inject itself on `kthread.dev`.
+- **Existing setup:** the Worker is named `website`, serves `kthread.dev` as a Custom Domain, and Workers Builds deploys `main` with `pnpm build` then `pnpm wrangler deploy` (to become `pnpm opennextjs-cloudflare deploy` at launch, so the remote page cache is filled), with previews on other branches. Web Analytics is already set to inject itself on `kthread.dev`.
 
 ## Approaches considered
 
@@ -84,7 +84,7 @@ Visitors should be able to see what vx builds in a few seconds, open a project f
 
 ### Page cache
 
-- `@opennextjs/cloudflare` with its incremental cache in R2 and its tag cache in D1, so pages render once and are served from cache until a tag is revalidated (by the cron, or by a guestbook change). Revalidation goes through OpenNext's Durable Object queue (free on SQLite Durable Objects).
+- `@opennextjs/cloudflare` with its incremental cache in KV (R2 can't be enabled without a payment method on file) and its tag cache in D1, so pages render once and are served from cache until a tag is revalidated (by the cron, or by a guestbook change). Revalidation goes through OpenNext's Durable Object queue (free on SQLite Durable Objects).
 
 ### View counter (D1)
 
@@ -129,9 +129,9 @@ Cloudflare's own Markdown for Agents needs a Pro zone, so the site does the same
 | Resource | Purpose |
 |---|---|
 | Worker `website` (existing) | The site, the cron, the API routes |
-| KV namespace | GitHub data |
+| KV namespace `GITHUB` | GitHub data |
 | D1 database | Views, notes, OpenNext's tag cache |
-| R2 bucket | OpenNext's incremental cache |
+| KV namespace `website-cache` | OpenNext's incremental cache |
 | Durable Object (SQLite) | OpenNext's revalidation queue |
 | Workers AI binding | Llama Guard moderation |
 | Turnstile widget | Guestbook form |

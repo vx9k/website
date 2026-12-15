@@ -4,11 +4,11 @@ The personal site of vx ([github.com/vx9k](https://github.com/vx9k)), served at 
 
 The approved design is `docs/superpowers/specs/2026-12-15-kthread-dev-design.md`; the build plan is `docs/superpowers/plans/2026-12-15-kthread-dev.md`. Read both before starting work. Where this file and the design differ, this file wins; update both together.
 
-**State (2026-12-15):** the repository holds the design, the plan, CI and this file. The app is not built yet; start at Task 1 of the plan. Until then the live site is the previous version's last deploy.
+**State (2026-12-15):** the app is built (Tasks 1 to 14 of the plan, on branch `rebuild`) but not launched. Task 15 is next: secrets, remote migrations, merge, production checks. Until then the live site is the previous version's last deploy. Where the build departed from the design, `docs/infra.md` says so under Decisions.
 
 ## Rules
 
-- **Free plans only.** Nothing that needs Workers Paid or a paid zone plan. When a free allowance runs out, the feature pauses (the counter stops counting, notes are held); nothing bills and no page breaks. Free limits that shape the code: 100,000 Worker requests and 10 ms CPU per request; KV 1,000 writes a day (KV holds only the daily GitHub data); D1 5M rows read and 100k written a day; Workers AI 10,000 neurons a day; 5,000 image transformations a month.
+- **Free plans only.** Nothing that needs Workers Paid or a paid zone plan. When a free allowance runs out, the feature pauses (the counter stops counting, notes are held); nothing bills and no page breaks. Free limits that shape the code: 100,000 Worker requests and 10 ms CPU per request; KV 1,000 writes a day (KV holds the daily GitHub data and OpenNext's page cache, which writes only when a page renders again); D1 5M rows read and 100k written a day; Workers AI 10,000 neurons a day; 5,000 image transformations a month.
 - **Never touch vx's mail.** `kthread.dev`'s MX, SPF, DKIM and DMARC records belong to iCloud. Email Routing lives on `mail.kthread.dev` only. Check `dig MX kthread.dev` before and after any DNS or email change.
 - **vx's email address never goes in the repository**, which is public: not in code, config, tests, docs or commit messages. It lives in the Worker secret `ADMIN_EMAIL`. Tests use `admin@example.com`.
 - **Only vx's own public work.** Projects: Hemalith (lead), wt-nix. "Also public": `nix`, `dots`, `nvim`. No client sites, no other people's work.
@@ -20,20 +20,21 @@ The approved design is `docs/superpowers/specs/2026-12-15-kthread-dev-design.md`
 ## Stack
 
 - **Next.js 16 (App Router) on Cloudflare Workers via `@opennextjs/cloudflare`.** This Next version has breaking changes from older training data: read `node_modules/next/dist/docs/` and OpenNext's Cloudflare docs before writing code. `next dev` may append a managed block to this file; leave it.
-- **A custom Worker entry, `src/worker.ts`,** wraps OpenNext's handler: security headers and a per-response CSP nonce (added with `HTMLRewriter`, after the cache), Markdown negotiation, `/mcp`, and the daily cron (`0 6 * * *`).
-- **Caching:** OpenNext's R2 incremental cache, D1 tag cache and Durable Object queue. Pages render once and are revalidated by tag (`github`, `guestbook`). Only the counter, guestbook posts, `/admin` and the APIs run per request.
-- **Bindings:** KV `GITHUB` (GitHub data, key `github:v1`), D1 `DB` (views, notes, alerts, OpenNext tags), R2 (OpenNext cache), Workers AI `AI` (`@cf/meta/llama-guard-3-8b`), `send_email` `EMAIL`, Turnstile, Access on `/admin*`, image transformations on the zone. IDs are in `docs/infra.md`; secrets (`GITHUB_TOKEN`, `TURNSTILE_SECRET`, `REVALIDATE_SECRET`, `ADMIN_EMAIL`) are set with `wrangler secret put`, never committed. Local values go in `.dev.vars` (ignored).
+- **A custom Worker entry, `src/worker.ts`,** wraps OpenNext's handler: the `/admin` Access check, security headers and a per-response CSP nonce (added with `HTMLRewriter`, after the cache), Markdown negotiation, `/mcp` (`src/mcp.ts`), and the daily cron (`0 6 * * *`), which refreshes KV and revalidates the pages in-process.
+- **Build-time values:** `next build` reads `NEXT_PUBLIC_TURNSTILE_SITE_KEY` and `NEXT_PUBLIC_CF_ANALYTICS_TOKEN`; the defaults are the production values, and an empty analytics token means no beacon. `pnpm build` first generates `src/generated/projects.ts` from `content/projects/*.md` and renders the share images into `public/og` (ignored by git).
+- **Caching:** OpenNext's KV incremental cache (R2 needs a payment method on file, so it isn't used), D1 tag cache and Durable Object queue. Pages render once and are revalidated by tag (`github`, `guestbook`). Only the counter, guestbook posts, `/admin` and the APIs run per request.
+- **Bindings:** KV `GITHUB` (GitHub data, key `github:v1`), D1 `DB` (views, notes, alerts, OpenNext tags), KV `NEXT_INC_CACHE_KV` (OpenNext cache), Workers AI `AI` (`@cf/meta/llama-guard-3-8b`), `send_email` `EMAIL`, Turnstile, Access on `/admin*`, image transformations on the zone. IDs are in `docs/infra.md`; secrets (`GITHUB_TOKEN`, `TURNSTILE_SECRET`, `REVALIDATE_SECRET`, `ADMIN_EMAIL`) are set with `wrangler secret put`, never committed. Local values go in `.dev.vars` (ignored).
 - **React 19 with the React Compiler.** Server components by default; `"use client"` only for an event handler or browser API (the guestbook form, the view beacon).
 - **Tailwind CSS v4** configured in CSS (`@theme` in `src/app/globals.css`), no component library. Native `<dialog>`, `popover`, `<details>`.
 - **TypeScript 7**, strict. **Biome** for lint and format (typescript-eslint doesn't support TypeScript 7). **Vitest** for logic in Node (D1 SQL runs on `node:sqlite` through `tests/helpers/d1.ts`); **Playwright** with axe against `pnpm preview`.
-- **Deploys:** Cloudflare Workers Builds is connected to `vx9k/website`. A push to `main` runs `pnpm build` then `pnpm wrangler deploy`; other branches get a preview (`pnpm wrangler preview`). The Worker is named `website`; `wrangler.jsonc`'s `name` must match. Build commands use `pnpm wrangler …`, never `npx`.
+- **Deploys:** Cloudflare Workers Builds is connected to `vx9k/website`. A push to `main` runs `pnpm build` then `pnpm opennextjs-cloudflare deploy` (which also fills the remote page cache); other branches get a preview (`pnpm wrangler preview`). The Worker is named `website`; `wrangler.jsonc`'s `name` must match. Build commands use `pnpm wrangler …`, never `npx`.
 
 ## Commands
 
 ```sh
 pnpm install        # pnpm only; the lockfile is committed
 pnpm dev            # next dev
-pnpm build          # opennextjs-cloudflare build
+pnpm build          # content, share images, then opennextjs-cloudflare build
 pnpm preview        # the built Worker locally, with local bindings
 pnpm format:check   # Biome
 pnpm lint           # Biome
@@ -41,6 +42,7 @@ pnpm typecheck      # tsc --noEmit
 pnpm test           # Vitest
 pnpm test:e2e       # Playwright against the built Worker; build first with
                     # NEXT_PUBLIC_TURNSTILE_SITE_KEY=1x00000000000000000000AA (test key)
+                    # and NEXT_PUBLIC_CF_ANALYTICS_TOKEN= (no beacon)
 pnpm wrangler d1 migrations apply website --local
 ```
 
