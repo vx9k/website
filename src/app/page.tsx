@@ -1,8 +1,10 @@
 import { Footer } from "@/components/footer";
 import { Nav } from "@/components/nav";
+import { JsonLd } from "@/components/json-ld";
 import { ProjectCard } from "@/components/project-card";
 import { getGithubData } from "@/lib/github/data";
 import { ALSO_PUBLIC, getProjects } from "@/lib/projects";
+import { homeStructuredData } from "@/lib/structured-data";
 
 export default async function Home() {
 	const github = await getGithubData();
@@ -55,6 +57,7 @@ export default async function Home() {
 				</div>
 			</main>
 			<Footer />
+			<JsonLd data={homeStructuredData()} />
 		</div>
 	);
 }

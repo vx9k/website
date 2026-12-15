@@ -2,11 +2,13 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Banner } from "@/components/banner";
 import { Footer } from "@/components/footer";
+import { JsonLd } from "@/components/json-ld";
 import { Nav } from "@/components/nav";
 import { ScreenshotDialog } from "@/components/screenshot-dialog";
 import { relativeTime } from "@/lib/format";
 import { getGithubData } from "@/lib/github/data";
 import { getProject, getProjects } from "@/lib/projects";
+import { projectStructuredData } from "@/lib/structured-data";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -115,6 +117,7 @@ export default async function ProjectPage({ params }: Props) {
 				) : null}
 			</main>
 			<Footer />
+			<JsonLd data={projectStructuredData(project, figures)} />
 		</div>
 	);
 }

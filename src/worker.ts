@@ -7,21 +7,67 @@ import { isAdminPath } from "./lib/access";
 import { isAdmin } from "./lib/admin-guard";
 import { runCron } from "./lib/cron";
 import { makeNonce, withNonce, withPlainHeaders } from "./lib/headers";
+import { estimateTokens, linkHeader } from "./lib/markdown";
+import { markdownPathFor, prefersMarkdown } from "./lib/negotiate";
+
+const text = (body: string, status: number) =>
+	withPlainHeaders(
+		new Response(body, { status, headers: { "content-type": "text/plain; charset=utf-8" } }),
+	);
+
+/** Serves a page's Markdown twin from its internal /md route, with the agent headers. */
+async function markdownTwin(
+	request: Request,
+	twin: string,
+	env: CloudflareEnv,
+	ctx: ExecutionContext,
+): Promise<Response> {
+	const url = new URL(request.url);
+	const inner = new Request(new URL(twin + url.search, url), {
+		method: request.method,
+		headers: request.headers,
+	});
+	const response: Response = await openNext.fetch(inner, env, ctx);
+	if (!response.ok) return withPlainHeaders(response);
+	const body = await response.text();
+	return withPlainHeaders(
+		new Response(request.method === "HEAD" ? null : body, {
+			headers: {
+				"content-type": "text/markdown; charset=utf-8",
+				vary: "Accept",
+				"x-markdown-tokens": String(estimateTokens(body)),
+			},
+		}),
+	);
+}
 
 export default {
 	async fetch(request, env, ctx) {
 		// /admin needs Cloudflare Access. Access stands in front of it on kthread.dev; this
 		// also covers any route around Access (a preview URL, a direct request).
-		if (isAdminPath(new URL(request.url).pathname) && !(await isAdmin(request.headers, env))) {
-			return withPlainHeaders(
-				new Response("Forbidden", { status: 403, headers: { "content-type": "text/plain" } }),
-			);
+		const { pathname } = new URL(request.url);
+		if (isAdminPath(pathname) && !(await isAdmin(request.headers, env)))
+			return text("Forbidden\n", 403);
+		// The twins' internal route is not an address of its own.
+		if (pathname === "/md" || pathname.startsWith("/md/")) return text("Not found\n", 404);
+
+		// A page's Markdown twin: at its path plus .md, or by asking for text/markdown.
+		const twin = markdownPathFor(pathname);
+		const wantsMarkdown =
+			pathname.endsWith(".md") || prefersMarkdown(request.headers.get("accept"));
+		if (twin && wantsMarkdown && (request.method === "GET" || request.method === "HEAD")) {
+			return markdownTwin(request, twin, env, ctx);
 		}
+
 		const response: Response = await openNext.fetch(request, env, ctx);
 		// Pages get a fresh nonce on every response, cached or not; everything else the
 		// plain headers. Static files get the same plain headers from public/_headers.
-		const isPage = response.headers.get("content-type")?.startsWith("text/html");
-		return isPage ? withNonce(response, makeNonce()) : withPlainHeaders(response);
+		if (!response.headers.get("content-type")?.startsWith("text/html"))
+			return withPlainHeaders(response);
+		const page = withNonce(response, makeNonce());
+		page.headers.append("vary", "Accept");
+		page.headers.set("link", linkHeader(pathname));
+		return page;
 	},
 
 	// Daily at 06:00 UTC (wrangler.jsonc): refresh the GitHub figures. Revalidation goes
