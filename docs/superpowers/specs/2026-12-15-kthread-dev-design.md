@@ -1,6 +1,6 @@
 # kthread.dev — design
 
-Date: 2026-12-15. Status: awaiting vx's approval.
+Date: 2026-12-15. Status: approved by vx on 2026-12-15. Alerts go to vx's address, kept in the ADMIN_EMAIL Worker secret, never in the repo.
 
 ## Intent
 
@@ -103,6 +103,20 @@ Visitors should be able to see what vx builds in a few seconds, open a project f
 
 - Email Routing is enabled on `mail.kthread.dev` only. Cloudflare adds that subdomain's MX, SPF and DKIM records. `kthread.dev`'s iCloud records are not touched.
 - vx's iCloud address is added as a verified destination; vx clicks the link in the verification email once.
+
+### For agents (added 2026-12-15 at vx's request: "as AI-friendly as possible")
+
+Cloudflare's own Markdown for Agents needs a Pro zone, so the site does the same work itself, aiming to pass every check of Cloudflare's Agent Readiness score (isitagentready.com, `content` profile) that applies to a content site:
+
+- **Markdown negotiation.** Every page has a Markdown twin. A request with `Accept: text/markdown` (preferred over HTML) gets it with `Content-Type: text/markdown; charset=utf-8` and `Vary: Accept`; the twin is also served at the page's path plus `.md` (`/index.md`, `/work/hemalith.md`, `/guestbook.md`). The twins are built from the same content and KV data as the pages, so they can't drift.
+- **`/llms.txt`** (llmstxt.org): the site in a few lines with links to every Markdown twin; **`/llms-full.txt`**: all twins in one file.
+- **`/robots.txt`** with Content Signals (`search=yes, ai-input=yes, ai-train=no`, carried over from vx's choice on the previous site) and the sitemap's address. **`/sitemap.xml`** listing every page.
+- **`Link` headers** on HTML pages: the Markdown twin (`rel="alternate"; type="text/markdown"`), `/llms.txt`, the sitemap, the API catalog.
+- **Structured data:** JSON-LD on each page (`Person` and `WebSite` on the home page, `SoftwareSourceCode` on each project page).
+- **A read-only public API and MCP server**, for agents that want data rather than pages: `GET /api/projects`, `GET /api/projects/{slug}` and `GET /api/guestbook` (published notes only) as JSON, described by an OpenAPI document; `/.well-known/api-catalog` (RFC 9727) pointing at it; a read-only MCP server at `/mcp` with the same three things as tools, and its server card under `/.well-known/`. Signing the guestbook stays a human, Turnstile-checked action; no agent write path.
+- **Agent Skills index** at `/.well-known/agent-skills/index.json` describing how to read the site.
+- Not applicable, so left out: OAuth discovery (nothing to log in to publicly), Web Bot Auth (the site sends no requests to other sites), commerce protocols (not scored).
+- Verified at launch by running the Agent Readiness scan and fixing what fails.
 
 ### Security and privacy
 
