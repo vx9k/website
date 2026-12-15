@@ -30,6 +30,10 @@ const gh: GithubData = {
 };
 
 describe("homeMarkdown", () => {
+	it("gives vx's line under the name", () => {
+		expect(homeMarkdown(getProjects(), null).startsWith("# vx\n\nI build stuff\n")).toBe(true);
+	});
+
 	it("starts with the site's name and lists the projects in order, linking their twins", () => {
 		const md = homeMarkdown(getProjects(), null);
 		expect(md.startsWith("# vx\n")).toBe(true);

@@ -2,7 +2,7 @@ import type { GithubData, RepoFigures } from "./github/types";
 import { markdownPathFor } from "./negotiate";
 import type { PublishedNote } from "./notes";
 import { ALSO_PUBLIC, type Project } from "./projects";
-import { GITHUB_PROFILE, SITE_URL } from "./site";
+import { GITHUB_PROFILE, HOME_LINE, SITE_URL } from "./site";
 
 // Twins are built from the same data as the pages; nothing here is written by hand
 // beyond headings and labels.
@@ -30,7 +30,7 @@ function figuresLine(f: RepoFigures): string {
 }
 
 export function homeMarkdown(projects: Project[], gh: GithubData | null): string {
-	const lines = ["# vx", "", "\\[Your one line.\\]", "", "## Work", ""];
+	const lines = ["# vx", "", escapeMarkdown(HOME_LINE), "", "## Work", ""];
 	for (const p of projects) {
 		lines.push(`### [${p.title}](${twinUrl(`/work/${p.slug}`)})`, "", p.description, "");
 		const f = gh?.repos[p.repo];
