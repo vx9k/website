@@ -3,6 +3,7 @@
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { updateTag } from "next/cache";
 import { sendQueueAlert } from "@/lib/alerts";
+import { emailSender } from "@/lib/email";
 import { classify } from "@/lib/moderation/classify";
 import { moderate } from "@/lib/moderation/moderate";
 import { GUESTBOOK_TAG, insertNote, validateNote } from "@/lib/notes";
@@ -50,8 +51,17 @@ export async function signGuestbook(_prev: SignState, form: FormData): Promise<S
 		return { state: "published", message: PUBLISHED_MESSAGE };
 	}
 	// The alert can finish after the visitor has their answer.
-	ctx.waitUntil(
-		sendQueueAlert(env, now).catch((error) => console.error("Couldn't send the alert", error)),
+	const alert = sendQueueAlert(
+		{
+			db: env.DB,
+			send: emailSender(env.EMAIL),
+			from: env.ALERT_FROM,
+			to: env.ADMIN_EMAIL,
+			adminUrl: new URL("/admin", env.SITE_URL).href,
+		},
+		{ name: valid.note.name, body: valid.note.body, reason: result.reason ?? "held" },
+		now,
 	);
+	ctx.waitUntil(alert.catch((error) => console.error("Couldn't send the alert", error)));
 	return { state: "held", message: HELD_MESSAGE };
 }
