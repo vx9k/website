@@ -1,0 +1,9 @@
+{
+	"linkset": [
+		{
+			"anchor": "https://kthread.dev/api",
+			"service-desc": [{ "href": "https://kthread.dev/openapi.json", "type": "application/openapi+json" }],
+			"service-doc": [{ "href": "https://kthread.dev/llms.txt", "type": "text/plain" }]
+		}
+	]
+}

@@ -9,6 +9,7 @@ import { runCron } from "./lib/cron";
 import { makeNonce, withNonce, withPlainHeaders } from "./lib/headers";
 import { estimateTokens, linkHeader } from "./lib/markdown";
 import { markdownPathFor, prefersMarkdown } from "./lib/negotiate";
+import { handleMcp } from "./mcp";
 
 const text = (body: string, status: number) =>
 	withPlainHeaders(
@@ -48,6 +49,8 @@ export default {
 		const { pathname } = new URL(request.url);
 		if (isAdminPath(pathname) && !(await isAdmin(request.headers, env)))
 			return text("Forbidden\n", 403);
+		// The read-only MCP server runs beside Next, not inside it.
+		if (pathname === "/mcp") return withPlainHeaders(await handleMcp(request, env, ctx));
 		// The twins' internal route is not an address of its own.
 		if (pathname === "/md" || pathname.startsWith("/md/")) return text("Not found\n", 404);
 

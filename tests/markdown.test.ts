@@ -114,6 +114,16 @@ describe("llmsTxt", () => {
 			expect(line).toMatch(/^- \[[^\]]+\]\(https?:\/\/[^)]+\)/);
 	});
 
+	it("points at the API, the MCP server card and the agent skill", () => {
+		for (const path of [
+			"/openapi.json",
+			"/.well-known/mcp/server-card.json",
+			"/.well-known/agent-skills/read-kthread-dev/SKILL.md",
+		]) {
+			expect(txt).toContain(`(https://kthread.dev${path})`);
+		}
+	});
+
 	it("links every twin and the full text", () => {
 		for (const path of [
 			"/index.md",

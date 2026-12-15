@@ -77,7 +77,9 @@ describe("makeNonce", () => {
 describe("public/_headers", () => {
 	it("gives static files the same headers as other non-page responses", async () => {
 		const { readFileSync } = await import("node:fs");
-		const lines = readFileSync("public/_headers", "utf8").split("\n");
+		// The first block, for every path; later blocks add per-file headers.
+		const [block = ""] = readFileSync("public/_headers", "utf8").split("\n\n");
+		const lines = block.split("\n");
 		expect(lines[0]).toBe("/*");
 		const fileHeaders = Object.fromEntries(
 			lines
