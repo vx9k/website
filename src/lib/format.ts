@@ -19,3 +19,17 @@ export function relativeTime(then: string, now: string): string {
 	}
 	return "just now";
 }
+
+/** The text without emoji (the design has none), spaces tidied. */
+export function withoutEmoji(text: string): string {
+	return text
+		.replace(/\p{Extended_Pictographic}️?/gu, "")
+		.replace(/\s{2,}/g, " ")
+		.trim();
+}
+
+/** `446 of 815 commits`: how much of a repo's history is vx's. */
+export function commitShare(mine: number, total: number): string {
+	const n = (x: number) => x.toLocaleString("en");
+	return `${n(mine)} of ${n(total)} ${total === 1 ? "commit" : "commits"}`;
+}

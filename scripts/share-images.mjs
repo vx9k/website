@@ -6,6 +6,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { ImageResponse } from "next/og.js";
 import { createElement as h } from "react";
+import { HOME_LINE } from "../src/lib/site.ts";
 import { readProjects } from "./content.mjs";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
@@ -55,7 +56,7 @@ async function render(path, element) {
 	writeFileSync(file, Buffer.from(await response.arrayBuffer()));
 }
 
-await render("home.png", card("kthread.dev", "vx", "[Your one line.]"));
+await render("home.png", card("kthread.dev", "vx", HOME_LINE));
 for (const p of readProjects()) {
 	await render(`work/${p.slug}.png`, card("kthread.dev / work", p.title, p.description));
 }

@@ -3,9 +3,13 @@
 	"info": {
 		"title": "kthread.dev",
 		"version": "1.0.0",
-		"description": "Read-only API for vx's site: the projects with their GitHub figures, and the published guestbook notes. No authentication; nothing can be written."
+		"description": "Read-only API for vx's site: the projects with their GitHub figures, vx's commits in the Poopware Laboratories organization, and the published guestbook notes. No authentication; nothing can be written."
 	},
-	"servers": [{ "url": "https://kthread.dev" }],
+	"servers": [
+		{
+			"url": "https://kthread.dev"
+		}
+	],
 	"paths": {
 		"/api/projects": {
 			"get": {
@@ -16,7 +20,12 @@
 						"description": "The projects",
 						"content": {
 							"application/json": {
-								"schema": { "type": "array", "items": { "$ref": "#/components/schemas/Project" } }
+								"schema": {
+									"type": "array",
+									"items": {
+										"$ref": "#/components/schemas/Project"
+									}
+								}
 							}
 						}
 					}
@@ -32,20 +41,31 @@
 						"name": "slug",
 						"in": "path",
 						"required": true,
-						"schema": { "type": "string", "example": "hemalith" }
+						"schema": {
+							"type": "string",
+							"example": "hemalith"
+						}
 					}
 				],
 				"responses": {
 					"200": {
 						"description": "The project",
 						"content": {
-							"application/json": { "schema": { "$ref": "#/components/schemas/Project" } }
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Project"
+								}
+							}
 						}
 					},
 					"404": {
 						"description": "No project with that slug",
 						"content": {
-							"application/json": { "schema": { "$ref": "#/components/schemas/Error" } }
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
 						}
 					}
 				}
@@ -59,7 +79,29 @@
 					"200": {
 						"description": "The notes",
 						"content": {
-							"application/json": { "schema": { "$ref": "#/components/schemas/Guestbook" } }
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Guestbook"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/contributions": {
+			"get": {
+				"operationId": "listContributions",
+				"summary": "The organization's repositories with commits by vx, most commits first",
+				"responses": {
+					"200": {
+						"description": "The organization and its repositories",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Contributions"
+								}
+							}
 						}
 					}
 				}
@@ -72,32 +114,69 @@
 				"type": ["object", "null"],
 				"description": "From the GitHub API, refreshed daily; null until the first refresh",
 				"properties": {
-					"name": { "type": "string" },
-					"stars": { "type": "integer" },
-					"language": { "type": ["string", "null"] },
-					"pushedAt": { "type": "string", "format": "date-time" },
-					"commits": { "type": "integer", "description": "Commits by vx on the default branch" },
+					"name": {
+						"type": "string"
+					},
+					"stars": {
+						"type": "integer"
+					},
+					"language": {
+						"type": ["string", "null"]
+					},
+					"pushedAt": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"commits": {
+						"type": "integer",
+						"description": "Commits by vx on the default branch"
+					},
 					"latestRelease": {
 						"type": ["object", "null"],
 						"properties": {
-							"tag": { "type": "string" },
-							"url": { "type": "string", "format": "uri" }
+							"tag": {
+								"type": "string"
+							},
+							"url": {
+								"type": "string",
+								"format": "uri"
+							}
 						}
 					},
-					"url": { "type": "string", "format": "uri" }
+					"url": {
+						"type": "string",
+						"format": "uri"
+					}
 				}
 			},
 			"Project": {
 				"type": "object",
 				"required": ["slug", "title", "description", "url", "repo", "markdown_url", "figures"],
 				"properties": {
-					"slug": { "type": "string" },
-					"title": { "type": "string" },
-					"description": { "type": "string" },
-					"url": { "type": "string", "format": "uri" },
-					"repo": { "type": "string", "format": "uri" },
-					"markdown_url": { "type": "string", "format": "uri" },
-					"figures": { "$ref": "#/components/schemas/Figures" }
+					"slug": {
+						"type": "string"
+					},
+					"title": {
+						"type": "string"
+					},
+					"description": {
+						"type": "string"
+					},
+					"url": {
+						"type": "string",
+						"format": "uri"
+					},
+					"repo": {
+						"type": "string",
+						"format": "uri"
+					},
+					"markdown_url": {
+						"type": "string",
+						"format": "uri"
+					},
+					"figures": {
+						"$ref": "#/components/schemas/Figures"
+					}
 				}
 			},
 			"Guestbook": {
@@ -110,10 +189,21 @@
 							"type": "object",
 							"required": ["name", "website", "body", "created_at"],
 							"properties": {
-								"name": { "type": "string" },
-								"website": { "type": ["string", "null"], "format": "uri" },
-								"body": { "type": "string", "description": "Plain text, profanity masked" },
-								"created_at": { "type": "string", "format": "date-time" }
+								"name": {
+									"type": "string"
+								},
+								"website": {
+									"type": ["string", "null"],
+									"format": "uri"
+								},
+								"body": {
+									"type": "string",
+									"description": "Plain text, profanity masked"
+								},
+								"created_at": {
+									"type": "string",
+									"format": "date-time"
+								}
 							}
 						}
 					}
@@ -122,7 +212,75 @@
 			"Error": {
 				"type": "object",
 				"required": ["error"],
-				"properties": { "error": { "type": "string", "enum": ["not_found"] } }
+				"properties": {
+					"error": {
+						"type": "string",
+						"enum": ["not_found"]
+					}
+				}
+			},
+			"Contributions": {
+				"type": "object",
+				"required": ["org", "repos"],
+				"description": "From the GitHub API, refreshed daily; org is null and repos empty until the first refresh",
+				"properties": {
+					"org": {
+						"type": ["object", "null"],
+						"properties": {
+							"login": {
+								"type": "string"
+							},
+							"name": {
+								"type": "string"
+							},
+							"url": {
+								"type": "string",
+								"format": "uri"
+							}
+						}
+					},
+					"repos": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"required": [
+								"name",
+								"description",
+								"language",
+								"stars",
+								"url",
+								"commits",
+								"total_commits"
+							],
+							"properties": {
+								"name": {
+									"type": "string"
+								},
+								"description": {
+									"type": ["string", "null"]
+								},
+								"language": {
+									"type": ["string", "null"]
+								},
+								"stars": {
+									"type": "integer"
+								},
+								"url": {
+									"type": "string",
+									"format": "uri"
+								},
+								"commits": {
+									"type": "integer",
+									"description": "Commits by vx on the default branch"
+								},
+								"total_commits": {
+									"type": "integer",
+									"description": "All commits on the default branch"
+								}
+							}
+						}
+					}
+				}
 			}
 		}
 	}

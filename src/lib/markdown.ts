@@ -1,8 +1,9 @@
-import type { GithubData, RepoFigures } from "./github/types";
+import { commitShare, withoutEmoji } from "./format";
+import type { GithubData, OrgContributions, RepoFigures } from "./github/types";
 import { markdownPathFor } from "./negotiate";
 import type { PublishedNote } from "./notes";
 import { ALSO_PUBLIC, type Project } from "./projects";
-import { GITHUB_PROFILE, SITE_URL } from "./site";
+import { GITHUB_PROFILE, HOME_LINE, SITE_URL } from "./site";
 
 // Twins are built from the same data as the pages; nothing here is written by hand
 // beyond headings and labels.
@@ -29,8 +30,32 @@ function figuresLine(f: RepoFigures): string {
 	return parts.join(" · ");
 }
 
+function orgMarkdown(org: OrgContributions): string[] {
+	const lines = [
+		`## [${escapeMarkdown(org.name)}](${org.url})`,
+		"",
+		"Repositories in the organization with commits by vx.",
+		"",
+	];
+	for (const r of org.repos) {
+		const description = r.description ? withoutEmoji(r.description) : "";
+		const sentence = description && !/[.!?]$/.test(description) ? `${description}.` : description;
+		const facts = [
+			r.language,
+			plural(r.stars, "star", "stars"),
+			`${commitShare(r.commits, r.totalCommits)} by vx`,
+		]
+			.filter(Boolean)
+			.join(", ");
+		lines.push(
+			`- [${escapeMarkdown(r.name)}](${r.url}): ${sentence ? `${escapeMarkdown(sentence)} ` : ""}${facts}.`,
+		);
+	}
+	return lines;
+}
+
 export function homeMarkdown(projects: Project[], gh: GithubData | null): string {
-	const lines = ["# vx", "", "\\[Your one line.\\]", "", "## Work", ""];
+	const lines = ["# vx", "", escapeMarkdown(HOME_LINE), "", "## Work", ""];
 	for (const p of projects) {
 		lines.push(`### [${p.title}](${twinUrl(`/work/${p.slug}`)})`, "", p.description, "");
 		const f = gh?.repos[p.repo];
@@ -45,6 +70,7 @@ export function homeMarkdown(projects: Project[], gh: GithubData | null): string
 			`${plural(gh.contributionsThisYear, "contribution", "contributions")} on GitHub this year.`,
 			"",
 		);
+	if (gh?.org?.repos.length) lines.push(...orgMarkdown(gh.org), "");
 	lines.push(
 		"## Elsewhere",
 		"",

@@ -1,3 +1,4 @@
+import { withoutEmoji } from "./format";
 import type { GithubData, RepoFigures } from "./github/types";
 import type { PublishedNote } from "./notes";
 import type { Project } from "./projects";
@@ -11,6 +12,19 @@ export type ApiProject = {
 	repo: string;
 	markdown_url: string;
 	figures: RepoFigures | null;
+};
+
+export type ApiContributions = {
+	org: { login: string; name: string; url: string } | null;
+	repos: {
+		name: string;
+		description: string | null;
+		language: string | null;
+		stars: number;
+		url: string;
+		commits: number;
+		total_commits: number;
+	}[];
 };
 
 export type ApiGuestbook = {
@@ -27,6 +41,24 @@ export function projectJson(p: Project, gh: GithubData | null): ApiProject {
 		repo: figures?.url ?? `${GITHUB_PROFILE}/${p.repo}`,
 		markdown_url: `${SITE_URL}/work/${p.slug}.md`,
 		figures,
+	};
+}
+
+/** The organization's repos with commits by vx; empty until the first refresh. */
+export function contributionsJson(gh: GithubData | null): ApiContributions {
+	const org = gh?.org;
+	if (!org) return { org: null, repos: [] };
+	return {
+		org: { login: org.login, name: org.name, url: org.url },
+		repos: org.repos.map((r) => ({
+			name: r.name,
+			description: r.description ? withoutEmoji(r.description) : null,
+			language: r.language,
+			stars: r.stars,
+			url: r.url,
+			commits: r.commits,
+			total_commits: r.totalCommits,
+		})),
 	};
 }
 

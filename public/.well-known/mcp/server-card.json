@@ -2,15 +2,39 @@
 	"$schema": "https://static.modelcontextprotocol.io/schemas/mcp-server-card/v1.json",
 	"version": "1.0",
 	"protocolVersion": "2025-06-18",
-	"serverInfo": { "name": "kthread-dev", "title": "kthread.dev", "version": "1.0.0" },
-	"description": "Read-only access to vx's site: the projects with their GitHub figures, and the guestbook.",
+	"serverInfo": {
+		"name": "kthread-dev",
+		"title": "kthread.dev",
+		"version": "1.0.0"
+	},
+	"description": "Read-only access to vx's site: the projects with their GitHub figures, vx's commits in the Poopware Laboratories organization, and the guestbook.",
 	"documentationUrl": "https://kthread.dev/llms.txt",
-	"transport": { "type": "streamable-http", "endpoint": "https://kthread.dev/mcp" },
-	"capabilities": { "tools": {} },
-	"authentication": { "required": false },
+	"transport": {
+		"type": "streamable-http",
+		"endpoint": "https://kthread.dev/mcp"
+	},
+	"capabilities": {
+		"tools": {}
+	},
+	"authentication": {
+		"required": false
+	},
 	"tools": [
-		{ "name": "list_projects", "description": "List vx's projects with their GitHub figures." },
-		{ "name": "get_project", "description": "One project by slug, with its GitHub figures." },
-		{ "name": "read_guestbook", "description": "The published guestbook notes, newest first." }
+		{
+			"name": "list_projects",
+			"description": "List vx's projects with their GitHub figures."
+		},
+		{
+			"name": "get_project",
+			"description": "One project by slug, with its GitHub figures."
+		},
+		{
+			"name": "read_guestbook",
+			"description": "The published guestbook notes, newest first."
+		},
+		{
+			"name": "list_contributions",
+			"description": "The Poopware Laboratories repositories with commits by vx, with vx's share of each."
+		}
 	]
 }

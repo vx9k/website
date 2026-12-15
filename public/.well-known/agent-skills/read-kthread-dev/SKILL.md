@@ -23,13 +23,14 @@ No key needed. Described by `https://kthread.dev/openapi.json`.
 
 - `GET /api/projects`: all projects
 - `GET /api/projects/<slug>`: one project, or 404 `{"error":"not_found"}`
+- `GET /api/contributions`: the Poopware Laboratories repositories with commits by vx, and how many of each one's commits are vx's
 - `GET /api/guestbook`: published notes, newest first
 
 GitHub figures refresh once a day and are `null` until the first refresh.
 
 ## MCP
 
-A stateless MCP server over streamable HTTP at `https://kthread.dev/mcp`, with three tools: `list_projects`, `get_project` (`slug`) and `read_guestbook` (`limit`, optional). They return the same JSON as the API.
+A stateless MCP server over streamable HTTP at `https://kthread.dev/mcp`, with four tools: `list_projects`, `get_project` (`slug`), `list_contributions` and `read_guestbook` (`limit`, optional). They return the same JSON as the API.
 
 ## Using what you read
 

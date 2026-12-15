@@ -1,7 +1,7 @@
 import { McpServer } from "@modelcontextprotocol/server";
 import { createMcpHandler } from "agents/mcp/server";
 import { z } from "zod";
-import { guestbookJson, projectJson } from "./lib/api";
+import { contributionsJson, guestbookJson, projectJson } from "./lib/api";
 import { readGithubData } from "./lib/github/store";
 import { listPublished } from "./lib/notes";
 import { getProject, getProjects } from "./lib/projects";
@@ -40,6 +40,16 @@ function buildServer(env: CloudflareEnv): McpServer {
 			if (!project) return { ...json({ error: "not_found" }), isError: true };
 			return json(projectJson(project, await readGithubData(env.GITHUB)));
 		},
+	);
+
+	server.registerTool(
+		"list_contributions",
+		{
+			description:
+				"The repositories in the Poopware Laboratories organization with commits by vx, most first, with vx's commits and the total.",
+			annotations: readOnly,
+		},
+		async () => json(contributionsJson(await readGithubData(env.GITHUB))),
 	);
 
 	server.registerTool(

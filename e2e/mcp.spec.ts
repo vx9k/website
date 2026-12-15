@@ -26,12 +26,12 @@ const init = (request: APIRequestContext) =>
 		clientInfo: { name: "e2e", version: "1.0.0" },
 	});
 
-test("the MCP server lists exactly the three read-only tools", async ({ request }) => {
+test("the MCP server lists exactly the four read-only tools", async ({ request }) => {
 	const hello = await init(request);
 	expect(hello.result.serverInfo.name).toBe("kthread-dev");
 	const list = await rpc(request, "tools/list", {}, 2);
 	const names = list.result.tools.map((t: { name: string }) => t.name).sort();
-	expect(names).toEqual(["get_project", "list_projects", "read_guestbook"]);
+	expect(names).toEqual(["get_project", "list_contributions", "list_projects", "read_guestbook"]);
 	for (const tool of list.result.tools) expect(tool.annotations?.readOnlyHint).toBe(true);
 });
 

@@ -2,9 +2,11 @@ import type { Metadata } from "next";
 import { Footer } from "@/components/footer";
 import { JsonLd } from "@/components/json-ld";
 import { Nav } from "@/components/nav";
+import { OrgContributions } from "@/components/org-contributions";
 import { ProjectCard } from "@/components/project-card";
 import { getGithubData } from "@/lib/github/data";
 import { ALSO_PUBLIC, getProjects } from "@/lib/projects";
+import { HOME_LINE } from "@/lib/site";
 import { homeStructuredData } from "@/lib/structured-data";
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
@@ -17,7 +19,7 @@ export default async function Home() {
 			<Nav />
 			<main id="main">
 				<h1 className="mt-14 mb-10 font-medium text-[1.75rem] leading-[1.1] tracking-[-0.025em] sm:text-4xl">
-					[Your one line.]
+					{HOME_LINE}
 				</h1>
 				<section id="work" aria-label="Work" className="flex scroll-mt-6 flex-col gap-2.5">
 					{lead ? (
@@ -58,6 +60,7 @@ export default async function Home() {
 						</p>
 					) : null}
 				</div>
+				{github?.org ? <OrgContributions org={github.org} /> : null}
 			</main>
 			<Footer />
 			<JsonLd data={homeStructuredData()} />

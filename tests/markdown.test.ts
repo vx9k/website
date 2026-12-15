@@ -27,9 +27,40 @@ const gh: GithubData = {
 			url: "https://github.com/vx9k/hemalith",
 		},
 	},
+	org: {
+		login: "poopware-laboratories",
+		name: "Poopware Laboratories",
+		url: "https://github.com/poopware-laboratories",
+		repos: [
+			{
+				name: "poopterm",
+				description: "💩 A terminal.",
+				language: "Rust",
+				stars: 7,
+				url: "https://github.com/poopware-laboratories/poopterm",
+				commits: 446,
+				totalCommits: 815,
+			},
+		],
+	},
 };
 
 describe("homeMarkdown", () => {
+	it("lists the org's repos with vx's share of the commits", () => {
+		const md = homeMarkdown(getProjects(), gh);
+		expect(md).toContain(
+			"## [Poopware Laboratories](https://github.com/poopware-laboratories)\n\nRepositories in the organization with commits by vx.\n\n- [poopterm](https://github.com/poopware-laboratories/poopterm): A terminal. Rust, 7 stars, 446 of 815 commits by vx.",
+		);
+	});
+
+	it("leaves the org out when there is no data", () => {
+		expect(homeMarkdown(getProjects(), null)).not.toContain("Poopware");
+	});
+
+	it("gives vx's line under the name", () => {
+		expect(homeMarkdown(getProjects(), null).startsWith("# vx\n\nI build stuff\n")).toBe(true);
+	});
+
 	it("starts with the site's name and lists the projects in order, linking their twins", () => {
 		const md = homeMarkdown(getProjects(), null);
 		expect(md.startsWith("# vx\n")).toBe(true);

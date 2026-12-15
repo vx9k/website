@@ -73,6 +73,11 @@ Sentence case everywhere except the small uppercase section labels, which are se
 - **Notice** (after signing the guestbook): a `border-line-strong` frame, body size, `fg`, no icon.
 - Button and field targets are at least 24 px tall.
 
+## Organization list
+
+- The home page's last section: the org's name as the section label (linking out, `↗`), then a list divided by `line` hairlines (`py-3`). Each row: the repo name in `fg` (`h3`, body size, underlined link with `↗`), figures on the right in muted meta size (`★ 7 · Rust · 446 of 815 commits by me`, wrapping under the name on phones), the GitHub description beneath in muted body size.
+- Descriptions are GitHub's words with emoji removed (`withoutEmoji` in `src/lib/format.ts`), since the design has none.
+
 ## Guestbook and admin
 
 - Guestbook notes: a list divided by `line` hairlines (`py-3`); the name in `fg` (with `· site ↗` in muted if given), the relative date on the right in muted meta size, the note in muted body size beneath. Masked words show as their first letter and asterisks.

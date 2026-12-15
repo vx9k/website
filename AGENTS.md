@@ -4,14 +4,14 @@ The personal site of vx ([github.com/vx9k](https://github.com/vx9k)), served at 
 
 The approved design is `docs/superpowers/specs/2026-12-15-kthread-dev-design.md`; the build plan is `docs/superpowers/plans/2026-12-15-kthread-dev.md`. Read both before starting work. Where this file and the design differ, this file wins; update both together.
 
-**State (2026-12-15):** the app is built (Tasks 1 to 14 of the plan, on branch `rebuild`) but not launched. Task 15 is next: secrets, remote migrations, merge, production checks. Until then the live site is the previous version's last deploy. Where the build departed from the design, `docs/infra.md` says so under Decisions.
+**State (2026-12-15):** launched. The plan's Tasks 1 to 14 are merged and live on kthread.dev; of Task 15, the Agent Readiness scan and the guestbook alert check remain. Where the build departed from the design, `docs/infra.md` says so under Decisions.
 
 ## Rules
 
 - **Free plans only.** Nothing that needs Workers Paid or a paid zone plan. When a free allowance runs out, the feature pauses (the counter stops counting, notes are held); nothing bills and no page breaks. Free limits that shape the code: 100,000 Worker requests and 10 ms CPU per request; KV 1,000 writes a day (KV holds the daily GitHub data and OpenNext's page cache, which writes only when a page renders again); D1 5M rows read and 100k written a day; Workers AI 10,000 neurons a day; 5,000 image transformations a month.
 - **Never touch vx's mail.** `kthread.dev`'s MX, SPF, DKIM and DMARC records belong to iCloud. Email Routing lives on `mail.kthread.dev` only. Check `dig MX kthread.dev` before and after any DNS or email change.
 - **vx's email address never goes in the repository**, which is public: not in code, config, tests, docs or commit messages. It lives in the Worker secret `ADMIN_EMAIL`. Tests use `admin@example.com`.
-- **Only vx's own public work.** Projects: Hemalith (lead), wt-nix. "Also public": `nix`, `dots`, `nvim`. No client sites, no other people's work.
+- **Only vx's own public work.** Projects: Hemalith (lead), wt-nix. "Also public": `nix`, `dots`, `nvim`. Plus the repos in the `poopware-laboratories` organization that vx has commits in, each with vx's share of the commits ("446 of 815 commits by me"), found by the cron; repos without vx's commits, forks and `.github` stay off. No client sites, no other people's work.
 - **Only true claims.** Descriptions come from GitHub or from vx; figures come from the GitHub API. Text vx hasn't written yet stays a visible `[slot]`. Don't invent copy about vx.
 - **Privacy.** No cookies of the site's own on public pages, no stored IP addresses, nothing on the visitor's device. Cloudflare Web Analytics is the only analytics.
 - **Latest versions of everything**, looked up (`npm view <pkg> version`, GitHub releases), never assumed. Pin GitHub Actions to the latest release's commit SHA. When the latest releases conflict, pick the combination that keeps the most at latest and write down why (the plan's Tech Stack does this for Biome and Vitest).
@@ -35,7 +35,8 @@ The approved design is `docs/superpowers/specs/2026-12-15-kthread-dev-design.md`
 pnpm install        # pnpm only; the lockfile is committed
 pnpm dev            # next dev
 pnpm build          # content, share images, then opennextjs-cloudflare build
-pnpm preview        # the built Worker locally, with local bindings
+pnpm preview        # the built Worker with remote AI (needs a Cloudflare login);
+                    # without one, pnpm wrangler dev --local serves it as e2e does
 pnpm format:check   # Biome
 pnpm lint           # Biome
 pnpm typecheck      # tsc --noEmit
@@ -54,7 +55,7 @@ The site is meant to read well to agents, aiming at every Cloudflare Agent Readi
 
 - Every page has a Markdown twin: `Accept: text/markdown` (preferred at least as much as HTML) or the path plus `.md`. Responses carry `Content-Type: text/markdown`, `Vary: Accept`, `x-markdown-tokens`. Twins are built from the same data as the pages; never hand-write one.
 - `/llms.txt`, `/llms-full.txt`, `/robots.txt` with Content Signals (`search=yes, ai-input=yes, ai-train=no`, vx's choice), `/sitemap.xml`, `Link` headers, JSON-LD.
-- A read-only API (`/api/projects`, `/api/projects/{slug}`, `/api/guestbook`) described by `/openapi.json` and `/.well-known/api-catalog`; a read-only MCP server at `/mcp` with its server card; an Agent Skills index at `/.well-known/agent-skills/index.json`. Nothing lets an agent write; signing the guestbook stays a human, Turnstile-checked action.
+- A read-only API (`/api/projects`, `/api/projects/{slug}`, `/api/contributions`, `/api/guestbook`) described by `/openapi.json` and `/.well-known/api-catalog`; a read-only MCP server at `/mcp` with its server card; an Agent Skills index at `/.well-known/agent-skills/index.json`. Nothing lets an agent write; signing the guestbook stays a human, Turnstile-checked action.
 
 When you add a page, add its twin, its sitemap entry and its `llms.txt` line in the same change.
 
