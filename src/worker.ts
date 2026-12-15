@@ -3,10 +3,17 @@
 // biome-ignore lint/suspicious/noTsIgnore: the file exists only after `pnpm build`.
 // @ts-ignore
 import { default as openNext } from "../.open-next/worker.js";
+import { isAdminPath } from "./lib/access";
+import { isAdmin } from "./lib/admin-guard";
 import { runCron } from "./lib/cron";
 
 export default {
-	fetch(request, env, ctx) {
+	async fetch(request, env, ctx) {
+		// /admin needs Cloudflare Access. Access stands in front of it on kthread.dev; this
+		// also covers any route around Access (a preview URL, a direct request).
+		if (isAdminPath(new URL(request.url).pathname) && !(await isAdmin(request.headers, env))) {
+			return new Response("Forbidden", { status: 403, headers: { "content-type": "text/plain" } });
+		}
 		return openNext.fetch(request, env, ctx);
 	},
 

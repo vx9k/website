@@ -37,3 +37,7 @@ Set with `pnpm wrangler secret put <NAME>` or in the dashboard; never committed.
 ## GitHub (`vx9k/website`)
 
 Public. Secret scanning and push protection on; non-provider patterns and validity checks need paid Secret Protection (not available). Ruleset "Protect main" (id `29572619`) blocks force pushes and deletion. CodeQL default setup (extended suite). Dependabot alerts and security updates on; version updates weekly with a 7-day cooldown.
+
+## Decisions
+
+- **No "blocked by Turnstile" count on /admin.** Turnstile's numbers are only in its dashboard and the GraphQL Analytics API; showing them would mean giving the Worker an API token just for one figure. The admin page shows waiting, published and views in the last 30 days. Turnstile's own figures are under Turnstile in the dashboard.

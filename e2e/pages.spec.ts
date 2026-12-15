@@ -69,3 +69,14 @@ test("pages set no cookies and store nothing in the browser", async ({ page, con
 	const stored = await page.evaluate(() => localStorage.length + sessionStorage.length);
 	expect(stored).toBe(0);
 });
+
+test("admin is forbidden without Cloudflare Access", async ({ request }) => {
+	for (const path of ["/admin", "/admin/", "/ADMIN", "/%61dmin"]) {
+		expect((await request.get(path)).status(), path).toBe(403);
+	}
+	expect((await request.post("/admin", { data: "x" })).status()).toBe(403);
+	const forged = await request.get("/admin", {
+		headers: { "cf-access-jwt-assertion": "e30.e30.x" },
+	});
+	expect(forged.status()).toBe(403);
+});
