@@ -9,10 +9,12 @@ What the site runs on, set up on 2026-12-15. IDs only: secrets are Worker secret
 | Account | `6d0397378d2452ecf55eb43a539a93c3` |
 | Zone `kthread.dev` (Free plan) | `5dc2bac7f91bf1e15138ee365b339b5e` |
 | Worker | `website` (tag `7aa0f3a499114c5f984141438c23a34a`), Custom Domain `kthread.dev` |
-| Workers Builds | connected to `vx9k/website` (repo id `1497627562`), `main` deploys, other branches preview |
+| Workers Builds | connected to `vx9k/website` (repo id `1497627562`); `main` runs `pnpm build` then `pnpm opennextjs-cloudflare deploy` (trigger `8a4bdbfd-61ec-4b90-9124-67ddecf2a4f9`); other branches run `pnpm wrangler preview` at `<branch>-website.kptr.workers.dev`, behind Access |
 | KV `GITHUB` (`website-github`) | `d7ac96df1ac448ea8e14f1295336553a` |
 | KV `NEXT_INC_CACHE_KV` (`website-cache`) | `6e1cac8912b24474ac5104e911558e34` |
-| D1 `DB` (`website`) | `28457425-2550-4e70-9e25-24fe747925ef` |
+| D1 `DB` (`website`) | `28457425-2550-4e70-9e25-24fe747925ef`; migrations 0000 to 0002 applied |
+| Previews: KV `website-preview-github`, KV `website-preview-cache`, D1 `website-preview` | `b059a3e4078a4dac8e7d914cb138c8d2`, `90671971f5cf4a1dbe40d6a7bec9c482`, `a32c9471-ca1c-41c7-a845-70779e3064cf` (migrated); empty, so previews never touch the live data |
+| Worker secrets | `GITHUB_TOKEN` (fine-grained, public repos read-only, set by vx), `ADMIN_EMAIL` (vx), `TURNSTILE_SECRET` (from the widget), `REVALIDATE_SECRET` (random, never shown; generated on Cloudflare's side) |
 | Turnstile widget "kthread.dev guestbook" (managed; `kthread.dev`, `localhost`) | sitekey `0x4AAAAAAGwvewslgaovQQq9` |
 | Image transformations | on for the zone; allowed origins `kthread.dev` |
 | Email Routing | on for `mail.kthread.dev` only (Cloudflare MX + SPF there, DKIM selector `cf2024-1`); alert destination verified |
