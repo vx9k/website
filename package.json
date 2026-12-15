@@ -8,7 +8,7 @@
 	},
 	"scripts": {
 		"dev": "next dev",
-		"build": "opennextjs-cloudflare build",
+		"build": "node scripts/content.mjs && opennextjs-cloudflare build",
 		"preview": "opennextjs-cloudflare preview",
 		"deploy": "opennextjs-cloudflare deploy",
 		"format:check": "biome format .",
@@ -34,9 +34,11 @@
 		"@types/node": "26.6.12",
 		"@types/react": "19.3.4",
 		"babel-plugin-react-compiler": "1.0.0",
+		"marked": "18.4.2",
 		"tailwindcss": "4.3.5",
 		"typescript": "7.0.2",
 		"vitest": "5.1.2",
-		"wrangler": "4.173.1"
+		"wrangler": "4.173.1",
+		"yaml": "2.9.1"
 	}
 }
