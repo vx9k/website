@@ -39,7 +39,8 @@ pnpm format:check   # Biome
 pnpm lint           # Biome
 pnpm typecheck      # tsc --noEmit
 pnpm test           # Vitest
-pnpm test:e2e       # Playwright against the preview
+pnpm test:e2e       # Playwright against the built Worker; build first with
+                    # NEXT_PUBLIC_TURNSTILE_SITE_KEY=1x00000000000000000000AA (test key)
 pnpm wrangler d1 migrations apply website --local
 ```
 

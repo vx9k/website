@@ -85,6 +85,9 @@ jobs:
 
       - name: Build
         if: steps.app.outputs.exists == 'true'
+        # The end-to-end tests run against this build, so it uses Turnstile's test site key.
+        env:
+          NEXT_PUBLIC_TURNSTILE_SITE_KEY: 1x00000000000000000000AA
         run: pnpm run --if-present build
 
       # Serves the built Worker locally (test values from .dev.vars.example, no
