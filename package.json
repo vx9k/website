@@ -20,7 +20,7 @@
 		"cf-typegen": "wrangler types cloudflare-env.d.ts --env-interface CloudflareEnv"
 	},
 	"dependencies": {
-		"@modelcontextprotocol/server": "2.4.0",
+		"@modelcontextprotocol/server": "2.5.0",
 		"agents": "0.36.2",
 		"geist": "1.10.0",
 		"jose": "6.3.1",
