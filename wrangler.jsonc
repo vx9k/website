@@ -4,7 +4,7 @@
 	// Wraps OpenNext's handler: headers, Markdown negotiation, /mcp, the cron.
 	"main": "src/worker.ts",
 	// No newer than the workerd that wrangler ships, or local serving fails.
-	"compatibility_date": "2026-12-08",
+	"compatibility_date": "2026-12-17",
 	"compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
 	"assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
 	"routes": [{ "pattern": "kthread.dev", "custom_domain": true }],
