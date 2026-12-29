@@ -46,7 +46,7 @@ function buildServer(env: CloudflareEnv): McpServer {
 		"list_contributions",
 		{
 			description:
-				"The repositories in the Poopware Laboratories organization with commits by vx, most first, with vx's commits and the total.",
+				"The repositories in the apex.sur organization with commits by vx, most first, with vx's commits and the total.",
 			annotations: readOnly,
 		},
 		async () => json(contributionsJson(await readGithubData(env.GITHUB))),

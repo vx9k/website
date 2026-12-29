@@ -25,7 +25,7 @@ describe("relativeTime", () => {
 
 describe("withoutEmoji", () => {
 	it("drops emoji and the space they leave", () => {
-		expect(withoutEmoji("💩 A poop-themed terminal")).toBe("A poop-themed terminal");
+		expect(withoutEmoji("🦜 A fast terminal")).toBe("A fast terminal");
 		expect(withoutEmoji("Fast ⚡️ and small")).toBe("Fast and small");
 	});
 
