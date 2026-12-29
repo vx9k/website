@@ -50,6 +50,8 @@ export const es: Messages = {
 			"Programación de sistemas, gráficos y las herramientas que los rodean. Contame qué estás construyendo.",
 		write: "Escribime",
 		sign: "Firmar el libro de visitas",
+		pause: "Pausar el movimiento",
+		play: "Activar el movimiento",
 	},
 	project: {
 		tags: "Etiquetas",

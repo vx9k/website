@@ -20,7 +20,9 @@ function contrast(a: Rgb, b: Rgb): number {
  * words are hidden, and their colour is held against every pixel they were on.
  */
 export async function expectReadable(page: Page): Promise<void> {
-	const texts = page.locator(":is(.hero h1, .hero p, header a:not(:has(svg)), header svg):visible");
+	const texts = page.locator(
+		":is(.hero h1, .hero p, .hero button svg, header a:not(:has(svg)), header svg):visible",
+	);
 	const boxes = await texts.evaluateAll((all) =>
 		all.map((el) => {
 			const range = document.createRange();
@@ -45,7 +47,7 @@ export async function expectReadable(page: Page): Promise<void> {
 	);
 	expect(boxes.length).toBeGreaterThan(4);
 	await page.addStyleTag({
-		content: ":is(.hero h1, .hero p, header *) { color: transparent !important }",
+		content: ":is(.hero h1, .hero p, .hero button *, header *) { color: transparent !important }",
 	});
 	const picture = sharp(await page.screenshot());
 	for (const { name, needs, color, lines } of boxes) {

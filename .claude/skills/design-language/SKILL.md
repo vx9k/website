@@ -95,8 +95,9 @@ means. Few large shapes, real materials, the same light, one warm colour among t
 - No screenshots and no logos. A picture must not look like a logo that already exists.
 - Show one with `Art`. It holds both versions and only the visible one is fetched.
 - `alt` says what the picture shows, in both languages, in the project's front matter.
-- Text over a picture needs a shade of the page's colour under it. `e2e/picture.spec.ts` measures
-  the contrast of the home page's words against every pixel behind them.
+- Text over a picture needs a shade of the page's colour under it. `e2e/picture.spec.ts` and, for the
+  live one, `e2e/strands.spec.ts` measure the contrast of the home page's words against every pixel
+  behind them.
 
 ## Charts
 
@@ -120,12 +121,23 @@ name for screen readers. An arrow out marks links that leave the site.
 A project's picture moves from its card into its page and back (`ViewTransition`), and a button
 sinks a hair when pressed. With reduced motion all of it jumps to the end.
 
-The home page's strands are the one live picture (`src/lib/strands/`, WebGL 2, no library). A lamp
-follows the pointer, or the scroll on a touch screen; coming onto a strand sends light along it, and
-so do a visitor arriving and, down the amber one, a push. It only adds light to the rendered picture,
-which is all there is with reduced motion or without WebGL 2. Everything ends within five seconds of
-its cause (WCAG 2.2.2), nothing is drawn while nothing moves, and the light stays off the side the
-words are on. Nothing else moves by itself or on scroll.
+The home page's strands are the one live picture (`src/lib/strands/`, no library). They are real
+shapes, drawn for every frame at the screen's own resolution, with WebGPU where the browser has it
+and WebGL 2 elsewhere, from the same shading source. They swell and sway by themselves; the pointer
+drags them, a click plucks them, and they push each other. A lamp and the viewer follow the pointer.
+Light runs along a strand when the pointer comes onto it, when a visitor arrives and, down the amber
+one, for a push.
+
+- The rendered picture is there first, and the first live frame shows the same, so nothing jumps. It
+  stays where neither WebGPU nor WebGL 2 is there, or where they are too slow.
+- What moves for longer than five seconds can be paused (WCAG 2.2.2): the button on the picture does
+  that. With reduced motion the strands are drawn once and lie still until the visitor starts them.
+- Nothing is drawn while the picture is off screen or the tab is hidden.
+- The shade under the words lies over the canvas, so they can be read whatever moves behind them.
+- Never draw it below one pixel per point: blurred strands look worse than a still picture. Slow
+  graphics follow fewer rays first (`pace.ts`).
+
+Nothing else moves by itself or on scroll.
 
 ## Copy
 

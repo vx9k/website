@@ -25,9 +25,9 @@ the upper left, grey so that the pictures have the colour.
   as vx asked on seeing it: no pills, cards 16, buttons and fields 10.
 - Each project has a picture rendered from an abstract scene about what the project does, in a night
   and a day version. The renderer is in `art/`.
-- Motion: a project's picture moves from its card into its page. On the home page the strands catch
-  the light as the pointer moves, and a push or an arrival runs down one of them. Reduced motion
-  turns both off.
+- Motion: a project's picture moves from its card into its page. The home page's strands are drawn
+  live, with WebGPU or WebGL 2: they sway, give way to the pointer, and carry a push or an arrival as
+  light. A button pauses them. Reduced motion turns the first off and starts the second paused.
 
 ## Pages
 

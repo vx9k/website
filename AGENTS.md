@@ -31,7 +31,7 @@ What the site runs on, IDs, departures from the designs and what's left to set u
 - **React 19 with the React Compiler.** Server components by default; `"use client"` only for an event handler or browser API.
 - **Tailwind CSS v4** configured in CSS (`src/app/globals.css`) over `vendor/harpia/`, a pinned and unchanged copy of Harpia. No component library. Native `<dialog>`, `popover`, `<details>`.
 - **TypeScript 7**, strict. **Biome** for lint and format (typescript-eslint doesn't support TypeScript 7). **Vitest** for logic in Node (D1 SQL runs on `node:sqlite` through `tests/helpers/d1.ts`); **Playwright** with axe against the built Worker.
-- **Pictures** are rendered from `art/render.cpp` and committed, so a build doesn't need clang. See `art/README.md`. The home page adds live light to its picture with WebGL 2 (`src/lib/strands/`), loaded after the page and drawn only while something moves.
+- **Pictures** are rendered from `art/render.cpp` and committed, so a build doesn't need clang. See `art/README.md`. The home page then draws its picture live (`src/lib/strands/`), with WebGPU or else WebGL 2, loaded after the page: `cables.ts` moves the strands, `shading.ts` lights them for both engines in one GLSL dialect that `toWgsl` translates, and `page.ts` ties them to the pointer, the theme and the screen.
 - **Deploys:** Cloudflare Workers Builds is connected to `vx9k/website`. A push to `main` runs `pnpm build` then `pnpm opennextjs-cloudflare deploy` (which also fills the remote page cache); other branches get a preview (`pnpm wrangler preview`). A deploy doesn't apply D1 migrations: apply them first. The Worker is named `website`; `wrangler.jsonc`'s `name` must match. Build commands use `pnpm wrangler …`, never `npx`.
 
 ## Commands
@@ -76,7 +76,7 @@ When you add a page, add its twin, its sitemap entry and its `llms.txt` line in 
 
 ## Accessibility
 
-WCAG 2.2 AA at 1440×900, 1366×768, 1920×1080, 768×1024, 390×844 and 375×667, in both themes and both languages, with no sideways scroll: landmarks, one `h1` per page inside `main`, a heading outline without gaps, a skip link, visible focus everywhere, targets of at least 24 px, `alt` text on pictures, `prefers-reduced-motion` removing every transition, no single-key shortcuts. Text contrast at least 4.5:1, also over pictures, which `e2e/picture.spec.ts` measures.
+WCAG 2.2 AA at 1440×900, 1366×768, 1920×1080, 768×1024, 390×844 and 375×667, in both themes and both languages, with no sideways scroll: landmarks, one `h1` per page inside `main`, a heading outline without gaps, a skip link, visible focus everywhere, targets of at least 24 px, `alt` text on pictures, `prefers-reduced-motion` removing every transition, no single-key shortcuts. Text contrast at least 4.5:1, also over pictures, which `e2e/picture.spec.ts` and `e2e/strands.spec.ts` measure. What moves by itself for longer than five seconds has a pause button.
 
 ## Security
 

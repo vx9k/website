@@ -234,43 +234,50 @@
 		}
 	}
 
-	/* The home page's picture; only the one for this theme is fetched. The page's colour
-	   comes in from the side the words are on, below on a phone and left on a wide screen,
-	   so they can be read wherever the strands run. */
-	.hero {
-		--picture: url("/art/kthread-night.webp");
-		--shade: linear-gradient(
+	/* The home page's strands: the rendered picture, of which only the one for this theme is
+	   fetched, then the live one on the canvas, and over both the page's colour. That comes in
+	   from the side the words are on, below on a phone and left on a wide screen, so they can
+	   be read wherever the strands run. */
+	.scene {
+		position: absolute;
+		inset: 0;
+		background: var(--page) url("/art/kthread-night.webp") 70% center / cover;
+		@variant light {
+			background-image: url("/art/kthread-day.webp");
+		}
+	}
+	.scene canvas {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		opacity: 0;
+	}
+	/* The first live frame shows what the picture does, so this passes unnoticed. */
+	.scene canvas[data-drawn] {
+		opacity: 1;
+		@media (prefers-reduced-motion: no-preference) {
+			transition: opacity 0.5s;
+		}
+	}
+	.scene::after {
+		content: "";
+		position: absolute;
+		inset: 0;
+		pointer-events: none;
+		background: linear-gradient(
 			0deg,
 			var(--page) 0%,
 			color-mix(in oklab, var(--page) 90%, transparent) 46%,
 			transparent 78%
 		);
-		background:
-			var(--shade),
-			var(--page) var(--picture) 70% center / cover;
-		@variant light {
-			--picture: url("/art/kthread-day.webp");
-		}
 		@variant md {
-			--shade: linear-gradient(
+			background: linear-gradient(
 				90deg,
 				color-mix(in oklab, var(--page) 88%, transparent) 0%,
 				color-mix(in oklab, var(--page) 84%, transparent) 46%,
 				transparent 68%
 			);
-		}
-	}
-
-	/* The light on it stays off the side the words are on, where the shade above lies. */
-	.strands {
-		position: absolute;
-		inset: 0;
-		width: 100%;
-		height: 100%;
-		pointer-events: none;
-		mask-image: linear-gradient(0deg, transparent 46%, #000 78%);
-		@variant md {
-			mask-image: linear-gradient(90deg, transparent 46%, #000 68%);
 		}
 	}
 }

@@ -49,6 +49,8 @@ export const en = {
 			"Systems programming, graphics, and the tools around them. Tell me what you are building.",
 		write: "Write to me",
 		sign: "Sign the guestbook",
+		pause: "Pause the motion",
+		play: "Start the motion",
 	},
 	project: {
 		tags: "Tags",

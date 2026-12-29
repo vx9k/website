@@ -81,3 +81,13 @@ export const BoltIcon = ({ size = 18 }: Props) => (
 		<path d="M13 3.5 5.5 13.5H11l-1 7 7.5-10H12l1-7Z" />
 	</Icon>
 );
+export const PauseIcon = ({ size = 18 }: Props) => (
+	<Icon size={size}>
+		<path d="M9 6v12m6-12v12" />
+	</Icon>
+);
+export const PlayIcon = ({ size = 18 }: Props) => (
+	<Icon size={size}>
+		<path d="M8 5.5v13L18.5 12 8 5.5Z" />
+	</Icon>
+);

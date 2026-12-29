@@ -3,78 +3,136 @@ import sharp from "sharp";
 import { expectReadable } from "./contrast";
 import { expect, test } from "./helpers";
 
-// The tests' browser draws WebGL in software, which visitors' browsers are asked not to.
+// The tests' browser has no graphics card and draws WebGL in software, slowly.
 test.use({ launchOptions: { args: ["--enable-unsafe-swiftshader"] } });
 
-async function open(page: Page): Promise<void> {
-	await page.addInitScript(() => {
-		const get = HTMLCanvasElement.prototype.getContext;
-		HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, kind: string) {
-			return get.call(this, kind, { antialias: false, depth: false });
-		} as typeof get;
-	});
+const PAUSE = { name: "Pause the motion" };
+const START = { name: "Start the motion" };
+
+declare global {
+	interface Window {
+		/** How many frames are still to be drawn, how many have passed, and what follows the next one. */
+		drawing: { left: number; frames: number; after?: () => void };
+	}
+}
+
+/**
+ * Opens the home page. The strands move, and the page finds that it keeps up, but only the
+ * first `draw` frames are drawn, so that software doesn't slow them down.
+ */
+async function open(page: Page, [width, height]: [number, number], draw: number) {
+	await page.addInitScript((left) => {
+		window.drawing = { left, frames: 0 };
+		const { drawArrays, drawElementsInstanced } = WebGL2RenderingContext.prototype;
+		WebGL2RenderingContext.prototype.drawElementsInstanced = function (...args) {
+			if (window.drawing.left > 0) drawElementsInstanced.apply(this, args);
+		};
+		// The ground, which is the last thing in every frame.
+		WebGL2RenderingContext.prototype.drawArrays = function (...args) {
+			window.drawing.frames++;
+			if (window.drawing.left <= 0) return;
+			drawArrays.apply(this, args);
+			window.drawing.left--;
+			window.drawing.after?.();
+		};
+	}, draw);
+	await page.setViewportSize({ width, height });
 	await page.goto("/");
-	// A canvas is 300 pixels wide until something draws on it.
-	await expect
-		.poll(() => page.locator("canvas").evaluate((c) => (c as HTMLCanvasElement).width))
-		.not.toBe(300);
+	await expect(page.locator("canvas[data-drawn]")).toHaveCSS("opacity", "1");
+}
+const frames = (page: Page) => page.evaluate(() => window.drawing.frames);
+const pass = async (page: Page, count: number) => {
+	const from = await frames(page);
+	await expect.poll(() => frames(page), { timeout: 15_000 }).toBeGreaterThanOrEqual(from + count);
+};
+/** Draws one more frame, and pauses on it. */
+async function pause(page: Page) {
+	const button = await page.getByRole("button", PAUSE).elementHandle();
+	await page.evaluate(
+		(button) =>
+			new Promise<void>((resolve) => {
+				window.drawing.left = 1;
+				window.drawing.after = () => {
+					window.drawing.after = undefined;
+					(button as HTMLElement).click();
+					resolve();
+				};
+			}),
+		button,
+	);
+	await expect(page.getByRole("button", START)).toBeVisible();
 }
 
-const STRANDS = { x: 620, y: 250, width: 240, height: 200 };
-const WORDS = { x: 0, y: 100, width: 380, height: 400 };
-
-/** Waits until nothing moves, and returns the part of the page asked for. */
-async function still(page: Page, clip: typeof STRANDS): Promise<Buffer> {
-	let last: Buffer = Buffer.alloc(0);
-	await expect
-		.poll(
-			async () => {
-				const next = await page.screenshot({ clip });
-				const same = next.equals(last);
-				last = next;
-				return same;
-			},
-			{ timeout: 20_000, intervals: [400] },
-		)
-		.toBe(true);
-	return last;
-}
+const strands = (page: Page) =>
+	page.screenshot({ clip: { x: 400, y: 200, width: 160, height: 160 } });
 const brightness = async (image: Buffer) =>
 	(await sharp(image).stats()).channels.reduce((sum, c) => sum + c.mean, 0);
 
-test("the strands light up under the pointer and rest without it", async ({ page }) => {
-	await page.setViewportSize({ width: 900, height: 600 });
-	await page.emulateMedia({ colorScheme: "dark" });
-	await open(page);
-	const dark = await brightness(await still(page, STRANDS));
-	const words = await still(page, WORDS);
+test("the strands move until they are paused, and again when asked", async ({ page }) => {
+	await open(page, [640, 480], 0);
+	await pass(page, 70);
+	await pause(page);
+	const first = await strands(page);
+	const count = await frames(page);
+	await page.waitForTimeout(500);
+	expect(await frames(page)).toBe(count);
+	expect((await strands(page)).equals(first)).toBe(true);
 
-	await page.mouse.move(740, 350);
-	const lit = await brightness(await still(page, STRANDS));
-	expect(lit).toBeGreaterThan(dark + 10);
-	expect(await still(page, WORDS)).toEqual(words);
+	await page.getByRole("button", START).click();
+	await pass(page, 20);
+	await pause(page);
+	expect((await strands(page)).equals(first)).toBe(false);
+});
 
-	await page.mouse.move(740, 590);
-	await page.mouse.wheel(0, 700);
-	await page.mouse.move(400, 300);
-	await page.mouse.wheel(0, -700);
-	await page.evaluate(() => document.documentElement.dispatchEvent(new Event("pointerleave")));
-	expect(await brightness(await still(page, STRANDS))).toBeLessThan(lit - 5);
+test("with reduced motion they lie still until asked, and follow the theme", async ({ page }) => {
+	await page.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
+	await open(page, [640, 480], 2);
+	await expect(page.getByRole("button", START)).toBeVisible();
+	const night = await strands(page);
+	const count = await frames(page);
+	await page.waitForTimeout(500);
+	expect(await frames(page)).toBe(count);
+	await page.evaluate(() => {
+		window.drawing.left = 1;
+	});
+
+	await page.getByRole("button", { name: "Switch to light" }).click();
+	await expect
+		.poll(async () => brightness(await strands(page)))
+		.toBeGreaterThan((await brightness(night)) + 100);
+
+	await page.getByRole("button", START).click();
+	await pass(page, 3);
 });
 
 for (const colorScheme of ["dark", "light"] as const)
-	test(`the bar can be read with the light behind it, ${colorScheme}`, async ({ page }) => {
-		await page.setViewportSize({ width: 1280, height: 720 });
-		await page.emulateMedia({ colorScheme });
-		await open(page);
-		await page.mouse.move(1000, 60);
-		await still(page, { x: 640, y: 0, width: 640, height: 200 });
-		await expectReadable(page);
-	});
+	for (const [width, height] of [
+		[1280, 720],
+		[390, 844],
+	] as const)
+		for (const [where, x, y] of [
+			["bar", 0.8, 50],
+			["words", 0.3, 420],
+		] as const)
+			test(`readable with the light on the ${where}, ${colorScheme}, ${width}px`, async ({
+				page,
+			}) => {
+				await page.emulateMedia({ colorScheme });
+				await open(page, [width, height], 0);
+				await page.mouse.move(width * x, y);
+				// Long enough for the lamp to come over and for lights to run.
+				await pass(page, 120);
+				await pause(page);
+				await expectReadable(page);
+			});
 
-test("with reduced motion there is only the picture", async ({ page }) => {
-	await page.emulateMedia({ reducedMotion: "reduce" });
+test("without graphics the picture stays", async ({ page }) => {
+	await page.addInitScript(() => {
+		HTMLCanvasElement.prototype.getContext = () => null;
+	});
 	await page.goto("/");
 	await expect(page.locator("h1")).toBeVisible();
-	await expect(page.locator("canvas")).toHaveCount(0);
+	await page.waitForLoadState("networkidle");
+	await expect(page.locator(".scene canvas")).toHaveCSS("opacity", "0");
+	await expect(page.getByRole("button", PAUSE)).toHaveCount(0);
 });
