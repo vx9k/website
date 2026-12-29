@@ -70,16 +70,23 @@ function link(gl: WebGL2RenderingContext, vertex: string, fragment: string): Web
 	return program;
 }
 
+/** Drawn by the processor, the strands would freeze the page instead of bringing it to life. */
+const SOFTWARE = /swiftshader|llvmpipe|softpipe|software|basic render/i;
+function inSoftware(gl: WebGL2RenderingContext): boolean {
+	const info = gl.getExtension("WEBGL_debug_renderer_info");
+	return SOFTWARE.test(String(gl.getParameter(info?.UNMASKED_RENDERER_WEBGL ?? gl.RENDERER)));
+}
+
 /** The strands through WebGL 2, or null where there is none worth having. */
 export function webgl(canvas: HTMLCanvasElement): Engine | null {
 	const gl = canvas.getContext("webgl2", {
 		alpha: false,
 		antialias: true,
 		powerPreference: "high-performance",
-		// Drawn by the processor, it would make the page slower, not livelier.
+		// Not every browser heeds this, so the name is checked as well.
 		failIfMajorPerformanceCaveat: true,
 	});
-	if (!gl) return null;
+	if (!gl || inSoftware(gl)) return null;
 
 	const strands = link(gl, STRAND_VERTEX, STRAND_FRAGMENT);
 	const ground = link(gl, GROUND_VERTEX, GROUND_FRAGMENT);

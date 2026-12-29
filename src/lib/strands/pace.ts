@@ -6,10 +6,10 @@ const IGNORED = 10;
 const JUDGED = 45;
 /**
  * A longer wait than this isn't a slow frame: the tab was hidden, or the page was busy. Unless
- * every wait is that long.
+ * it happens this often in a row: then the strands are what keeps the page busy.
  */
-const PAUSE_MS = 400;
-const MOST_PAUSES = 5;
+const PAUSE_MS = 250;
+const MOST_PAUSES = 3;
 
 /** How many rays each point of a strand reflects, and how few still look like metal. */
 export const RAYS = 7;

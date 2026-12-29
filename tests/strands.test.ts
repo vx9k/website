@@ -80,7 +80,8 @@ describe("the strands' place on the picture", () => {
 	});
 });
 
-describe("the strands in motion", () => {
+// They work out seconds of motion, which takes a busy computer a while.
+describe("the strands in motion", { timeout: 30_000 }, () => {
 	it("never pass through each other by themselves, nor does the amber one crease", () => {
 		const points = new Float32Array(STRANDS * POINTS * FIELDS);
 		let [deepest, sharpest] = [0, 0];

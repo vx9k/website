@@ -3,7 +3,8 @@ import sharp from "sharp";
 import { expectReadable } from "./contrast";
 import { expect, test } from "./helpers";
 
-// The tests' browser has no graphics card and draws WebGL in software, slowly.
+// The tests' browser has no graphics card and draws WebGL in software, slowly. The page
+// refuses that, so `open` hides it.
 test.use({ launchOptions: { args: ["--enable-unsafe-swiftshader"] } });
 
 const PAUSE = { name: "Pause the motion" };
@@ -23,7 +24,11 @@ declare global {
 async function open(page: Page, [width, height]: [number, number], draw: number) {
 	await page.addInitScript((left) => {
 		window.drawing = { left, frames: 0 };
-		const { drawArrays, drawElementsInstanced } = WebGL2RenderingContext.prototype;
+		const { drawArrays, drawElementsInstanced, getParameter } = WebGL2RenderingContext.prototype;
+		WebGL2RenderingContext.prototype.getParameter = function (name) {
+			const value = getParameter.call(this, name);
+			return typeof value === "string" ? value.replace(/swiftshader/gi, "card") : value;
+		};
 		WebGL2RenderingContext.prototype.drawElementsInstanced = function (...args) {
 			if (window.drawing.left > 0) drawElementsInstanced.apply(this, args);
 		};
@@ -126,13 +131,17 @@ for (const colorScheme of ["dark", "light"] as const)
 				await expectReadable(page);
 			});
 
-test("without graphics the picture stays", async ({ page }) => {
-	await page.addInitScript(() => {
-		HTMLCanvasElement.prototype.getContext = () => null;
+for (const [what, none] of [
+	["without graphics", true],
+	["where only software would draw it,", false],
+] as const)
+	test(`${what} the picture stays`, async ({ page }) => {
+		await page.addInitScript((none) => {
+			if (none) HTMLCanvasElement.prototype.getContext = () => null;
+		}, none);
+		await page.goto("/");
+		await expect(page.locator("h1")).toBeVisible();
+		await page.waitForLoadState("networkidle");
+		await expect(page.locator(".scene canvas")).toHaveCSS("opacity", "0");
+		await expect(page.getByRole("button", PAUSE)).toHaveCount(0);
 	});
-	await page.goto("/");
-	await expect(page.locator("h1")).toBeVisible();
-	await page.waitForLoadState("networkidle");
-	await expect(page.locator(".scene canvas")).toHaveCSS("opacity", "0");
-	await expect(page.getByRole("button", PAUSE)).toHaveCount(0);
-});
