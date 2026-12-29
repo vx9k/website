@@ -1,5 +1,7 @@
 # kthread.dev — design
 
+> **Replaced in part on 2026-12-29** by `2026-12-29-harpia-overhaul-design.md`: the look, the list of projects, the pages and the privacy rule. What it says about hosting, moderation, security and the agent-facing site still holds.
+
 Date: 2026-12-15. Status: approved by vx on 2026-12-15. Alerts go to vx's address, kept in the ADMIN_EMAIL Worker secret, never in the repo.
 
 ## Intent
