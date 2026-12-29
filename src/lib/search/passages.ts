@@ -15,21 +15,30 @@ export type Passage = {
 	text: string;
 };
 
-/** What the home and contact pages say about vx. */
-function about(locale: Locale): Passage {
+/** What the home page says about vx, and how to get in touch. */
+function about(locale: Locale): Passage[] {
 	const { home, contact } = getMessages(locale);
-	return {
+	const vx = {
 		id: `${locale}/vx/0`,
 		locale,
 		path: "/",
 		title: "vx",
 		heading: null,
-		text: `${home.description} ${home.what} ${home.open}. ${home.availabilityText} ${contact.description}`,
+		text: `${home.description} ${home.what} ${home.open}. ${home.availabilityText}`,
 	};
+	const write = {
+		id: `${locale}/contact/0`,
+		locale,
+		path: "/contact",
+		title: contact.title,
+		heading: null,
+		text: `${contact.description} ${contact.how}`,
+	};
+	return [vx, write];
 }
 
 export function getPassages(locale: Locale): Passage[] {
-	return [about(locale), ...PASSAGES.filter((p) => p.locale === locale)];
+	return [...about(locale), ...PASSAGES.filter((p) => p.locale === locale)];
 }
 
 /** The live figures as a passage, so a question about numbers has something to stand on. */

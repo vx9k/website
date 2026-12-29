@@ -134,6 +134,7 @@ export const en = {
 	contact: {
 		title: "Contact",
 		description: "Write to vx about a job or a contract.",
+		how: "Use the form on the contact page: it goes straight to vx's inbox, and vx answers by email.",
 		lead: "I'm open to jobs and contracts. This goes straight to my inbox, and I answer by email.",
 		kind: "What is it about?",
 		job: "A job",

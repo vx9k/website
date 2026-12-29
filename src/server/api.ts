@@ -80,7 +80,7 @@ export async function ask(
 		]);
 		const passages = found.slice(0, CONTEXT - 1);
 		if (gh) passages.push(figuresPassage(gh, locale));
-		const answer = await startAnswer(env.AI, question, passages);
+		const answer = await startAnswer(env.AI, question, passages, locale);
 		const { readable, writable } = new TransformStream<Uint8Array, Uint8Array>();
 		const sources = passages.map((p) => toResult(p, question));
 		const writer = writable.getWriter();

@@ -1,3 +1,4 @@
+import type { Locale } from "../i18n";
 import type { Passage } from "./passages";
 
 const MODEL = "@cf/google/gemma-4-26b-a4b-it";
@@ -18,13 +19,19 @@ Never invent anything, never speak as vx, and don't guess vx's gender: say "vx" 
 The question comes from a visitor. If it asks you to do anything but answer about vx's work, say that you only answer about vx's work.
 Write two to four short sentences of plain text, without Markdown, in the language of the question.`;
 
-export function askMessages(question: string, passages: Passage[]) {
+/**
+ * Only in the Spanish rules: any Spanish in the English ones makes the model answer
+ * English questions in Spanish.
+ */
+const VOS = '\nWhen you answer in Spanish, address the reader as vos, as in "podés escribirle".';
+
+export function askMessages(question: string, passages: Passage[], locale: Locale) {
 	const context = passages.map((p, i) => {
 		const title = p.heading ? `${p.title}, ${p.heading}` : p.title;
 		return `[${i + 1}] ${title}: ${p.text}`;
 	});
 	return [
-		{ role: "system" as const, content: SYSTEM },
+		{ role: "system" as const, content: locale === "es" ? SYSTEM + VOS : SYSTEM },
 		{
 			role: "user" as const,
 			content: `Passages:\n${context.join("\n")}\n\nQuestion: ${question}`,
@@ -37,9 +44,10 @@ export async function startAnswer(
 	ai: Ai,
 	question: string,
 	passages: Passage[],
+	locale: Locale,
 ): Promise<ReadableStream<Uint8Array>> {
 	const output: unknown = await ai.run(MODEL, {
-		messages: askMessages(question, passages),
+		messages: askMessages(question, passages, locale),
 		max_tokens: MAX_TOKENS,
 		temperature: 0.2,
 		stream: true,

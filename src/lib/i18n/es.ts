@@ -134,6 +134,7 @@ export const es: Messages = {
 	contact: {
 		title: "Contacto",
 		description: "Escribile a vx por un empleo o un contrato.",
+		how: "Usá el formulario de la página de contacto: llega directo al correo de vx, que responde por ahí.",
 		lead: "Tengo disponibilidad para empleos y contratos. Esto llega directo a mi correo, y respondo por ahí.",
 		kind: "¿De qué se trata?",
 		job: "Un empleo",
