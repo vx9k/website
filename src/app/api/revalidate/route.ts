@@ -9,7 +9,7 @@ const TAGS = [GITHUB_TAG, GUESTBOOK_TAG];
 /**
  * Re-renders every cached page with data in it: the GitHub figures, and the guestbook,
  * whose relative dates would otherwise age. The daily cron calls this in-process after
- * a write; it is also how the first deploy fills in what the build couldn't read.
+ * a write, and the Worker after each deploy, to fill in what the build couldn't read.
  */
 export async function POST(request: Request): Promise<Response> {
 	const { env } = getCloudflareContext();

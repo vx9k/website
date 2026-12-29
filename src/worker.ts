@@ -5,6 +5,7 @@
 import { default as openNext } from "../.open-next/worker.js";
 import { isAdminPath } from "./lib/access";
 import { isAdmin } from "./lib/admin-guard";
+import { revalidateAfterDeploy } from "./lib/after-deploy";
 import { runCron } from "./lib/cron";
 import { makeNonce, withNonce, withPlainHeaders } from "./lib/headers";
 import { estimateTokens, linkHeader } from "./lib/markdown";
@@ -42,8 +43,39 @@ async function markdownTwin(
 	);
 }
 
+/**
+ * Re-renders the pages that show data, through Next's own route. It is called in-process,
+ * so no request leaves the Worker.
+ */
+async function revalidatePages(env: CloudflareEnv, ctx: ExecutionContext): Promise<void> {
+	const request = new Request(new URL("/api/revalidate", env.SITE_URL), {
+		method: "POST",
+		headers: { authorization: `Bearer ${env.REVALIDATE_SECRET}` },
+	});
+	const response: Response = await openNext.fetch(request, env, ctx);
+	if (!response.ok) throw new Error(`Revalidation answered ${response.status}`);
+}
+
+// One check per Worker instance is enough: a new version always starts new instances.
+let deployChecked = false;
+
+/** Fills in the pages after a deploy, beside the response and never delaying it. */
+function checkDeploy(env: CloudflareEnv, ctx: ExecutionContext): void {
+	if (deployChecked) return;
+	deployChecked = true;
+	ctx.waitUntil(
+		revalidateAfterDeploy(env.GITHUB, env.CF_VERSION_METADATA?.id, () =>
+			revalidatePages(env, ctx),
+		).catch((error) => {
+			deployChecked = false;
+			console.error("Couldn't revalidate the pages after a deploy", error);
+		}),
+	);
+}
+
 export default {
 	async fetch(request, env, ctx) {
+		checkDeploy(env, ctx);
 		// /admin needs Cloudflare Access. Access stands in front of it on kthread.dev; this
 		// also covers any route around Access (a preview URL, a direct request).
 		const { pathname } = new URL(request.url);
@@ -73,17 +105,9 @@ export default {
 		return page;
 	},
 
-	// Daily at 06:00 UTC (wrangler.jsonc): refresh the GitHub figures. Revalidation goes
-	// through Next's own route, called in-process, so no request leaves the Worker.
+	// Daily at 06:00 UTC (wrangler.jsonc): refresh the GitHub figures.
 	async scheduled(_controller, env, ctx) {
-		await runCron(env, async () => {
-			const request = new Request(new URL("/api/revalidate", env.SITE_URL), {
-				method: "POST",
-				headers: { authorization: `Bearer ${env.REVALIDATE_SECRET}` },
-			});
-			const response: Response = await openNext.fetch(request, env, ctx);
-			if (!response.ok) throw new Error(`Revalidation answered ${response.status}`);
-		});
+		await runCron(env, () => revalidatePages(env, ctx));
 	},
 } satisfies ExportedHandler<CloudflareEnv>;
 

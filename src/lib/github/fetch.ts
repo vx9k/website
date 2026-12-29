@@ -106,8 +106,16 @@ async function graphql<T>(
 	});
 	// GitHub answers rate limits with 403 or 429; any non-2xx is a failure.
 	if (!res.ok) throw new Error(`GitHub answered ${res.status}`);
-	const json = (await res.json()) as { data?: T; errors?: { message: string }[] };
-	if (json.errors?.length) throw new Error(json.errors.map((e) => e.message).join("; "));
+	const json = (await res.json()) as {
+		data?: T;
+		errors?: { type?: string; message: string }[];
+	};
+	// A repo or organization that was renamed or deleted comes back as null beside the rest,
+	// which is still good. Anything else that went wrong spoils the whole answer.
+	const errors = json.errors ?? [];
+	const broken = errors.filter((e) => e.type !== "NOT_FOUND");
+	if (broken.length > 0) throw new Error(broken.map((e) => e.message).join("; "));
+	for (const missing of errors) console.error("GitHub:", missing.message);
 	if (!json.data) throw new Error("GitHub sent no data");
 	return json.data;
 }
