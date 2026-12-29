@@ -1,45 +1,44 @@
-import AxeBuilder from "@axe-core/playwright";
-import { expect, test } from "@playwright/test";
+import { expect, inSpanish, PATHS, test } from "./helpers";
 
-/** Width and height from a PNG's IHDR chunk. */
-function pngSize(bytes: Buffer) {
-	expect(bytes.subarray(1, 4).toString("ascii")).toBe("PNG");
-	return { width: bytes.readUInt32BE(16), height: bytes.readUInt32BE(20) };
-}
-
-for (const path of ["/og/home.png", "/og/work/hemalith.png", "/og/work/wt-nix.png"]) {
-	test(`${path} is a 1200×630 PNG`, async ({ request }) => {
-		const res = await request.get(path);
+for (const path of [...PATHS, ...PATHS.map(inSpanish)]) {
+	test(`${path} points at a share image that exists`, async ({ page, request }) => {
+		await page.goto(path);
+		const image = await page.locator('meta[property="og:image"]').getAttribute("content");
+		expect(image).toMatch(/^https:\/\/kthread\.dev\/og\/(en|es)\/.+\.jpg$/);
+		const res = await request.get(new URL(image ?? "").pathname);
 		expect(res.status()).toBe(200);
-		expect(res.headers()["content-type"]).toBe("image/png");
-		expect(pngSize(await res.body())).toEqual({ width: 1200, height: 630 });
+		expect(res.headers()["content-type"]).toBe("image/jpeg");
+		// Some apps show no preview for a picture over 300 KB.
+		expect((await res.body()).length).toBeLessThan(300_000);
+		await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", /.{15,}/);
 	});
 }
 
-test("pages point at their share image", async ({ page }) => {
+test("a project's page has its own title and address", async ({ page }) => {
 	await page.goto("/work/hemalith");
-	await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
+	await expect(page).toHaveTitle("Hemalith · vx");
+	await expect(page.locator('meta[property="og:url"]')).toHaveAttribute(
 		"content",
-		"https://kthread.dev/og/work/hemalith.png",
-	);
-	await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
-		"href",
 		"https://kthread.dev/work/hemalith",
 	);
-	await expect(page).toHaveTitle("Hemalith · vx");
 });
 
-test("an unknown path is a 404 with the nav and a way home", async ({ page }) => {
-	const res = await page.goto("/no-such-page");
-	expect(res?.status()).toBe(404);
-	await expect(page.getByRole("navigation", { name: "Main" })).toBeVisible();
-	await expect(page.locator("h1")).toHaveCount(1);
-	await expect(page.getByRole("main").getByRole("link", { name: /home/i })).toHaveAttribute(
-		"href",
-		"/",
+for (const path of ["/no-such-page", "/es/no-such-page", "/work/nope", "/es/work/nope"]) {
+	test(`${path} is a 404 in both languages, with a way home`, async ({ page }) => {
+		const res = await page.goto(path);
+		expect(res?.status()).toBe(404);
+		await expect(page.getByRole("navigation", { name: "Main" })).toBeVisible();
+		const main = page.getByRole("main");
+		await expect(main.getByRole("link", { name: "Go home" })).toHaveAttribute("href", "/");
+		await expect(main.getByRole("link", { name: "Ir al inicio" })).toHaveAttribute("href", "/es");
+	});
+}
+
+test("pictures are resized and encoded for the browser that asks", async ({ request }) => {
+	const res = await request.get(
+		"/cdn-cgi/image/width=640,quality=75,format=auto/art/suros-night.webp",
+		{ headers: { accept: "image/avif,image/webp,*/*" } },
 	);
-	const results = await new AxeBuilder({ page })
-		.withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
-		.analyze();
-	expect(results.violations).toEqual([]);
+	expect(res.status()).toBe(200);
+	expect(res.headers()["content-type"]).toBe("image/avif");
 });

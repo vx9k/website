@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./helpers";
 
 const BROWSER_ACCEPT =
 	"text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8";
@@ -21,11 +21,13 @@ test("a project's .md path is its Markdown twin", async ({ request }) => {
 	expect(await res.text()).toContain("# Hemalith");
 });
 
-test("the guestbook and the home page have twins too", async ({ request }) => {
-	for (const path of ["/guestbook.md", "/index.md"]) {
-		const res = await request.get(path);
-		expect(res.status(), path).toBe(200);
-		expect(res.headers()["content-type"], path).toBe("text/markdown; charset=utf-8");
+test("every page has a twin, in both languages", async ({ request }) => {
+	for (const path of ["/guestbook.md", "/index.md", "/activity.md", "/contact.md", "/search.md"]) {
+		for (const address of [path, `/es${path}`]) {
+			const res = await request.get(address);
+			expect(res.status(), address).toBe(200);
+			expect(res.headers()["content-type"], address).toBe("text/markdown; charset=utf-8");
+		}
 	}
 });
 
@@ -40,7 +42,7 @@ test("a browser gets HTML with the discovery Link header", async ({ request }) =
 test("unknown twins are 404s and the internal route isn't reachable", async ({ request }) => {
 	expect((await request.get("/work/nope.md")).status()).toBe(404);
 	expect((await request.get("/md")).status()).toBe(404);
-	expect((await request.get("/md/work/hemalith")).status()).toBe(404);
+	expect((await request.get("/md/en/work/hemalith")).status()).toBe(404);
 	expect((await request.get("/admin.md")).status()).toBe(403);
 });
 
@@ -65,7 +67,14 @@ test("the discovery files answer with the right types", async ({ request }) => {
 	expect(sitemap.status()).toBe(200);
 	expect(sitemap.headers()["content-type"]).toContain("xml");
 	const xml = await sitemap.text();
-	for (const path of ["/", "/work/hemalith", "/work/wt-nix", "/guestbook"]) {
+	for (const path of [
+		"/",
+		"/work/hemalith",
+		"/activity",
+		"/es",
+		"/es/work/wt-nix",
+		"/es/contact",
+	]) {
 		expect(xml).toContain(`<loc>https://kthread.dev${path}</loc>`);
 	}
 });
