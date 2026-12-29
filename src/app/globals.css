@@ -1,46 +1,268 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+@layer theme, base, components, utilities;
 @import "tailwindcss" source("..");
+@import "../generated/harpia.css" layer(components);
 
-/* Direction C. Only these tokens exist: the default palette is cleared so a raw
-   Tailwind colour can't slip in. Text contrast on bg: fg 15.9:1, muted 5.7:1,
-   flag 8.7:1 (see .claude/skills/design-language). */
-@theme {
+/* Harpia's colours under Tailwind names. They are the only ones: the default palette is
+   cleared, so a raw Tailwind colour can't slip in. */
+@theme inline {
 	--color-*: initial;
-	--color-bg: #0b0b0c;
-	--color-fg: #e9e7e2;
-	--color-muted: #8b8a86;
-	--color-line: #232326;
-	--color-line-strong: #3a3a3e;
-	--color-flag: #d9a25b;
-	--font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+	--color-page: var(--page);
+	--color-plate: var(--plate);
+	--color-container: var(--container);
+	--color-high: var(--container-high);
+	--color-groove: var(--container-highest);
+	--color-fg: var(--text);
+	--color-dim: var(--text-dim);
+	--color-line: var(--outline);
+	--color-lit: var(--lit);
+	--color-on-lit: var(--on-lit);
+	--color-chosen: var(--chosen);
+	--color-on-chosen: var(--on-chosen);
+	--color-accent: var(--accent);
+	--color-danger: var(--danger);
+	--font-sans: var(--font-inter), "Noto Sans", system-ui, sans-serif;
+	--font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+	--radius-card: 24px;
+	--radius-window: 14px;
+	--radius-menu: 12px;
+	--radius-item: 8px;
+}
+
+/* The light theme, whether the visitor picked it or the system asks for it. */
+@custom-variant light {
+	&:where([data-theme="light"], [data-theme="light"] *) {
+		@slot;
+	}
+	@media (prefers-color-scheme: light) {
+		&:where(:root:not([data-theme]), :root:not([data-theme]) *) {
+			@slot;
+		}
+	}
+}
+
+/* A field's edge, at least 3:1 against whatever it lies on (WCAG 1.4.11): a groove alone
+   is too close to its plate to show everyone where to type. */
+:root {
+	--field-edge: #7b8792;
+	@variant light {
+		--field-edge: #7a8691;
+	}
+}
+
+/* Red is for deleting and errors: the reds of Harpia's terminal palette. */
+:root {
+	--danger: #d98a85;
+	@variant light {
+		--danger: #a63d37;
+	}
 }
 
 @layer base {
 	html {
-		color-scheme: dark;
-		background-color: var(--color-bg);
-		color: var(--color-fg);
+		background-color: var(--page);
+		scroll-padding-top: 24px;
 		-webkit-text-size-adjust: 100%;
 	}
 
 	body {
 		min-height: 100dvh;
 		font-family: var(--font-sans);
-		font-size: 0.875rem;
-		line-height: 1.6;
-		/* The one decorative gradient: a soft glow at the top left. */
-		background-image: radial-gradient(ellipse at 15% 0%, #1f2a2633, transparent 55%);
-		background-repeat: no-repeat;
-		background-attachment: fixed;
+	}
+
+	a:not([class]) {
+		text-decoration: underline;
+		text-decoration-color: var(--outline);
+		text-underline-offset: 3px;
+	}
+	a:not([class]):hover {
+		text-decoration-color: currentColor;
+	}
+
+	h1,
+	h2,
+	h3 {
+		text-wrap: balance;
 	}
 
 	:focus-visible {
-		outline: 2px solid var(--color-fg);
-		outline-offset: 2px;
+		outline: 2px solid var(--accent);
+		outline-offset: 3px;
+	}
+
+	button {
+		cursor: pointer;
 	}
 
 	@media (forced-colors: active) {
 		:focus-visible {
 			outline-color: Highlight;
 		}
+	}
+}
+
+@layer components {
+	.h-page {
+		font-family: var(--font-sans);
+	}
+
+	a.h-button,
+	button.h-button {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: 8px;
+		white-space: nowrap;
+		text-decoration: none;
+	}
+	.h-glass.h-button {
+		border-radius: 999px;
+	}
+	.h-button:disabled {
+		opacity: 0.6;
+		cursor: default;
+	}
+	/* Buttons sink a hair when pressed; nothing else on the page moves for a click. */
+	@media (prefers-reduced-motion: no-preference) {
+		.h-button {
+			transition: transform 0.25s cubic-bezier(0.2, 0.9, 0.25, 1);
+		}
+		.h-button:active {
+			transform: scale(0.97);
+		}
+	}
+
+	.h-field {
+		width: 100%;
+		box-shadow: inset 0 0 0 1px var(--field-edge);
+	}
+	.h-field::placeholder {
+		color: var(--text-dim);
+		opacity: 1;
+	}
+	textarea.h-field {
+		min-height: 120px;
+		padding-block: 14px;
+		border-radius: 24px;
+		resize: vertical;
+	}
+
+	/* One of a few: a groove with the chosen one lit. */
+	.seg {
+		display: inline-flex;
+		max-width: 100%;
+		padding: 4px;
+		border-radius: 999px;
+		background: var(--container-highest);
+	}
+	.seg label {
+		position: relative;
+		flex: 1;
+		cursor: pointer;
+	}
+	.seg input {
+		position: absolute;
+		inset: 0;
+		margin: 0;
+		opacity: 0;
+		cursor: pointer;
+	}
+	.seg span {
+		display: block;
+		padding: 7px 16px;
+		border-radius: 999px;
+		text-align: center;
+		font-weight: 500;
+		white-space: nowrap;
+	}
+	.seg input:checked + span {
+		color: var(--on-lit);
+		background: linear-gradient(var(--light), var(--lit-start), var(--lit) 48%, var(--lit-end));
+		box-shadow:
+			0 2px 5px rgb(0 0 0 / var(--shadow)),
+			inset 0 1px var(--metal-lit);
+	}
+	.seg input:focus-visible + span {
+		outline: 2px solid var(--accent);
+		outline-offset: 2px;
+	}
+
+	/* A project's text, from Markdown. */
+	.prose {
+		display: grid;
+		gap: 14px;
+		max-width: 65ch;
+		font-size: 17px;
+		line-height: 1.6;
+	}
+	.prose h2 {
+		margin-top: 26px;
+		font-size: 24px;
+		font-weight: 700;
+		line-height: 1.2;
+		letter-spacing: -0.02em;
+		scroll-margin-top: 24px;
+	}
+	.prose code {
+		padding: 2px 7px;
+		border-radius: 8px;
+		background: var(--container-high);
+		font-family: var(--font-mono);
+		font-size: 0.86em;
+		overflow-wrap: anywhere;
+	}
+
+	/* The picture for the other theme isn't drawn, and being lazy it isn't fetched. */
+	.by-day {
+		display: none;
+		@variant light {
+			display: block;
+		}
+	}
+	.by-night {
+		@variant light {
+			display: none;
+		}
+	}
+
+	/* The home page's picture; only the one for this theme is fetched. The page's colour
+	   comes in from the side the words are on, below on a phone and left on a wide screen,
+	   so they can be read wherever the strands run. */
+	.hero {
+		--picture: url("/art/kthread-night.webp");
+		--shade: linear-gradient(
+			0deg,
+			var(--page) 0%,
+			color-mix(in oklab, var(--page) 90%, transparent) 46%,
+			transparent 78%
+		);
+		background:
+			var(--shade),
+			var(--page) var(--picture) 70% center / cover;
+		@variant light {
+			--picture: url("/art/kthread-day.webp");
+		}
+		@variant md {
+			--shade: linear-gradient(
+				90deg,
+				color-mix(in oklab, var(--page) 88%, transparent) 0%,
+				color-mix(in oklab, var(--page) 84%, transparent) 46%,
+				transparent 68%
+			);
+		}
+	}
+}
+
+/* A project's picture moves from its card into its page. */
+::view-transition-group(.picture) {
+	animation-duration: 420ms;
+	animation-timing-function: cubic-bezier(0.2, 0.9, 0.25, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+	::view-transition-group(*),
+	::view-transition-old(*),
+	::view-transition-new(*) {
+		/* biome-ignore lint/complexity/noImportantStyles: it must win over every named transition. */
+		animation: none !important;
 	}
 }

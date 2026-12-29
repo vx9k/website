@@ -1,12 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { getMessages, type Locale } from "@/lib/i18n";
 
 /**
  * Counts this page view and shows the site's total. It runs after load, in the browser,
  * so cached pages stay cached; it keeps nothing on the visitor's device.
  */
-export function ViewBeacon() {
+export function ViewBeacon({ locale }: { locale: Locale }) {
 	const [total, setTotal] = useState<number | null>(null);
 
 	useEffect(() => {
@@ -24,11 +25,5 @@ export function ViewBeacon() {
 			.catch(() => {});
 	}, []);
 
-	if (total === null) return null;
-	return (
-		<>
-			<span aria-hidden="true">◉</span> {total.toLocaleString("en")}{" "}
-			{total === 1 ? "view" : "views"}
-		</>
-	);
+	return total === null ? null : getMessages(locale).footer.views(total);
 }

@@ -1,0 +1,38 @@
+"use client";
+
+import { getMessages, type Locale } from "@/lib/i18n";
+import { react, useLive } from "@/lib/live/client";
+import { REACTIONS } from "@/lib/live/protocol";
+import { BoltIcon, HeartIcon, SmileIcon } from "../icons";
+
+const ICONS = { heart: HeartIcon, smile: SmileIcon, bolt: BoltIcon };
+
+/** The three reactions under a note. They need the live connection, so they come and go with it. */
+export function Reactions({ note, locale }: { note: string; locale: Locale }) {
+	const t = getMessages(locale).guestbook;
+	const { here, reactions, mine } = useLive();
+	if (here === null) return <div className="h-9" />;
+	return (
+		<fieldset className="flex gap-1.5">
+			<legend className="sr-only">{t.reactions}</legend>
+			{REACTIONS.map((reaction) => {
+				const Icon = ICONS[reaction];
+				const count = reactions[note]?.[reaction] ?? 0;
+				const sent = mine.has(`${note} ${reaction}`);
+				return (
+					<button
+						key={reaction}
+						type="button"
+						aria-pressed={sent}
+						onClick={() => react(note, reaction)}
+						className={`inline-flex min-h-9 items-center gap-1.5 rounded-full px-3 text-[14px] ${sent ? "h-lit" : "h-plate !bg-high !rounded-full"}`}
+					>
+						<Icon />
+						<span className="sr-only">{t.react[reaction]}</span>
+						<span aria-live="polite">{count > 0 ? count : null}</span>
+					</button>
+				);
+			})}
+		</fieldset>
+	);
+}
