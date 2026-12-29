@@ -1,4 +1,3 @@
-import { readFileSync } from "node:fs";
 import type { FullConfig } from "@playwright/test";
 
 /**
@@ -7,10 +6,10 @@ import type { FullConfig } from "@playwright/test";
  */
 export default async function setup(config: FullConfig) {
 	const base = config.projects[0]?.use.baseURL ?? "";
-	const secret = /^REVALIDATE_SECRET=(.+)$/m.exec(readFileSync(".dev.vars", "utf8"))?.[1];
+	process.loadEnvFile(".dev.vars");
 	const response = await fetch(`${base}/api/revalidate`, {
 		method: "POST",
-		headers: { authorization: `Bearer ${secret}` },
+		headers: { authorization: `Bearer ${process.env.REVALIDATE_SECRET}` },
 	});
 	if (!response.ok) throw new Error(`Revalidation answered ${response.status}`);
 	for (let i = 0; i < 40; i++) {

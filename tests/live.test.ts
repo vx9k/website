@@ -42,7 +42,7 @@ describe("receive", () => {
 	const state: LiveState = {
 		here: 2,
 		events: [event("a")],
-		reactions: { [NOTE]: { heart: 1 } },
+		reactions: new Map([[`${NOTE} heart`, 1]]),
 		mine: new Set(),
 	};
 
@@ -56,7 +56,16 @@ describe("receive", () => {
 
 	it("updates one reaction and leaves the others", () => {
 		const message = { type: "reaction", note: NOTE, reaction: "bolt", count: 3 } as const;
-		expect(receive(message, state).reactions).toEqual({ [NOTE]: { heart: 1, bolt: 3 } });
+		expect([...(receive(message, state).reactions ?? [])]).toEqual([
+			[`${NOTE} heart`, 1],
+			[`${NOTE} bolt`, 3],
+		]);
+	});
+
+	it("starts from the counts it is given", () => {
+		const reactions = [{ note: NOTE, reaction: "smile", count: 2 }] as const;
+		const next = receive({ type: "hello", here: 1, events: [], reactions: [...reactions] }, state);
+		expect([...(next.reactions ?? [])]).toEqual([[`${NOTE} smile`, 2]]);
 	});
 
 	it("takes the count of people as it comes", () => {

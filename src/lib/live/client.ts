@@ -1,16 +1,19 @@
 import { useSyncExternalStore } from "react";
-import type { ClientMessage, LiveEvent, Reaction, ReactionCounts, ServerMessage } from "./protocol";
+import type { ClientMessage, LiveEvent, Reaction, ServerMessage } from "./protocol";
 
 export type LiveState = {
 	/** Null until the first answer, and whenever the connection is down. */
 	here: number | null;
 	events: LiveEvent[];
-	reactions: Record<string, ReactionCounts>;
-	/** The reactions sent from this page, as `note reaction`. */
+	/** How often each note got each reaction, by `reactionKey`. */
+	reactions: ReadonlyMap<string, number>;
+	/** The reactions sent from this page, by `reactionKey`. */
 	mine: ReadonlySet<string>;
 };
 
-const EMPTY: LiveState = { here: null, events: [], reactions: {}, mine: new Set() };
+export const reactionKey = (note: string, reaction: Reaction) => `${note} ${reaction}`;
+
+const EMPTY: LiveState = { here: null, events: [], reactions: new Map(), mine: new Set() };
 const MAX_EVENTS = 20;
 const HIDDEN_MS = 60_000;
 const MAX_WAIT_MS = 60_000;
@@ -30,7 +33,13 @@ function update(patch: Partial<LiveState>): void {
 export function receive(message: ServerMessage, before: LiveState): Partial<LiveState> {
 	switch (message.type) {
 		case "hello":
-			return { here: message.here, events: message.events, reactions: message.reactions };
+			return {
+				here: message.here,
+				events: message.events,
+				reactions: new Map(
+					message.reactions.map((r) => [reactionKey(r.note, r.reaction), r.count]),
+				),
+			};
 		case "here":
 			return { here: message.here };
 		case "event": {
@@ -38,8 +47,8 @@ export function receive(message: ServerMessage, before: LiveState): Partial<Live
 			return { events: [message.event, ...others].slice(0, MAX_EVENTS) };
 		}
 		case "reaction": {
-			const counts = { ...before.reactions[message.note], [message.reaction]: message.count };
-			return { reactions: { ...before.reactions, [message.note]: counts } };
+			const key = reactionKey(message.note, message.reaction);
+			return { reactions: new Map(before.reactions).set(key, message.count) };
 		}
 	}
 }
@@ -108,7 +117,7 @@ export const useLive = (): LiveState =>
 	);
 
 export function react(note: string, reaction: Reaction): void {
-	const key = `${note} ${reaction}`;
+	const key = reactionKey(note, reaction);
 	if (state.mine.has(key) || socket?.readyState !== WebSocket.OPEN) return;
 	socket.send(JSON.stringify({ type: "react", note, reaction } satisfies ClientMessage));
 	update({ mine: new Set([...state.mine, key]) });

@@ -1,9 +1,9 @@
 import { createHmac, randomUUID } from "node:crypto";
-import { readFileSync } from "node:fs";
 import type { APIRequestContext } from "@playwright/test";
 import { expect, test } from "./helpers";
 
-const SECRET = /^GITHUB_WEBHOOK_SECRET=(.+)$/m.exec(readFileSync(".dev.vars", "utf8"))?.[1] ?? "";
+// From .dev.vars, which setup.ts loads.
+const SECRET = process.env.GITHUB_WEBHOOK_SECRET ?? "";
 
 function deliver(request: APIRequestContext, event: string, payload: object, secret = SECRET) {
 	const data = JSON.stringify(payload);

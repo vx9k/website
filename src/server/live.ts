@@ -2,8 +2,7 @@ import { DurableObject } from "cloudflare:workers";
 import {
 	type LiveEvent,
 	parseClientMessage,
-	type Reaction,
-	type ReactionCounts,
+	type ReactionCount,
 	type ServerMessage,
 } from "../lib/live/protocol";
 import { isPublished } from "../lib/notes";
@@ -133,13 +132,10 @@ export class Live extends DurableObject<CloudflareEnv> {
 			.map((row) => JSON.parse(row.event) as LiveEvent);
 	}
 
-	private reactions(): Record<string, ReactionCounts> {
-		const all: Record<string, ReactionCounts> = {};
-		const rows = this.ctx.storage.sql.exec<{ note: string; reaction: Reaction; count: number }>(
-			"SELECT note, reaction, count FROM reactions",
-		);
-		for (const { note, reaction, count } of rows) all[note] = { ...all[note], [reaction]: count };
-		return all;
+	private reactions(): ReactionCount[] {
+		return this.ctx.storage.sql
+			.exec<ReactionCount>("SELECT note, reaction, count FROM reactions")
+			.toArray();
 	}
 
 	private send(ws: WebSocket, message: ServerMessage): void {

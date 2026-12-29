@@ -1,7 +1,7 @@
 "use client";
 
 import { getMessages, type Locale } from "@/lib/i18n";
-import { react, useLive } from "@/lib/live/client";
+import { react, reactionKey, useLive } from "@/lib/live/client";
 import { REACTIONS } from "@/lib/live/protocol";
 import { BoltIcon, HeartIcon, SmileIcon } from "../icons";
 
@@ -17,8 +17,9 @@ export function Reactions({ note, locale }: { note: string; locale: Locale }) {
 			<legend className="sr-only">{t.reactions}</legend>
 			{REACTIONS.map((reaction) => {
 				const Icon = ICONS[reaction];
-				const count = reactions[note]?.[reaction] ?? 0;
-				const sent = mine.has(`${note} ${reaction}`);
+				const key = reactionKey(note, reaction);
+				const count = reactions.get(key) ?? 0;
+				const sent = mine.has(key);
 				return (
 					<button
 						key={reaction}

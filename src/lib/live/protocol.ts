@@ -1,7 +1,8 @@
 /** What the Live object and an open page say to each other over the socket. */
 export const REACTIONS = ["heart", "smile", "bolt"] as const;
 export type Reaction = (typeof REACTIONS)[number];
-export type ReactionCounts = Partial<Record<Reaction, number>>;
+/** How often a note got a reaction. */
+export type ReactionCount = { note: string; reaction: Reaction; count: number };
 
 /** Something that just happened on GitHub. `id` is GitHub's own delivery id. */
 export type LiveEvent = {
@@ -17,11 +18,11 @@ export type ServerMessage =
 			type: "hello";
 			here: number;
 			events: LiveEvent[];
-			reactions: Record<string, ReactionCounts>;
+			reactions: ReactionCount[];
 	  }
 	| { type: "here"; here: number }
 	| { type: "event"; event: LiveEvent }
-	| { type: "reaction"; note: string; reaction: Reaction; count: number };
+	| ({ type: "reaction" } & ReactionCount);
 
 export type ClientMessage = { type: "react"; note: string; reaction: Reaction };
 
