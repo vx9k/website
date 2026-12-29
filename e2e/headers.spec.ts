@@ -28,7 +28,7 @@ for (const path of ["/", "/guestbook", "/work/hemalith", "/no-such-page"]) {
 		}
 		// Every script the server sent carries this response's nonce.
 		const html = await response?.text();
-		const tags = html?.match(/<script\b[^>]*>/g) ?? [];
+		const tags = html?.match(/<script\b[^>]*>/gi) ?? [];
 		expect(tags.length).toBeGreaterThan(0);
 		for (const tag of tags) expect(tag).toContain(`nonce="${nonce}"`);
 		expect(errors).toEqual([]);
