@@ -12,7 +12,7 @@ What the site runs on, set up on 2026-12-15. IDs only: secrets are Worker secret
 | Workers Builds | connected to `vx9k/website` (repo id `1497627562`); `main` runs `pnpm build` then `pnpm opennextjs-cloudflare deploy` (trigger `8a4bdbfd-61ec-4b90-9124-67ddecf2a4f9`); other branches run `pnpm wrangler preview` at `<branch>-website.kptr.workers.dev`, behind Access |
 | KV `GITHUB` (`website-github`) | `d7ac96df1ac448ea8e14f1295336553a` |
 | KV `NEXT_INC_CACHE_KV` (`website-cache`) | `6e1cac8912b24474ac5104e911558e34` |
-| D1 `DB` (`website`) | `28457425-2550-4e70-9e25-24fe747925ef`; migrations 0000 to 0002 applied, 0003 just before the overhaul goes live |
+| D1 `DB` (`website`) | `28457425-2550-4e70-9e25-24fe747925ef`; migrations 0000 to 0003 applied |
 | Previews: KV `website-preview-github`, KV `website-preview-cache`, D1 `website-preview` | `b059a3e4078a4dac8e7d914cb138c8d2`, `90671971f5cf4a1dbe40d6a7bec9c482`, `a32c9471-ca1c-41c7-a845-70779e3064cf` (migrated); empty, so previews never touch the live data |
 | Vectorize `VECTORIZE` | `website-passages`, 1024 dimensions, cosine; the Worker fills it after a deploy when the text changed |
 | Durable Objects | `Live` (sockets, reactions, the hourly refresh), `DOQueueHandler` (OpenNext) |
@@ -47,14 +47,7 @@ Public. Secret scanning and push protection on; non-provider patterns and validi
 
 GitHub posts JSON to `https://kthread.dev/api/github`, signed with `GITHUB_WEBHOOK_SECRET`: one webhook on the `apexsur` organization and one on each of vx's own repositories with a page (`hemalith`, `wt-nix`). Events: pushes, releases, stars, and repositories. Without them the site still refreshes once a day.
 
-## Before the overhaul goes live
-
-The Vectorize index exists and `website-preview` has migration 0003 (both on 2026-12-29). Questions and the contact form fail without the table, and webhooks are refused without the secret, so these come before the merge:
-
-1. Apply migration 0003 to `website`.
-2. Set `GITHUB_WEBHOOK_SECRET`.
-
-After the merge: create the webhooks, then check the figures, search, a question, a contact message and the first live push.
+The three were created on 2026-12-29, right after the overhaul went live: `731344072` (`hemalith`), `731344077` (`wt-nix`), `731344080` (`apexsur`). To try one, use "Redeliver" on its ping in GitHub's settings. Never sign a star or a push by hand: the site shows it to everyone as something that happened.
 
 ## Decisions
 
