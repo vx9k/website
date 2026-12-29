@@ -26,11 +26,13 @@ export function Reactions({ note, locale }: { note: string; locale: Locale }) {
 						type="button"
 						aria-pressed={sent}
 						onClick={() => react(note, reaction)}
-						className={`inline-flex min-h-9 items-center gap-1.5 rounded-full px-3 text-[14px] ${sent ? "h-lit" : "h-plate !bg-high !rounded-full"}`}
+						className={`inline-flex min-h-9 items-center gap-1.5 rounded-item px-3 text-[14px] ${sent ? "h-lit" : "h-plate !bg-high !rounded-item"}`}
 					>
 						<Icon />
 						<span className="sr-only">{t.react[reaction]}</span>
-						<span aria-live="polite">{count > 0 ? count : null}</span>
+						<span aria-live="polite" className="empty:-ml-1.5">
+							{count > 0 ? count : null}
+						</span>
 					</button>
 				);
 			})}

@@ -19,7 +19,7 @@ pictures can have the colour. Nothing extra: if a line, an icon or a box can go,
 3. **Brightness, not colour, marks what is on.** Red is for deleting and for errors.
 4. **Everything can be read**, over a picture too.
 
-Avoid: colour in the interface, a second typeface, shadows that aren't Harpia's, glass on a plain
+Avoid: colour in the interface, pill shapes, a second typeface, shadows that aren't Harpia's, glass on a plain
 page, plates inside plates, uppercase labels, emoji, a component library.
 
 ## Where the values live
@@ -78,8 +78,11 @@ Numbers that line up use `tabular-nums`.
 
 ## Shape and space
 
-Radii: `rounded-card` 24, `rounded-window` 14, `rounded-menu` 12, `rounded-item` 8; buttons, fields
-and the bar are fully round. Distances are multiples of 4, and cards are 10 apart (`gap-2.5`). The
+No pills. Harpia's controls are fully round and its cards 24; vx finds that too round here, so the
+site has its own radii: `rounded-card` 16, `rounded-window` 14 (the bar and dialogs), `rounded-menu`
+12, `rounded-control` 10 (buttons, fields), `rounded-item` 8 (what lies inside a bar or a menu),
+`rounded-tag` 6, `rounded-bar` 3 (charts). What lies inside is less round than what holds it, and
+`rounded-full` isn't used. Distances are multiples of 4, and cards are 10 apart (`gap-2.5`). The
 column is `WRAP`: 1080px at most, with 16px beside it on a phone and 24px from there up. `Shell`
 lays out every page but the home page and the projects.
 

@@ -72,7 +72,7 @@ export function SearchButton({ locale, className }: { locale: Locale; className:
 						<button
 							type="button"
 							onClick={close}
-							className="grid size-9 place-items-center rounded-full hover:bg-chosen hover:text-on-chosen"
+							className="grid size-9 place-items-center rounded-item hover:bg-chosen hover:text-on-chosen"
 						>
 							<CloseIcon />
 							<span className="sr-only">{t.search.close}</span>

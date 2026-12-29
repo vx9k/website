@@ -23,10 +23,13 @@
 	--color-danger: var(--danger);
 	--font-sans: var(--font-inter), "Noto Sans", system-ui, sans-serif;
 	--font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-	--radius-card: 24px;
+	--radius-card: 16px;
 	--radius-window: 14px;
 	--radius-menu: 12px;
+	--radius-control: 10px;
 	--radius-item: 8px;
+	--radius-tag: 6px;
+	--radius-bar: 3px;
 }
 
 /* The light theme, whether the visitor picked it or the system asks for it. */
@@ -115,8 +118,15 @@
 		white-space: nowrap;
 		text-decoration: none;
 	}
-	.h-glass.h-button {
-		border-radius: 999px;
+	/* Harpia's controls are fully round and its cards rounder. vx wants fewer curves here, so
+	   the radii are this site's own: cards 16, controls 10, and less for what lies inside. */
+	.h-plate,
+	.h-glass {
+		border-radius: var(--radius-card);
+	}
+	.h-button,
+	.h-field {
+		border-radius: var(--radius-control);
 	}
 	.h-button:disabled {
 		opacity: 0.6;
@@ -143,7 +153,6 @@
 	textarea.h-field {
 		min-height: 120px;
 		padding-block: 14px;
-		border-radius: 24px;
 		resize: vertical;
 	}
 
@@ -152,7 +161,7 @@
 		display: inline-flex;
 		max-width: 100%;
 		padding: 4px;
-		border-radius: 999px;
+		border-radius: var(--radius-control);
 		background: var(--container-highest);
 	}
 	.seg label {
@@ -170,7 +179,7 @@
 	.seg span {
 		display: block;
 		padding: 7px 16px;
-		border-radius: 999px;
+		border-radius: var(--radius-tag);
 		text-align: center;
 		font-weight: 500;
 		white-space: nowrap;
@@ -205,7 +214,7 @@
 	}
 	.prose code {
 		padding: 2px 7px;
-		border-radius: 8px;
+		border-radius: var(--radius-tag);
 		background: var(--container-high);
 		font-family: var(--font-mono);
 		font-size: 0.86em;

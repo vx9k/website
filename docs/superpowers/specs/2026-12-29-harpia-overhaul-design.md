@@ -21,7 +21,8 @@ the upper left, grey so that the pictures have the colour.
   pictures. Red is for deleting and errors.
 - Dark and light follow the system. A switch overrides it and is kept in `localStorage` under
   `theme`; choosing "system" removes the entry. It is the only thing the site keeps on a device.
-- Inter, served from the site. Radii 24, 14, 12 and 8; distances in multiples of 4; cards 10 apart.
+- Inter, served from the site. Distances in multiples of 4; cards 10 apart. Less round than Harpia,
+  as vx asked on seeing it: no pills, cards 16, buttons and fields 10.
 - Each project has a picture rendered from an abstract scene about what the project does, in a night
   and a day version. The renderer is in `art/`.
 - Motion: a project's picture moves from its card into its page. Reduced motion turns it off.

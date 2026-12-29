@@ -17,9 +17,9 @@ export function Languages({ shares, locale }: { shares: LanguageShare[]; locale:
 						<span>{name ?? t.other}</span>
 						<span className="text-dim tabular-nums">{percent.format(share)}</span>
 					</p>
-					<div className="mt-1.5 h-2 rounded-full bg-fg/[0.07]" aria-hidden="true">
+					<div className="mt-1.5 h-2 rounded-bar bg-fg/[0.07]" aria-hidden="true">
 						<div
-							className={`h-full min-w-2 rounded-full ${name ? "bg-lit" : "bg-line"}`}
+							className={`h-full min-w-2 rounded-bar ${name ? "bg-lit" : "bg-line"}`}
 							style={{ width: `${(share / largest) * 100}%` }}
 						/>
 					</div>

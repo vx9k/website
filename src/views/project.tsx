@@ -57,7 +57,7 @@ export async function ProjectPage({ locale, slug }: { locale: Locale; slug: stri
 						<h1 className={TITLE}>{project.title}</h1>
 						<ul aria-label={t.tags} className="mt-4 flex flex-wrap gap-2 text-[14px] text-dim">
 							{project.tags.map((tag) => (
-								<li key={tag} className="rounded-full bg-fg/[0.07] px-3 py-1">
+								<li key={tag} className="rounded-tag bg-fg/[0.07] px-3 py-1">
 									{tag}
 								</li>
 							))}
