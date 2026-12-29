@@ -2,8 +2,8 @@
 	"openapi": "3.1.1",
 	"info": {
 		"title": "kthread.dev",
-		"version": "1.0.0",
-		"description": "Read-only API for vx's site: the projects with their GitHub figures, vx's commits in the apex.sur organization, and the published guestbook notes. No authentication; nothing can be written."
+		"version": "2.0.0",
+		"description": "Read-only API for vx's site: the projects with their GitHub figures, vx's activity on GitHub, vx's commits in the apex.sur organization, search, and the published guestbook notes. No authentication; nothing can be written."
 	},
 	"servers": [
 		{
@@ -106,14 +106,93 @@
 					}
 				}
 			}
+		},
+		"/api/activity": {
+			"get": {
+				"operationId": "getActivity",
+				"summary": "vx's contributions by month, languages by size of code, and releases by month",
+				"responses": {
+					"200": {
+						"description": "The activity",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Activity"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/search": {
+			"get": {
+				"operationId": "searchSite",
+				"summary": "Search the text about the projects",
+				"parameters": [
+					{
+						"name": "q",
+						"in": "query",
+						"required": true,
+						"schema": {
+							"type": "string",
+							"maxLength": 300,
+							"example": "vulkan"
+						}
+					},
+					{
+						"name": "lang",
+						"in": "query",
+						"schema": {
+							"type": "string",
+							"enum": ["en", "es"],
+							"default": "en"
+						}
+					},
+					{
+						"name": "meaning",
+						"in": "query",
+						"description": "1 also searches by meaning, not only by words",
+						"schema": {
+							"type": "string",
+							"enum": ["1"]
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "The best passages, best first",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Search"
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "No query, a query over 300 characters, or an unknown language",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			}
 		}
 	},
 	"components": {
 		"schemas": {
 			"Figures": {
 				"type": ["object", "null"],
-				"description": "From the GitHub API, refreshed daily; null until the first refresh",
+				"description": "From the GitHub API, refreshed after every push (at most once an hour) and daily; null until the first refresh",
 				"properties": {
+					"owner": {
+						"type": "string"
+					},
 					"name": {
 						"type": "string"
 					},
@@ -123,6 +202,10 @@
 					"language": {
 						"type": ["string", "null"]
 					},
+					"createdAt": {
+						"type": "string",
+						"format": "date-time"
+					},
 					"pushedAt": {
 						"type": "string",
 						"format": "date-time"
@@ -131,21 +214,39 @@
 						"type": "integer",
 						"description": "Commits by vx on the default branch"
 					},
+					"totalCommits": {
+						"type": "integer",
+						"description": "Every commit on the default branch"
+					},
 					"latestRelease": {
-						"type": ["object", "null"],
-						"properties": {
-							"tag": {
-								"type": "string"
+						"oneOf": [
+							{
+								"$ref": "#/components/schemas/Release"
 							},
-							"url": {
-								"type": "string",
-								"format": "uri"
+							{
+								"type": "null"
 							}
-						}
+						]
 					},
 					"url": {
 						"type": "string",
 						"format": "uri"
+					},
+					"languages": {
+						"type": "array",
+						"description": "Largest first",
+						"items": {
+							"type": "object",
+							"required": ["name", "bytes"],
+							"properties": {
+								"name": {
+									"type": "string"
+								},
+								"bytes": {
+									"type": "integer"
+								}
+							}
+						}
 					}
 				}
 			},
@@ -215,14 +316,14 @@
 				"properties": {
 					"error": {
 						"type": "string",
-						"enum": ["not_found"]
+						"enum": ["not_found", "bad_query", "bad_lang"]
 					}
 				}
 			},
 			"Contributions": {
 				"type": "object",
 				"required": ["org", "repos"],
-				"description": "From the GitHub API, refreshed daily; org is null and repos empty until the first refresh",
+				"description": "From the GitHub API, refreshed like the figures; org is null and repos empty until the first refresh",
 				"properties": {
 					"org": {
 						"type": ["object", "null"],
@@ -276,6 +377,139 @@
 								"total_commits": {
 									"type": "integer",
 									"description": "All commits on the default branch"
+								}
+							}
+						}
+					}
+				}
+			},
+			"Release": {
+				"type": "object",
+				"required": ["tag", "url", "publishedAt"],
+				"properties": {
+					"tag": {
+						"type": "string"
+					},
+					"url": {
+						"type": "string",
+						"format": "uri"
+					},
+					"publishedAt": {
+						"type": "string",
+						"format": "date-time"
+					}
+				}
+			},
+			"Activity": {
+				"type": "object",
+				"description": "Empty until the first refresh",
+				"required": [
+					"fetched_at",
+					"contributions_this_year",
+					"contributions_last_year",
+					"months",
+					"languages",
+					"releases"
+				],
+				"properties": {
+					"fetched_at": {
+						"type": ["string", "null"],
+						"format": "date-time"
+					},
+					"contributions_this_year": {
+						"type": "integer",
+						"description": "Since January 1"
+					},
+					"contributions_last_year": {
+						"type": "integer",
+						"description": "In the last 12 months"
+					},
+					"months": {
+						"type": "array",
+						"description": "Newest first",
+						"items": {
+							"type": "object",
+							"required": ["month", "count"],
+							"properties": {
+								"month": {
+									"type": "string",
+									"example": "2026-12"
+								},
+								"count": {
+									"type": "integer"
+								}
+							}
+						}
+					},
+					"languages": {
+						"type": "array",
+						"description": "By size of code across the projects, largest first",
+						"items": {
+							"type": "object",
+							"required": ["name", "share"],
+							"properties": {
+								"name": {
+									"type": "string"
+								},
+								"share": {
+									"type": "number",
+									"minimum": 0,
+									"maximum": 1
+								}
+							}
+						}
+					},
+					"releases": {
+						"type": "array",
+						"description": "Newest month first",
+						"items": {
+							"type": "object",
+							"required": ["repo", "month", "count", "latest"],
+							"properties": {
+								"repo": {
+									"type": "string",
+									"example": "apexsur/arara"
+								},
+								"month": {
+									"type": "string"
+								},
+								"count": {
+									"type": "integer"
+								},
+								"latest": {
+									"$ref": "#/components/schemas/Release"
+								}
+							}
+						}
+					}
+				}
+			},
+			"Search": {
+				"type": "object",
+				"required": ["query", "results"],
+				"properties": {
+					"query": {
+						"type": "string"
+					},
+					"results": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"required": ["title", "heading", "url", "excerpt"],
+							"properties": {
+								"title": {
+									"type": "string"
+								},
+								"heading": {
+									"type": ["string", "null"]
+								},
+								"url": {
+									"type": "string",
+									"format": "uri-reference",
+									"description": "Path on this site"
+								},
+								"excerpt": {
+									"type": "string"
 								}
 							}
 						}

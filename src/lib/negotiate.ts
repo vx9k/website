@@ -1,3 +1,5 @@
+import { splitLocale } from "./i18n/locales";
+
 type Range = { type: string; q: number };
 
 function parseAccept(accept: string): Range[] {
@@ -34,11 +36,20 @@ export function prefersMarkdown(accept: string | null): boolean {
 	return markdown > 0 && markdown >= qualityFor(ranges, "text/html");
 }
 
-/** The internal route that renders a page's Markdown twin, or null if it has none. */
+// Every page with a twin, by its English path; /work/{slug} is matched on its own.
+const PAGES = new Set(["/activity", "/guestbook", "/contact", "/search"]);
+
+/**
+ * The internal route that renders a page's Markdown twin, or null if it has none. A home
+ * page's twin is index.md: /index.md, and /es/index.md in Spanish (/es.md works too).
+ */
 export function markdownPathFor(pathname: string): string | null {
-	const path = pathname.endsWith(".md") ? pathname.slice(0, -3) : pathname;
-	if (path === "" || path === "/" || path === "/index") return pathname === "/index" ? null : "/md";
-	if (path === "/guestbook") return "/md/guestbook";
-	const work = /^\/work\/([a-z0-9-]+)$/.exec(path);
-	return work ? `/md/work/${work[1]}` : null;
+	const page = pathname.replace(/(\/index)?\.md$/, "") || "/";
+	const { locale, path } = splitLocale(page);
+	if (path === "/") return `/md/${locale}`;
+	return PAGES.has(path) || /^\/work\/[a-z0-9-]+$/.test(path) ? `/md/${locale}${path}` : null;
 }
+
+/** Where a page's twin is, for links to it. */
+export const twinPath = (pathname: string): string =>
+	splitLocale(pathname).path === "/" ? `${pathname.replace(/\/$/, "")}/index.md` : `${pathname}.md`;

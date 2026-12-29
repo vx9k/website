@@ -1,8 +1,9 @@
+import { languageShares, monthTotals } from "./activity";
 import { withoutEmoji } from "./format";
-import type { GithubData, RepoFigures } from "./github/types";
+import type { GithubData, Release, RepoFigures } from "./github/types";
 import type { PublishedNote } from "./notes";
-import type { Project } from "./projects";
-import { GITHUB_PROFILE, SITE_URL } from "./site";
+import { type Project, repoOf, sourceOf } from "./projects";
+import { SITE_URL } from "./site";
 
 export type ApiProject = {
 	slug: string;
@@ -32,15 +33,41 @@ export type ApiGuestbook = {
 };
 
 export function projectJson(p: Project, gh: GithubData | null): ApiProject {
-	const figures = gh?.repos[p.repo] ?? null;
+	const figures = gh?.repos[repoOf(p)] ?? null;
 	return {
 		slug: p.slug,
 		title: p.title,
-		description: p.description,
+		description: p.text.en.description,
 		url: `${SITE_URL}/work/${p.slug}`,
-		repo: figures?.url ?? `${GITHUB_PROFILE}/${p.repo}`,
+		repo: figures?.url ?? sourceOf(p),
 		markdown_url: `${SITE_URL}/work/${p.slug}.md`,
 		figures,
+	};
+}
+
+export type ApiActivity = {
+	fetched_at: string | null;
+	contributions_this_year: number;
+	contributions_last_year: number;
+	months: { month: string; count: number }[];
+	languages: { name: string; share: number }[];
+	releases: { repo: string; month: string; count: number; latest: Release }[];
+};
+
+/** Contributions, languages and releases; empty until the first refresh. */
+export function activityJson(projects: Project[], gh: GithubData | null): ApiActivity {
+	return {
+		fetched_at: gh?.fetchedAt ?? null,
+		contributions_this_year: gh?.contributionsThisYear ?? 0,
+		contributions_last_year: gh?.calendar.total ?? 0,
+		months: gh ? monthTotals(gh.calendar) : [],
+		languages: gh
+			? languageShares(projects, gh).map(({ name, share }) => ({
+					name: name ?? "Other",
+					share: Math.round(share * 10_000) / 10_000,
+				}))
+			: [],
+		releases: gh?.releases ?? [],
 	};
 }
 
