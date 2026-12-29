@@ -25,7 +25,9 @@ the upper left, grey so that the pictures have the colour.
   as vx asked on seeing it: no pills, cards 16, buttons and fields 10.
 - Each project has a picture rendered from an abstract scene about what the project does, in a night
   and a day version. The renderer is in `art/`.
-- Motion: a project's picture moves from its card into its page. Reduced motion turns it off.
+- Motion: a project's picture moves from its card into its page. On the home page the strands catch
+  the light as the pointer moves, and a push or an arrival runs down one of them. Reduced motion
+  turns both off.
 
 ## Pages
 
@@ -85,6 +87,6 @@ The site moves from BSD-3-Clause to AGPL-3.0-or-later, as Harpia is. The footer 
 
 ## Needs vx
 
-- Approve the Spanish text before launch.
+- ~~Approve the Spanish text before launch.~~ Approved on 2026-12-29.
 - Allow an organization webhook on apex.sur.
 - Approve the merge, which deploys.

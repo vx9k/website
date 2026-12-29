@@ -118,8 +118,14 @@ name for screen readers. An arrow out marks links that leave the site.
 ## Motion
 
 A project's picture moves from its card into its page and back (`ViewTransition`), and a button
-sinks a hair when pressed. Nothing moves on scroll and nothing moves by itself. With reduced motion
-all of it jumps to the end.
+sinks a hair when pressed. With reduced motion all of it jumps to the end.
+
+The home page's strands are the one live picture (`src/lib/strands/`, WebGL 2, no library). A lamp
+follows the pointer, or the scroll on a touch screen; coming onto a strand sends light along it, and
+so do a visitor arriving and, down the amber one, a push. It only adds light to the rendered picture,
+which is all there is with reduced motion or without WebGL 2. Everything ends within five seconds of
+its cause (WCAG 2.2.2), nothing is drawn while nothing moves, and the light stays off the side the
+words are on. Nothing else moves by itself or on scroll.
 
 ## Copy
 

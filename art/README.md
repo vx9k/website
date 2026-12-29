@@ -17,4 +17,8 @@ above under one lamp in the upper left, as Harpia asks. Each scene is about what
 `src/assets/share`. It needs clang and Python with Pillow. The renders are committed, so a build
 doesn't need either.
 
+The home page lights its strands as the pointer moves. `src/lib/strands/` repeats the shapes of scene
+0 for that, so a change to that scene has to be made there as well; `tests/strands.test.ts` holds the
+two together.
+
 AGPL-3.0-or-later, like the rest of the site.

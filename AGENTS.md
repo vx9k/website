@@ -31,7 +31,7 @@ What the site runs on, IDs, departures from the designs and what's left to set u
 - **React 19 with the React Compiler.** Server components by default; `"use client"` only for an event handler or browser API.
 - **Tailwind CSS v4** configured in CSS (`src/app/globals.css`) over `vendor/harpia/`, a pinned and unchanged copy of Harpia. No component library. Native `<dialog>`, `popover`, `<details>`.
 - **TypeScript 7**, strict. **Biome** for lint and format (typescript-eslint doesn't support TypeScript 7). **Vitest** for logic in Node (D1 SQL runs on `node:sqlite` through `tests/helpers/d1.ts`); **Playwright** with axe against the built Worker.
-- **Pictures** are rendered from `art/render.cpp` and committed, so a build doesn't need clang. See `art/README.md`.
+- **Pictures** are rendered from `art/render.cpp` and committed, so a build doesn't need clang. See `art/README.md`. The home page adds live light to its picture with WebGL 2 (`src/lib/strands/`), loaded after the page and drawn only while something moves.
 - **Deploys:** Cloudflare Workers Builds is connected to `vx9k/website`. A push to `main` runs `pnpm build` then `pnpm opennextjs-cloudflare deploy` (which also fills the remote page cache); other branches get a preview (`pnpm wrangler preview`). A deploy doesn't apply D1 migrations: apply them first. The Worker is named `website`; `wrangler.jsonc`'s `name` must match. Build commands use `pnpm wrangler …`, never `npx`.
 
 ## Commands

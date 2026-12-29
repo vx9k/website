@@ -7,6 +7,7 @@ import { JsonLd } from "@/components/json-ld";
 import { Nav } from "@/components/nav";
 import { ProjectCard } from "@/components/project-card";
 import { HEADING, WRAP } from "@/components/shell";
+import { StrandsLight } from "@/components/strands";
 import { getGithubData } from "@/lib/github/data";
 import { getMessages, type Locale, localePath } from "@/lib/i18n";
 import { getProjects } from "@/lib/projects";
@@ -22,8 +23,9 @@ export async function HomePage({ locale }: { locale: Locale }) {
 				<Nav locale={locale} path="/" glass />
 			</div>
 			<main id="main" className="pb-10">
-				<div className="hero flex min-h-[min(88svh,820px)] flex-col">
-					<div className={`${WRAP} mt-auto pt-54 pb-10 md:my-auto md:pt-32 md:pb-14`}>
+				<div className="hero relative flex min-h-[min(88svh,820px)] flex-col">
+					<StrandsLight />
+					<div className={`${WRAP} relative mt-auto pt-54 pb-10 md:my-auto md:pt-32 md:pb-14`}>
 						<h1 className="max-w-[4.6em] font-bold text-[clamp(56px,11vw,132px)] leading-[0.95] tracking-[-0.045em]">
 							{t.line}
 						</h1>
