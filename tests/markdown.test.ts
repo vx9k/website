@@ -28,16 +28,16 @@ const gh: GithubData = {
 		},
 	},
 	org: {
-		login: "poopware-laboratories",
-		name: "Poopware Laboratories",
-		url: "https://github.com/poopware-laboratories",
+		login: "apexsur",
+		name: "apex.sur",
+		url: "https://github.com/apexsur",
 		repos: [
 			{
-				name: "poopterm",
-				description: "💩 A terminal.",
+				name: "arara",
+				description: "🦜 A terminal.",
 				language: "Rust",
 				stars: 7,
-				url: "https://github.com/poopware-laboratories/poopterm",
+				url: "https://github.com/apexsur/arara",
 				commits: 446,
 				totalCommits: 815,
 			},
@@ -49,12 +49,12 @@ describe("homeMarkdown", () => {
 	it("lists the org's repos with vx's share of the commits", () => {
 		const md = homeMarkdown(getProjects(), gh);
 		expect(md).toContain(
-			"## [Poopware Laboratories](https://github.com/poopware-laboratories)\n\nRepositories in the organization with commits by vx.\n\n- [poopterm](https://github.com/poopware-laboratories/poopterm): A terminal. Rust, 7 stars, 446 of 815 commits by vx.",
+			"## [apex.sur](https://github.com/apexsur)\n\nRepositories in the organization with commits by vx.\n\n- [arara](https://github.com/apexsur/arara): A terminal. Rust, 7 stars, 446 of 815 commits by vx.",
 		);
 	});
 
 	it("leaves the org out when there is no data", () => {
-		expect(homeMarkdown(getProjects(), null)).not.toContain("Poopware");
+		expect(homeMarkdown(getProjects(), null)).not.toContain("apex.sur");
 	});
 
 	it("gives vx's line under the name", () => {

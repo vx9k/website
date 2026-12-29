@@ -3,7 +3,7 @@
 	"info": {
 		"title": "kthread.dev",
 		"version": "1.0.0",
-		"description": "Read-only API for vx's site: the projects with their GitHub figures, vx's commits in the Poopware Laboratories organization, and the published guestbook notes. No authentication; nothing can be written."
+		"description": "Read-only API for vx's site: the projects with their GitHub figures, vx's commits in the apex.sur organization, and the published guestbook notes. No authentication; nothing can be written."
 	},
 	"servers": [
 		{

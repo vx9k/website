@@ -21,7 +21,7 @@ export type Project = {
 export const ALSO_PUBLIC = ["nix", "dots", "nvim"] as const;
 
 /** The GitHub organization whose repos vx has commits in are listed on the home page. */
-export const ORG = "poopware-laboratories";
+export const ORG = "apexsur";
 
 export function getProjects(): Project[] {
 	return [...PROJECTS].sort((a, b) => a.order - b.order);

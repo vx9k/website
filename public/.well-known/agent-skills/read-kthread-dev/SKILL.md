@@ -23,7 +23,7 @@ No key needed. Described by `https://kthread.dev/openapi.json`.
 
 - `GET /api/projects`: all projects
 - `GET /api/projects/<slug>`: one project, or 404 `{"error":"not_found"}`
-- `GET /api/contributions`: the Poopware Laboratories repositories with commits by vx, and how many of each one's commits are vx's
+- `GET /api/contributions`: the apex.sur repositories with commits by vx, and how many of each one's commits are vx's
 - `GET /api/guestbook`: published notes, newest first
 
 GitHub figures refresh once a day and are `null` until the first refresh.

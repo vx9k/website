@@ -45,33 +45,33 @@ describe("projectJson", () => {
 describe("contributionsJson", () => {
 	it("gives the org and its repos with vx's commits, emoji dropped", () => {
 		const repo = {
-			name: "poopterm",
-			description: "💩 A terminal.",
+			name: "arara",
+			description: "🦜 A terminal.",
 			language: "Rust",
 			stars: 7,
-			url: "https://github.com/poopware-laboratories/poopterm",
+			url: "https://github.com/apexsur/arara",
 			commits: 446,
 			totalCommits: 815,
 		};
 		const org = {
-			login: "poopware-laboratories",
-			name: "Poopware Laboratories",
-			url: "https://github.com/poopware-laboratories",
+			login: "apexsur",
+			name: "apex.sur",
+			url: "https://github.com/apexsur",
 			repos: [repo],
 		};
 		expect(contributionsJson({ ...gh, org })).toEqual({
 			org: {
-				login: "poopware-laboratories",
-				name: "Poopware Laboratories",
-				url: "https://github.com/poopware-laboratories",
+				login: "apexsur",
+				name: "apex.sur",
+				url: "https://github.com/apexsur",
 			},
 			repos: [
 				{
-					name: "poopterm",
+					name: "arara",
 					description: "A terminal.",
 					language: "Rust",
 					stars: 7,
-					url: "https://github.com/poopware-laboratories/poopterm",
+					url: "https://github.com/apexsur/arara",
 					commits: 446,
 					total_commits: 815,
 				},

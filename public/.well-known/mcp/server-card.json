@@ -7,7 +7,7 @@
 		"title": "kthread.dev",
 		"version": "1.0.0"
 	},
-	"description": "Read-only access to vx's site: the projects with their GitHub figures, vx's commits in the Poopware Laboratories organization, and the guestbook.",
+	"description": "Read-only access to vx's site: the projects with their GitHub figures, vx's commits in the apex.sur organization, and the guestbook.",
 	"documentationUrl": "https://kthread.dev/llms.txt",
 	"transport": {
 		"type": "streamable-http",
@@ -34,7 +34,7 @@
 		},
 		{
 			"name": "list_contributions",
-			"description": "The Poopware Laboratories repositories with commits by vx, with vx's share of each."
+			"description": "The apex.sur repositories with commits by vx, with vx's share of each."
 		}
 	]
 }

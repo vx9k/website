@@ -39,14 +39,14 @@ const reposResponse = {
 			defaultBranchRef: { target: { history: { totalCount: 23 } } },
 		},
 		org: {
-			name: "Poopware Laboratories",
-			url: "https://github.com/poopware-laboratories",
+			name: "apex.sur",
+			url: "https://github.com/apexsur",
 			repositories: {
 				nodes: [
-					orgRepo("caca", "A modal code editor.", "Zig", 2, 62, 142),
+					orgRepo("hornero", "A modal code editor.", "Zig", 2, 62, 142),
 					orgRepo("foxbat", "Someone else's OS.", "Python", 1, 0, 52),
 					orgRepo(".github", null, null, 0, 1, 3),
-					orgRepo("poopterm", "A terminal.", "Rust", 7, 446, 815),
+					orgRepo("arara", "A terminal.", "Rust", 7, 446, 815),
 				],
 			},
 		},
@@ -65,7 +65,7 @@ function orgRepo(
 		name,
 		description,
 		stargazerCount: stars,
-		url: `https://github.com/poopware-laboratories/${name}`,
+		url: `https://github.com/apexsur/${name}`,
 		primaryLanguage: language ? { name: language } : null,
 		defaultBranchRef: { target: { mine: { totalCount: mine }, all: { totalCount: all } } },
 	};
@@ -100,7 +100,7 @@ describe("fetchGithubData", () => {
 		const data = await fetchGithubData(
 			"tok",
 			"vx9k",
-			{ repos: ["hemalith", "wt-nix"], org: "poopware-laboratories" },
+			{ repos: ["hemalith", "wt-nix"], org: "apexsur" },
 			impl,
 			NOW,
 		);
@@ -129,32 +129,32 @@ describe("fetchGithubData", () => {
 		const data = await fetchGithubData(
 			"tok",
 			"vx9k",
-			{ repos: ["hemalith"], org: "poopware-laboratories" },
+			{ repos: ["hemalith"], org: "apexsur" },
 			impl,
 			NOW,
 		);
-		expect(calls[1]?.variables).toMatchObject({ org: "poopware-laboratories" });
-		expect(calls[1]?.query).not.toContain("poopware-laboratories");
+		expect(calls[1]?.variables).toMatchObject({ org: "apexsur" });
+		expect(calls[1]?.query).not.toContain("apexsur");
 		expect(data.org).toEqual({
-			login: "poopware-laboratories",
-			name: "Poopware Laboratories",
-			url: "https://github.com/poopware-laboratories",
+			login: "apexsur",
+			name: "apex.sur",
+			url: "https://github.com/apexsur",
 			repos: [
 				{
-					name: "poopterm",
+					name: "arara",
 					description: "A terminal.",
 					language: "Rust",
 					stars: 7,
-					url: "https://github.com/poopware-laboratories/poopterm",
+					url: "https://github.com/apexsur/arara",
 					commits: 446,
 					totalCommits: 815,
 				},
 				{
-					name: "caca",
+					name: "hornero",
 					description: "A modal code editor.",
 					language: "Zig",
 					stars: 2,
-					url: "https://github.com/poopware-laboratories/caca",
+					url: "https://github.com/apexsur/hornero",
 					commits: 62,
 					totalCommits: 142,
 				},
@@ -223,7 +223,7 @@ describe("runCron", () => {
 		expect(result).toBe("updated");
 		expect(revalidate).toHaveBeenCalledTimes(1);
 		expect((await readGithubData(kv))?.repos.hemalith?.stars).toBe(1);
-		expect((await readGithubData(kv))?.org?.login).toBe("poopware-laboratories");
+		expect((await readGithubData(kv))?.org?.login).toBe("apexsur");
 	});
 
 	it("keeps the old value when the fetch fails", async () => {
