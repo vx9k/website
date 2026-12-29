@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
-import type { GithubData } from "@/lib/github/types";
 import {
+	activityMarkdown,
+	contactMarkdown,
 	escapeMarkdown,
 	estimateTokens,
 	guestbookMarkdown,
@@ -9,92 +10,104 @@ import {
 	llmsFull,
 	llmsTxt,
 	projectMarkdown,
+	searchMarkdown,
 } from "@/lib/markdown";
 import type { PublishedNote } from "@/lib/notes";
 import { getProject, getProjects, type Project } from "@/lib/projects";
+import { github } from "./helpers/github";
 
-const gh: GithubData = {
-	fetchedAt: "2026-12-15T06:00:00.000Z",
-	contributionsThisYear: 412,
-	repos: {
-		hemalith: {
-			name: "hemalith",
-			stars: 7,
-			language: "C",
-			pushedAt: "2026-12-12T10:00:00Z",
-			commits: 184,
-			latestRelease: { tag: "v0.3.0", url: "https://github.com/vx9k/hemalith/releases/tag/v0.3.0" },
-			url: "https://github.com/vx9k/hemalith",
-		},
-	},
-	org: {
-		login: "apexsur",
-		name: "apex.sur",
-		url: "https://github.com/apexsur",
-		repos: [
-			{
-				name: "arara",
-				description: "🦜 A terminal.",
-				language: "Rust",
-				stars: 7,
-				url: "https://github.com/apexsur/arara",
-				commits: 446,
-				totalCommits: 815,
-			},
-		],
-	},
-};
+const all = getProjects();
+const project = (slug: string) => getProject(slug) as Project;
 
 describe("homeMarkdown", () => {
-	it("lists the org's repos with vx's share of the commits", () => {
-		const md = homeMarkdown(getProjects(), gh);
-		expect(md).toContain(
-			"## [apex.sur](https://github.com/apexsur)\n\nRepositories in the organization with commits by vx.\n\n- [arara](https://github.com/apexsur/arara): A terminal. Rust, 7 stars, 446 of 815 commits by vx.",
-		);
-	});
-
-	it("leaves the org out when there is no data", () => {
-		expect(homeMarkdown(getProjects(), null)).not.toContain("apex.sur");
-	});
-
-	it("gives vx's line under the name", () => {
-		expect(homeMarkdown(getProjects(), null).startsWith("# vx\n\nI build stuff\n")).toBe(true);
-	});
-
-	it("starts with the site's name and lists the projects in order, linking their twins", () => {
-		const md = homeMarkdown(getProjects(), null);
-		expect(md.startsWith("# vx\n")).toBe(true);
-		const hemalith = md.indexOf("[Hemalith](https://kthread.dev/work/hemalith.md)");
-		const wtNix = md.indexOf("[wt-nix](https://kthread.dev/work/wt-nix.md)");
-		expect(hemalith).toBeGreaterThan(0);
-		expect(wtNix).toBeGreaterThan(hemalith);
+	it("says who vx is, then lists the projects in order, linking their twins", () => {
+		const md = homeMarkdown(all, null, "en");
+		expect(md.startsWith("# vx\n\nI build stuff\n")).toBe(true);
+		const at = all.map((p) => md.indexOf(`[${p.title}](https://kthread.dev/work/${p.slug}.md)`));
+		expect(at[0]).toBeGreaterThan(0);
+		expect(at).toEqual(at.toSorted((a, b) => a - b));
 		expect(md).toContain("[nix](https://github.com/vx9k/nix)");
+		expect(md).toContain("(https://kthread.dev/contact.md)");
 	});
 
 	it("includes figures when there are some, and leaves them out when there aren't", () => {
-		expect(homeMarkdown(getProjects(), gh)).toContain("7 stars");
-		expect(homeMarkdown(getProjects(), gh)).toContain("412 contributions on GitHub this year");
-		const bare = homeMarkdown(getProjects(), null);
-		expect(bare).not.toContain("stars");
-		expect(bare).not.toContain("contributions");
+		const md = homeMarkdown(all, github, "en");
+		expect(md).toContain("184 commits by vx · 7 stars · C · Last push 2026-12-12");
+		expect(md).toContain("446 of 815 commits by vx");
+		expect(md).toContain("30 contributions in the last year");
+		const bare = homeMarkdown(all, null, "en");
+		expect(bare).not.toMatch(/stars|contributions in|commits by vx/);
+	});
+
+	it("lists the org's other repos with vx's share, without the projects it already has", () => {
+		const md = homeMarkdown(all, github, "en");
+		expect(md).toContain(
+			"- [plop](https://github.com/apexsur/plop): A package builder. Zig, 1 star, 4 of 9 commits by vx.",
+		);
+		expect(md).not.toContain("- [arara](https://github.com/apexsur/arara)");
+	});
+
+	it("is in Spanish under /es", () => {
+		const md = homeMarkdown(all, github, "es");
+		expect(md).toContain("(https://kthread.dev/es/work/hemalith.md)");
+		expect(md).toContain(project("hemalith").text.es.description);
+		expect(md).not.toContain("commits by vx");
 	});
 });
 
 describe("projectMarkdown", () => {
-	it("has the title, description, write-up, source and activity", () => {
-		const md = projectMarkdown(getProject("hemalith") as Project, gh);
+	it("has the title, description, text, picture, source and figures", () => {
+		const md = projectMarkdown(project("hemalith"), github, "en");
 		expect(md.startsWith("# Hemalith\n")).toBe(true);
-		expect(md).toContain("A voxel sandbox written from scratch");
-		expect(md).toContain("Source: https://github.com/vx9k/hemalith");
+		expect(md).toContain("> A voxel sandbox written from scratch");
+		expect(md).toContain("(https://kthread.dev/art/hemalith-night.webp)");
+		expect(md).toContain("- Source: https://github.com/vx9k/hemalith");
 		expect(md).toContain("[v0.3.0](https://github.com/vx9k/hemalith/releases/tag/v0.3.0)");
-		expect(md).toContain("184 commits by vx");
-		expect(md).toContain("Last push: 2026-12-12");
+		expect(md).toContain("- 184 commits by vx");
+		expect(md).toContain("- Languages: C, GLSL");
+		expect(md).toContain("- Last push 2026-12-12");
+	});
+
+	it("says whose project it is, and how much of it is vx's", () => {
+		const md = projectMarkdown(project("arara"), github, "en");
+		expect(md).toContain("- Part of: [apex.sur](https://github.com/apexsur)");
+		expect(md).toContain("- 446 of 815 commits by vx");
 	});
 
 	it("still links the source without figures", () => {
-		const md = projectMarkdown(getProject("wt-nix") as Project, null);
+		const md = projectMarkdown(project("wt-nix"), null, "en");
 		expect(md).toContain("Source: https://github.com/vx9k/wt-nix");
-		expect(md).not.toContain("commits");
+		expect(md).not.toContain("commits by vx");
+	});
+});
+
+describe("activityMarkdown", () => {
+	it("has the totals, the languages and the timeline", () => {
+		const md = activityMarkdown(all, github, "en");
+		expect(md).toContain("- Contributions this year: 412");
+		expect(md).toContain("- Rust: 75%");
+		expect(md).toContain("### December 2026");
+		expect(md).toContain(
+			"- [Arara had 12 releases, up to v1.9.0](https://github.com/apexsur/arara/releases/tag/v1.9.0)",
+		);
+		expect(md).toContain("- [Hemalith released v0.3.0](");
+		expect(md).toContain("The Hemalith repository was created");
+	});
+
+	it("says so before the first refresh", () => {
+		expect(activityMarkdown(all, null, "en")).toContain("No figures from GitHub yet.");
+	});
+});
+
+describe("contactMarkdown and searchMarkdown", () => {
+	it("say what the page is for and where it is", () => {
+		expect(contactMarkdown("es")).toContain("https://kthread.dev/es/contact");
+		expect(searchMarkdown("en")).toContain("GET https://kthread.dev/api/search?q={query}\n");
+		expect(searchMarkdown("es")).toContain("&lang=es");
+	});
+
+	it("never give an address", () => {
+		expect(contactMarkdown("en")).not.toMatch(/@/);
 	});
 });
 
@@ -109,27 +122,28 @@ describe("guestbookMarkdown", () => {
 	});
 
 	it("escapes Markdown in names and notes so a note can't add links or headings", () => {
-		const md = guestbookMarkdown([
-			note({ name: "*Ana*", body: "# hi [x](https://evil.example) <b>`y`</b>" }),
-		]);
+		const md = guestbookMarkdown(
+			[note({ name: "*Ana*", body: "# hi [x](https://evil.example) <b>`y`</b>" })],
+			"en",
+		);
 		expect(md).toContain("\\*Ana\\*");
 		expect(md).toContain("\\# hi \\[x\\]\\(https://evil.example\\) \\<b\\>\\`y\\`\\</b\\>");
 		expect(md).not.toMatch(/[^\\]\[x\]/);
 	});
 
 	it("keeps a note on one list item", () => {
-		const md = guestbookMarkdown([note({ body: "line one\nline two" })]);
+		const md = guestbookMarkdown([note({ body: "line one\nline two" })], "en");
 		expect(md).toContain("line one line two");
 	});
 
 	it("links a website safely and dates notes", () => {
-		const md = guestbookMarkdown([note({ website: "https://k.dev/a(b)" })]);
+		const md = guestbookMarkdown([note({ website: "https://k.dev/a(b)" })], "en");
 		expect(md).toContain("[Ana](https://k.dev/a%28b%29)");
 		expect(md).toContain("2026-12-15");
 	});
 
 	it("says when there are no notes", () => {
-		expect(guestbookMarkdown([])).toContain("No notes yet.");
+		expect(guestbookMarkdown([], "en")).toContain("No notes yet.");
 	});
 });
 
@@ -158,9 +172,12 @@ describe("llmsTxt", () => {
 	it("links every twin and the full text", () => {
 		for (const path of [
 			"/index.md",
+			"/activity.md",
 			"/guestbook.md",
-			"/work/hemalith.md",
-			"/work/wt-nix.md",
+			"/contact.md",
+			"/search.md",
+			"/es/index.md",
+			...getProjects().map((p) => `/work/${p.slug}.md`),
 			"/llms-full.txt",
 		]) {
 			expect(txt).toContain(`(https://kthread.dev${path})`);
@@ -170,10 +187,10 @@ describe("llmsTxt", () => {
 
 describe("llmsFull", () => {
 	it("holds every page's Markdown", () => {
-		const full = llmsFull(getProjects(), gh, []);
+		const full = llmsFull(getProjects(), github, []);
 		expect(full).toContain("# vx");
-		expect(full).toContain("# Hemalith");
-		expect(full).toContain("# wt-nix");
+		for (const p of getProjects()) expect(full).toContain(`# ${p.title}\n`);
+		expect(full).toContain("# Activity");
 		expect(full).toContain("# Guestbook");
 	});
 });
@@ -192,6 +209,7 @@ describe("helpers", () => {
 			'</index.md>; rel="alternate"; type="text/markdown", </llms.txt>; rel="describedby", </sitemap.xml>; rel="sitemap", </.well-known/api-catalog>; rel="api-catalog"',
 		);
 		expect(linkHeader("/work/hemalith")).toContain('</work/hemalith.md>; rel="alternate"');
+		expect(linkHeader("/es")).toContain('</es/index.md>; rel="alternate"');
 		expect(linkHeader("/no-such-page")).not.toContain("alternate");
 	});
 });
@@ -199,24 +217,35 @@ describe("helpers", () => {
 describe("structured data", () => {
 	it("describes vx and the site on the home page", async () => {
 		const { homeStructuredData } = await import("@/lib/structured-data");
-		const graph = homeStructuredData()["@graph"];
+		const graph = homeStructuredData("en")["@graph"];
 		expect(graph[0]).toMatchObject({
 			"@type": "Person",
 			name: "vx",
 			sameAs: ["https://github.com/vx9k"],
 		});
-		expect(graph[1]).toMatchObject({ "@type": "WebSite", url: "https://kthread.dev" });
+		expect(graph[1]).toMatchObject({ "@type": "WebSite", url: "https://kthread.dev/" });
 	});
 
 	it("describes a project as source code", async () => {
 		const { projectStructuredData } = await import("@/lib/structured-data");
-		expect(
-			projectStructuredData(getProject("hemalith") as Project, gh.repos.hemalith),
-		).toMatchObject({
+		const data = projectStructuredData(project("hemalith"), github.repos["vx9k/hemalith"], "en");
+		expect(data).toMatchObject({
 			"@type": "SoftwareSourceCode",
 			name: "Hemalith",
 			codeRepository: "https://github.com/vx9k/hemalith",
 			programmingLanguage: "C",
+			author: { name: "vx" },
 		});
+	});
+
+	it("names vx as a contributor, not the author, of what apex.sur made", async () => {
+		const { projectStructuredData } = await import("@/lib/structured-data");
+		const data = projectStructuredData(project("arara"), undefined, "es");
+		expect(data).toMatchObject({
+			url: "https://kthread.dev/es/work/arara",
+			creator: { name: "apex.sur" },
+			contributor: { name: "vx" },
+		});
+		expect(data).not.toHaveProperty("author");
 	});
 });

@@ -6,11 +6,14 @@ import { default as openNext } from "../.open-next/worker.js";
 import { isAdminPath } from "./lib/access";
 import { isAdmin } from "./lib/admin-guard";
 import { revalidateAfterDeploy } from "./lib/after-deploy";
-import { runCron } from "./lib/cron";
+import { readGithubData } from "./lib/github/store";
 import { makeNonce, withNonce, withPlainHeaders } from "./lib/headers";
 import { estimateTokens, linkHeader } from "./lib/markdown";
 import { markdownPathFor, prefersMarkdown } from "./lib/negotiate";
+import { indexPassages } from "./lib/search/meaning";
 import { handleMcp } from "./mcp";
+import { ask, githubWebhook, live, search } from "./server/api";
+import { refreshGithub, revalidatePages } from "./server/refresh";
 
 const text = (body: string, status: number) =>
 	withPlainHeaders(
@@ -43,32 +46,37 @@ async function markdownTwin(
 	);
 }
 
-/**
- * Re-renders the pages that show data, through Next's own route. It is called in-process,
- * so no request leaves the Worker.
- */
-async function revalidatePages(env: CloudflareEnv, ctx: ExecutionContext): Promise<void> {
-	const request = new Request(new URL("/api/revalidate", env.SITE_URL), {
-		method: "POST",
-		headers: { authorization: `Bearer ${env.REVALIDATE_SECRET}` },
-	});
-	const response: Response = await openNext.fetch(request, env, ctx);
-	if (!response.ok) throw new Error(`Revalidation answered ${response.status}`);
-}
-
 // One check per Worker instance is enough: a new version always starts new instances.
 let deployChecked = false;
 
-/** Fills in the pages after a deploy, beside the response and never delaying it. */
+/**
+ * After a deploy: fetches GitHub's figures when none are stored in this version's form,
+ * fills in the pages, and indexes the site's text for search if it changed.
+ */
+async function settle(env: CloudflareEnv, ctx: ExecutionContext): Promise<void> {
+	await revalidateAfterDeploy(env.GITHUB, env.CF_VERSION_METADATA?.id, async () => {
+		const stored = await readGithubData(env.GITHUB);
+		const refreshed = stored === null && (await refreshGithub(env, ctx)) === "updated";
+		// Without new figures there are still the stored ones, and the guestbook's notes.
+		if (!refreshed) await revalidatePages(env, ctx);
+	});
+	if (!env.VECTORIZE) return;
+	try {
+		await indexPassages(env.GITHUB, { ai: env.AI, index: env.VECTORIZE });
+	} catch (error) {
+		// Out of neurons, perhaps. Search works by words until the next instance tries again.
+		console.error("Couldn't index the site's text", error);
+	}
+}
+
+/** Settles a new version in beside the response, never delaying it. */
 function checkDeploy(env: CloudflareEnv, ctx: ExecutionContext): void {
 	if (deployChecked) return;
 	deployChecked = true;
 	ctx.waitUntil(
-		revalidateAfterDeploy(env.GITHUB, env.CF_VERSION_METADATA?.id, () =>
-			revalidatePages(env, ctx),
-		).catch((error) => {
+		settle(env, ctx).catch((error) => {
 			deployChecked = false;
-			console.error("Couldn't revalidate the pages after a deploy", error);
+			console.error("Couldn't settle in after a deploy", error);
 		}),
 	);
 }
@@ -83,6 +91,11 @@ export default {
 			return text("Forbidden\n", 403);
 		// The read-only MCP server runs beside Next, not inside it.
 		if (pathname === "/mcp") return withPlainHeaders(await handleMcp(request, env, ctx));
+		// So do these. A socket's response can't be copied to add headers, and needs none.
+		if (pathname === "/api/live") return live(request, env);
+		if (pathname === "/api/github") return withPlainHeaders(await githubWebhook(request, env));
+		if (pathname === "/api/search") return withPlainHeaders(await search(request, env));
+		if (pathname === "/api/ask") return withPlainHeaders(await ask(request, env, ctx));
 		// The twins' internal route is not an address of its own.
 		if (pathname === "/md" || pathname.startsWith("/md/")) return text("Not found\n", 404);
 
@@ -105,9 +118,10 @@ export default {
 		return page;
 	},
 
-	// Daily at 06:00 UTC (wrangler.jsonc): refresh the GitHub figures.
+	// Daily at 06:00 UTC (wrangler.jsonc): refresh the GitHub figures, in case a webhook
+	// delivery was missed.
 	async scheduled(_controller, env, ctx) {
-		await runCron(env, () => revalidatePages(env, ctx));
+		await refreshGithub(env, ctx);
 	},
 } satisfies ExportedHandler<CloudflareEnv>;
 
@@ -115,3 +129,4 @@ export default {
 // biome-ignore lint/suspicious/noTsIgnore: the file exists only after `pnpm build`.
 // @ts-ignore
 export { DOQueueHandler } from "../.open-next/worker.js";
+export { Live } from "./server/live";

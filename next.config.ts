@@ -4,6 +4,8 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
 	poweredByHeader: false,
 	reactCompiler: true,
+	// Each language has its own root layout, so the 404 page needs a document of its own.
+	experimental: { globalNotFound: true },
 	// Every next/image goes through Cloudflare image transformations.
 	images: { loader: "custom", loaderFile: "./src/lib/image-loader.ts" },
 };

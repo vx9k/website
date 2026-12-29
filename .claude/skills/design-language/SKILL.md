@@ -1,111 +1,172 @@
 ---
 name: design-language
-description: The look of kthread.dev, "direction C" (dark cinematic): colour tokens, type, layout, banners and cards, forms, the admin, motion, copy voice and accessibility, plus how to add a page, component or colour. Use for any visual, layout, styling or copy change to the site, and before building any page of the plan.
+description: The look of kthread.dev in Harpia, apex.sur's design language - surfaces, colour tokens, type, space, pictures, charts, forms, motion, copy in English and Spanish, and accessibility, plus how to add a page, component, colour, project or picture. Use for any visual, layout, styling or copy change to the site.
 ---
 
-# kthread.dev design language: direction C
+# kthread.dev in Harpia
 
-vx chose this direction on 2026-12-15 from three mockups. The approved four-page mockup is `reference/direction-c-mockup.html` (open it in a browser). It is a reference for feel and layout, not for exact values: where it differs from this file, this file wins. In particular the mockup's darker grey `#5f5e5a` fails contrast and is not used for text.
+[Harpia](https://github.com/apexsur/harpia) is apex.sur's design language, and its README is the
+authority on it. This file says how the site uses it and what the site adds.
 
 ## The idea
 
-Near-black, soft-lit, quiet. The screenshots carry the colour; everything else stays out of their way. A page is a single column of framed banners and short text, with one face, two text colours and hairlines. It should feel like the landing page of a small game studio, not a template.
+Steel under one light from the upper left, dark by default. The interface stays grey so that the
+pictures can have the colour. Nothing extra: if a line, an icon or a box can go, it goes.
 
-Keep: restraint, real screenshots, generous space, hairline frames, grey for everything secondary.
-Avoid: gradients outside banners and the one background glow, rounded corners, drop shadows, coloured text, icons beyond `↗ ← ★ ◉ ·`, emoji, a second typeface, a light theme, component-library looks (rounded pills, soft shadows, cards with padding everywhere).
+1. **One light**, from above and a little to the left, for every piece and every picture.
+2. **Depth says something.** Raised can be pressed or holds content, sunken takes something in,
+   bright is on. What does none of these is flat.
+3. **Brightness, not colour, marks what is on.** Red is for deleting and for errors.
+4. **Everything can be read**, over a picture too.
 
-## Tokens
+Avoid: colour in the interface, pill shapes, a second typeface, shadows that aren't Harpia's, glass on a plain
+page, plates inside plates, uppercase labels, emoji, a component library.
 
-All colours are tokens in `src/app/globals.css`; never use a raw hex in a component.
+## Where the values live
 
-```css
-@theme {
-  --color-bg: #0b0b0c;          /* page */
-  --color-fg: #e9e7e2;          /* primary text, primary button fill */
-  --color-muted: #8b8a86;       /* all secondary text: 5.7:1 on bg */
-  --color-line: #232326;        /* hairline frames and dividers */
-  --color-line-strong: #3a3a3e; /* field borders, ghost buttons, notices */
-  --color-flag: #d9a25b;        /* moderation flags in /admin only */
-  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
-}
-```
+- `vendor/harpia/` is an unchanged copy of Harpia at a pinned commit. Never edit it.
+- `scripts/harpia.mjs` makes `src/generated/harpia.css` from it, adding the rule that applies the
+  light colours when the system asks for them and no theme is chosen.
+- `src/app/globals.css` gives the tokens Tailwind names and holds the few rules only this site needs.
+  The default Tailwind palette is cleared, so `text-red-500` doesn't exist.
 
-Contrast on `bg`: `fg` 15.9:1, `muted` 5.7:1, `flag` 8.7:1. Every text colour must stay at 4.5:1 or more; check any new one before adding it. There are exactly two text colours on public pages: `fg` and `muted`. Hierarchy beyond that comes from size and weight, not more greys.
+## Surfaces
 
-The background: `bg` with one soft glow, `radial-gradient(ellipse at 15% 0%, #1f2a2633, transparent 55%)`, fixed to the top left of the page. It's the only decorative gradient.
+| Class | When |
+|---|---|
+| `h-page` | On `body` |
+| `h-plate` | Cards, groups of rows, the bar on a plain page, secondary buttons |
+| `h-lit` | The main button, what is on, vx's part of a bar. One main button in a group |
+| `h-groove` | Fields, and the track of a bar |
+| `h-glass` | Only over a picture: the home page's bar and second button |
+
+Rows that belong together share one plate with thin dividers (`divide-y divide-fg/8`).
+
+## Colour
+
+| Tailwind name | Use |
+|---|---|
+| `page`, `plate`, `container`, `high`, `groove` | Backgrounds, from far to near |
+| `fg` | Text |
+| `dim` | Second lines, figures, dates. Still 4.5:1 or more on every surface |
+| `line` | Dividers and the underline of links |
+| `lit`, `on-lit` | Bright steel and the text on it |
+| `chosen`, `on-chosen` | The current page, a row under the pointer |
+| `accent` | Focus rings |
+| `danger` | Deleting and errors |
+
+Both themes come from these names. Write a colour once; use the `light:` variant only where the
+themes differ in kind, as the pictures do. Two values are the site's own: `--field-edge`, a ring
+around fields at 3:1, because a groove alone is too close to its plate, and `--danger`, the red of
+Harpia's terminal palette.
 
 ## Type
 
-One face: Geist (the `geist` package through `next/font`), weights 400 and 500 only.
+Inter, from the site itself. Weight and size make the order, not colour.
 
-| Role | Size / line height | Weight | Tracking | Colour |
-|---|---|---|---|---|
-| Page heading (`h1`) | 2.25rem / 1.1 (phone 1.75rem) | 500 | -0.025em | fg; a second line may be muted |
-| Project title on a card | 1rem / 1.4 | 400 | 0 | fg |
-| Body | 0.875rem / 1.6 | 400 | 0 | fg or muted |
-| Meta (figures, dates, nav) | 0.75rem / 1.5 | 400 | 0 | muted |
-| Section label (`h2` in admin and project pages) | 0.6875rem / 1.4, uppercase | 500 | 0.08em | muted |
+| Role | Size | Weight |
+|---|---|---|
+| The home page's line | `clamp(56px, 11vw, 132px)`, tracking -0.045em | 700 |
+| Page title (`TITLE` in `shell.tsx`) | `clamp(36px, 6vw, 56px)` | 700 |
+| Section heading (`HEADING`) | `clamp(26px, 3.6vw, 34px)` | 700 |
+| Card title | 21px | 600 |
+| Leading text | 17 to 23px | 400 |
+| Body | 15px, long text 17px (`.prose`) | 400 |
+| Figures, dates, the foot | 14px; 13px at the smallest, 12px only for a chart's axis and source numbers | 400 |
 
-Sentence case everywhere except the small uppercase section labels, which are set uppercase by CSS, not in the source.
+Numbers that line up use `tabular-nums`.
 
-## Layout
+## Shape and space
 
-- One column, `max-w-[56rem]`, centred, `px-8` (phone `px-5`). No sidebars.
-- Nav at the top: `vx` on the left (link home), `Work · Guestbook · GitHub ↗` on the right in `muted`; the current page in `fg`. Meta size.
-- Big vertical rhythm around the heading (about `mt-14 mb-10`), then tight spacing between cards (`gap-2.5`).
-- Footer: a `line` hairline, then `◉ <n> views` on the left and `Leave a note in the guestbook` on the right (no arrow: `↗` is for links that leave the site), meta size, `muted`.
+No pills. Harpia's controls are fully round and its cards 24; vx finds that too round here, so the
+site has its own radii: `rounded-card` 16, `rounded-window` 14 (the bar and dialogs), `rounded-menu`
+12, `rounded-control` 10 (buttons, fields), `rounded-item` 8 (what lies inside a bar or a menu),
+`rounded-tag` 6, `rounded-bar` 3 (charts). What lies inside is less round than what holds it, and
+`rounded-full` isn't used. Distances are multiples of 4, and cards are 10 apart (`gap-2.5`). The
+column is `WRAP`: 1080px at most, with 16px beside it on a phone and 24px from there up. `Shell`
+lays out every page but the home page and the projects.
 
-## Banners and cards
+## Pictures
 
-- **Card:** a `border border-line` frame with no radius. Banner on top, then a row with the title and one-line description on the left (muted description) and figures on the right (`★ 1 · C · updated 3 days ago`, meta, muted, no wrap). Padding `px-4 py-3.5`.
-- **Banner:** the screenshot fills the frame (`object-cover`) and fades into `bg` at the bottom (`linear-gradient(180deg, transparent 45%, var(--color-bg))` over it). Aspect ratios: lead card 21:9, other cards 3:1, project page header 12:5 with the title sitting in the fade.
-- **Order:** the lead project (Hemalith) gets the large banner; the rest get the shorter one. More than three projects: the rest go two to a row under 64rem and one to a row below.
-- **Hover:** the card's banner lifts 2px and brightens (`brightness(1.08)`) over 150ms ease-out, only under `motion-safe:`. Focus shows the focus ring on the whole card link.
-- **Screenshots** on a project page: a strip, first one wide (`grid-cols-[2fr_1fr_1fr]`, phone one column), framed like cards; each opens full size in a native `<dialog>`.
-- Images always go through `next/image` (the custom loader resizes on Cloudflare); every screenshot gets real `alt` text describing what it shows.
+Each project has one abstract picture about what it does, in a night and a day version, and the
+home page has its own. They are rendered by `art/render.cpp`; `art/README.md` says what each scene
+means. Few large shapes, real materials, the same light, one warm colour among the steel.
 
-## Tags, buttons and fields
+- No screenshots and no logos. A picture must not look like a logo that already exists.
+- Show one with `Art`. It holds both versions and only the visible one is fetched.
+- `alt` says what the picture shows, in both languages, in the project's front matter.
+- Text over a picture needs a shade of the page's colour under it. `e2e/picture.spec.ts` and, for the
+  live one, `e2e/strands.spec.ts` measure the contrast of the home page's words against every pixel
+  behind them.
 
-- **Tag (pill):** `border border-line-strong`, no radius, `px-2`, meta size, muted. Used for language, stars and dates on project pages and for moderation reasons in admin (`flag` colour and a `flag`-tinted border there only).
-- **Primary button:** `bg-fg text-bg`, `px-3.5 py-1.5`, 0.75rem, weight 500, no radius. One per form.
-- **Ghost button:** transparent, `border border-line-strong`, `text-fg`, same size.
-- **Field:** `border border-line-strong`, transparent background, `px-2.5 py-2`, body size; placeholder in muted. Labels are visible text above the field (muted, meta size), not placeholders alone.
-- **Notice** (after signing the guestbook): a `border-line-strong` frame, body size, `fg`, no icon.
-- Button and field targets are at least 24 px tall.
+## Charts
 
-## Organization list
+One hue, from the groove to bright steel. Every bar has its name and number written beside it, so
+nothing rests on colour or length alone. The calendar can be read with the arrow keys, and its
+months are also a table under "By month". Figures are real or the chart isn't there.
 
-- The home page's last section: the org's name as the section label (linking out, `↗`), then a list divided by `line` hairlines (`py-3`). Each row: the repo name in `fg` (`h3`, body size, underlined link with `↗`), figures on the right in muted meta size (`★ 7 · Rust · 446 of 815 commits by me`, wrapping under the name on phones), the GitHub description beneath in muted body size.
-- Descriptions are GitHub's words with emoji removed (`withoutEmoji` in `src/lib/format.ts`), since the design has none.
+## Forms
 
-## Guestbook and admin
+Labels are visible above the field (`Field`). An error is a sentence under its field, tied with
+`aria-describedby`, in `danger`. What was typed stays after an error. One of a few is a `.seg`: a
+groove with the chosen one lit. Buttons are 44px high, fields 48px.
 
-- Guestbook notes: a list divided by `line` hairlines (`py-3`); the name in `fg` (with `· site ↗` in muted if given), the relative date on the right in muted meta size, the note in muted body size beneath. Masked words show as their first letter and asterisks.
-- The form sits above the list: name and website side by side (`grid-cols-[1fr_2fr]`, stacked on phones), the note full width, then Turnstile on the left and `0 / 280` plus Sign on the right.
-- Admin keeps the public look: count tiles (framed, label in muted meta size, number at 1.25rem), then the queue, one framed item per note with the reason tag in `flag`, the note unmasked, then Approve (primary) and Delete (ghost).
+## Icons
+
+Plain lines in the colour of the text, from `icons.tsx`, 16 to 20px. An icon alone in a button has a
+name for screen readers. An arrow out marks links that leave the site.
 
 ## Motion
 
-The only motion is the card hover and the dialog opening (opacity and a 4px rise over 150ms). Both sit behind `motion-safe:`; under `prefers-reduced-motion` nothing moves. No scroll animations, no parallax, no animated backgrounds, no animation libraries.
+A project's picture moves from its card into its page and back (`ViewTransition`), and a button
+sinks a hair when pressed. With reduced motion all of it jumps to the end.
+
+The home page's strands are the one live picture (`src/lib/strands/`, no library). They are real
+shapes, drawn for every frame at the screen's own resolution, with WebGPU where the browser has it
+and WebGL 2 elsewhere, from the same shading source. They swell and sway by themselves; the pointer
+drags them, a click plucks them, and they push each other. A lamp and the viewer follow the pointer.
+Light runs along a strand when the pointer comes onto it, when a visitor arrives and, down the amber
+one, for a push.
+
+- The rendered picture is there first, and the first live frame shows the same, so nothing jumps. It
+  stays where neither WebGPU nor WebGL 2 is there, or where they are too slow.
+- What moves for longer than five seconds can be paused (WCAG 2.2.2): the button on the picture does
+  that. With reduced motion the strands are drawn once and lie still until the visitor starts them.
+- Nothing is drawn while the picture is off screen or the tab is hidden.
+- The shade under the words lies over the canvas, so they can be read whatever moves behind them.
+- Never draw it below one pixel per point: blurred strands look worse than a still picture. Slow
+  graphics follow fewer rays first (`pace.ts`).
+
+Nothing else moves by itself or on scroll.
 
 ## Copy
 
-- Plain, short, sentence case, active voice. No exclamation marks, no em dashes, no marketing words ("elevate", "seamless", "unleash", "next-gen"), no taglines.
-- Project descriptions start from the repo's GitHub description, word for word. Text vx hasn't supplied stays a visible `[slot]` in square brackets; never write copy about vx yourself.
-- Numbers are real (from KV) or absent; never a placeholder number on a live page.
-- Arrows: `↗` for links that leave the site, `←` for back. Separators: ` · `.
+- Every sentence is in `src/lib/i18n/en.ts` and `es.ts`; a missing key is a type error. Project text
+  is in `content/projects/<slug>.md` and `<slug>.es.md`.
+- Sentence case, active voice, plain words. No exclamation marks, no em dashes, no marketing words
+  ("elevate", "seamless", "unleash", "next-gen"), no taglines.
+- The interface speaks as vx where vx is the one acting ("I'm open to jobs"). Descriptions,
+  metadata and the model speak about vx, with "they".
+- Spanish is Uruguayan (`es-UY`): vos, "Escribime". It doesn't give vx a gender. Technical words
+  people really use stay in English. vx approves new Spanish text.
+- Only what is true: descriptions come from the repositories' READMEs, figures from GitHub. If a
+  project is early or unfinished, its page says so.
 
 ## Accessibility
 
-- One `h1` per page; headings without gaps; landmarks (`header`, `nav`, `main`, `footer`); a skip link as the first focusable element.
-- Focus: a 2px `fg` outline offset 2px on everything focusable, never removed.
-- Contrast as in Tokens. Don't put muted text on a banner; text over an image sits in the bottom fade, where the background is effectively `bg`.
-- Targets at least 24 px. No sideways scroll at 375 px.
-- Forced colours: frames use `border` so they survive; banners keep their images; the focus outline uses `Highlight`.
+WCAG 2.2 AA in both themes and both languages: one `h1` inside `main`, headings without gaps,
+landmarks, a skip link, a 2px `accent` ring on everything focusable, targets of at least 24px, no
+sideways scroll at 375px. No shortcut on a single key (2.1.4): search opens with Ctrl+K or ⌘K.
+In forced colours the plates keep their edge and the ring uses `Highlight`.
 
 ## Adding things
 
-- **A page:** use the nav, the column, the heading role and the footer; add its Markdown twin, sitemap entry and `llms.txt` line in the same change (see AGENTS.md); check axe and the widths listed in AGENTS.md.
-- **A component:** build it from the pieces here (frame, banner, tag, buttons, field, list). If it needs something new, add the smallest new rule to this file in the same change.
-- **A colour:** only if no token fits, only as a token, only after checking 4.5:1 on `bg` for text, and add it to the table above. Public pages stay at two text colours.
-- **A project:** a Markdown file in `content/projects/` plus its banner and screenshots in `public/work/<slug>/`; vx's own public repos only.
+- **A page:** a view in `src/views/`, a route in `src/app/(en)/` and one in `src/app/es/`, its
+  messages, its Markdown twin, its share image in `scripts/share-images.mjs`, its sitemap entry and
+  its `llms.txt` line, all in the same change. Then add it to the lists in `e2e/`.
+- **A component:** build it from the surfaces above. If it needs a new rule, add the smallest one to
+  `globals.css` and to this file.
+- **A colour:** it almost certainly exists. If not, it belongs in Harpia first.
+- **A project:** the two Markdown files, a scene in `art/render.cpp` with its line in
+  `art/README.md`, then `art/render.sh` and `pnpm build`. Only vx's own public work.
+- **A change to the look itself:** make it in Harpia, then update `vendor/harpia/` as its README says.

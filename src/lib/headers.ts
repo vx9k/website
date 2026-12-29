@@ -1,10 +1,12 @@
+import { SITE_URL } from "./site";
+
 const TURNSTILE = "https://challenges.cloudflare.com";
 const ANALYTICS = "https://cloudflareinsights.com";
+const LIVE = SITE_URL.replace("https:", "wss:");
 
 const POWERFUL_FEATURES = [
 	"accelerometer",
 	"autoplay",
-	"browsing-topics",
 	"camera",
 	"display-capture",
 	"geolocation",
@@ -30,7 +32,8 @@ function pageCsp(nonce: string): string {
 		"style-src 'self' 'unsafe-inline'",
 		"img-src 'self' data:",
 		"font-src 'self'",
-		`connect-src 'self' ${ANALYTICS}`,
+		// The live socket, spelled out for browsers whose 'self' doesn't cover wss.
+		`connect-src 'self' ${LIVE} ${ANALYTICS}`,
 		`frame-src ${TURNSTILE}`,
 		"base-uri 'none'",
 		"form-action 'self'",

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { markdownPathFor, prefersMarkdown } from "@/lib/negotiate";
+import { markdownPathFor, prefersMarkdown, twinPath } from "@/lib/negotiate";
 
 describe("prefersMarkdown", () => {
 	it.each([
@@ -33,13 +33,24 @@ describe("prefersMarkdown", () => {
 
 describe("markdownPathFor", () => {
 	it.each([
-		["/", "/md"],
-		["/index.md", "/md"],
-		["/guestbook", "/md/guestbook"],
-		["/guestbook.md", "/md/guestbook"],
-		["/work/hemalith", "/md/work/hemalith"],
-		["/work/hemalith.md", "/md/work/hemalith"],
-		["/work/wt-nix", "/md/work/wt-nix"],
+		["/", "/md/en"],
+		["/index.md", "/md/en"],
+		["/guestbook", "/md/en/guestbook"],
+		["/guestbook.md", "/md/en/guestbook"],
+		["/activity", "/md/en/activity"],
+		["/contact.md", "/md/en/contact"],
+		["/search", "/md/en/search"],
+		["/work/hemalith", "/md/en/work/hemalith"],
+		["/work/hemalith.md", "/md/en/work/hemalith"],
+		["/work/wt-nix", "/md/en/work/wt-nix"],
+		["/es", "/md/es"],
+		["/es.md", "/md/es"],
+		["/es/index.md", "/md/es"],
+		["/es/activity.md", "/md/es/activity"],
+		["/es/work/suros", "/md/es/work/suros"],
+		["/index", null],
+		["/es/admin", null],
+		["/essay", null],
 		["/admin", null],
 		["/admin.md", null],
 		["/api/projects", null],
@@ -50,5 +61,18 @@ describe("markdownPathFor", () => {
 		["/llms.txt", null],
 	])("%s → %s", (path, expected) => {
 		expect(markdownPathFor(path)).toBe(expected);
+	});
+});
+
+describe("twinPath", () => {
+	it.each([
+		["/", "/index.md"],
+		["/es", "/es/index.md"],
+		["/activity", "/activity.md"],
+		["/es/work/tero", "/es/work/tero.md"],
+	])("%s → %s", (path, twin) => {
+		expect(twinPath(path)).toBe(twin);
+		// Every link to a twin leads to one.
+		expect(markdownPathFor(twin)).toBe(markdownPathFor(path));
 	});
 });

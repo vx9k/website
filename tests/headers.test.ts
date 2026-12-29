@@ -25,7 +25,7 @@ describe("securityHeaders", () => {
 	it("locks everything else down to the site, Turnstile and Web Analytics", () => {
 		expect(csp["default-src"]).toBe("'self'");
 		expect(csp["frame-src"]).toBe("https://challenges.cloudflare.com");
-		expect(csp["connect-src"]).toBe("'self' https://cloudflareinsights.com");
+		expect(csp["connect-src"]).toBe("'self' wss://kthread.dev https://cloudflareinsights.com");
 		expect(csp["img-src"]).toBe("'self' data:");
 		expect(csp["base-uri"]).toBe("'none'");
 		expect(csp["form-action"]).toBe("'self'");
@@ -46,14 +46,7 @@ describe("securityHeaders", () => {
 
 	it("turns off powerful features", () => {
 		const policy = headers["Permissions-Policy"] ?? "";
-		for (const feature of [
-			"camera",
-			"microphone",
-			"geolocation",
-			"payment",
-			"usb",
-			"browsing-topics",
-		]) {
+		for (const feature of ["camera", "microphone", "geolocation", "payment", "usb"]) {
 			expect(policy).toContain(`${feature}=()`);
 		}
 	});

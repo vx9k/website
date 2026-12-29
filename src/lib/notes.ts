@@ -16,18 +16,21 @@ const field = (form: FormData, key: string) => {
 	return typeof value === "string" ? value.trim() : "";
 };
 
+/** Which field to look at again; each has its own sentence in the messages. */
+export type NoteProblem = "name" | "note" | "website";
+
 export function validateNote(
 	form: FormData,
-): { ok: true; note: NoteInput } | { ok: false; error: string } {
+): { ok: true; note: NoteInput } | { ok: false; problem: NoteProblem } {
 	const name = field(form, "name");
 	const website = field(form, "website");
 	const body = field(form, "note");
 
 	if (length(name) < 1 || length(name) > NAME_MAX) {
-		return { ok: false, error: `Add a name of up to ${NAME_MAX} characters.` };
+		return { ok: false, problem: "name" };
 	}
 	if (length(body) < 1 || length(body) > NOTE_MAX) {
-		return { ok: false, error: `Write a note of up to ${NOTE_MAX} characters.` };
+		return { ok: false, problem: "note" };
 	}
 	let url: string | null = null;
 	if (website) {
@@ -40,7 +43,7 @@ export function validateNote(
 			!parsed.hostname.includes(".") ||
 			website.length > WEBSITE_MAX
 		) {
-			return { ok: false, error: "A website needs to start with https://, or leave it empty." };
+			return { ok: false, problem: "website" };
 		}
 		url = parsed.href;
 	}
@@ -113,6 +116,15 @@ export async function listHeld(db: D1Database): Promise<HeldNote[]> {
 		reason: r.reason ?? "held",
 		original: r.original ?? r.body,
 	}));
+}
+
+/** Whether a note is on the page, so reactions can't be counted for anything else. */
+export async function isPublished(db: D1Database, id: string): Promise<boolean> {
+	const row = await db
+		.prepare("SELECT 1 AS n FROM notes WHERE id = ? AND status = 'published'")
+		.bind(id)
+		.first<number>("n");
+	return row === 1;
 }
 
 export async function setStatus(

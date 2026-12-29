@@ -14,3 +14,4 @@ playwright-report/
 # Local secrets (see .dev.vars.example)
 .dev.vars
 public/og/
+art/out

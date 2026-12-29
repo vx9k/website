@@ -4,6 +4,7 @@ import { defineConfig, devices } from "@playwright/test";
 // local bindings and the test values in .dev.vars.
 export default defineConfig({
 	testDir: "e2e",
+	globalSetup: "./e2e/setup.ts",
 	fullyParallel: true,
 	forbidOnly: !!process.env.CI,
 	reporter: process.env.CI ? "github" : "list",

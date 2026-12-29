@@ -1,4 +1,5 @@
-import { expect, type Page, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
+import { expect, test } from "./helpers";
 
 const nonceOf = (csp: string | null) => /'nonce-([^']+)'/.exec(csp ?? "")?.[1];
 
@@ -12,7 +13,15 @@ function collectCspErrors(page: Page): string[] {
 	return errors;
 }
 
-for (const path of ["/", "/guestbook", "/work/hemalith", "/no-such-page"]) {
+for (const path of [
+	"/",
+	"/es",
+	"/activity",
+	"/guestbook",
+	"/work/hemalith",
+	"/search",
+	"/no-such-page",
+]) {
 	test(`${path} loads with no CSP violations and every script has the nonce`, async ({ page }) => {
 		const errors = collectCspErrors(page);
 		const response = await page.goto(path);
@@ -20,6 +29,8 @@ for (const path of ["/", "/guestbook", "/work/hemalith", "/no-such-page"]) {
 		const nonce = nonceOf(csp);
 		expect(nonce).toBeTruthy();
 		await page.waitForLoadState("load");
+		// The live socket is allowed too.
+		await expect(page.getByTestId("here")).toHaveText(/\d/);
 		if (path === "/guestbook") {
 			// Turnstile's token only appears if its scripts were allowed to run.
 			await expect(page.locator('input[name="cf-turnstile-response"]')).toHaveValue(/.+/, {
@@ -52,8 +63,10 @@ test("pages, APIs and static files carry the security headers", async ({ request
 	for (const path of [
 		"/",
 		"/api/views",
-		asset ?? "/work/hemalith/banner.png",
-		"/work/hemalith/banner.png",
+		asset ?? "",
+		"/art/hemalith-night.webp",
+		"/api/search?q=vulkan",
+		"/index.md",
 	]) {
 		const headers = (await request.get(path)).headers();
 		expect(headers["strict-transport-security"], path).toBe("max-age=63072000; includeSubDomains");

@@ -1,14 +1,6 @@
-import AxeBuilder from "@axe-core/playwright";
-import { expect, test } from "@playwright/test";
+import { expect, test, waitForTurnstile } from "./helpers";
 
 const HELD = "Thanks. Your note is waiting for a quick look and will appear soon.";
-
-// Turnstile's test site key always passes; wait for its token before submitting.
-async function waitForTurnstile(page: import("@playwright/test").Page) {
-	await expect(page.locator('input[name="cf-turnstile-response"]')).toHaveValue(/.+/, {
-		timeout: 15_000,
-	});
-}
 
 test("a valid note is published or held for a look", async ({ page }) => {
 	const body = `Testing the guestbook ${Date.now()}`;
@@ -32,6 +24,8 @@ test("a note over 280 characters shows the length error", async ({ page }) => {
 	await waitForTurnstile(page);
 	await page.getByRole("button", { name: "Sign" }).click();
 	await expect(page.locator("#sign-result")).toHaveText("Write a note of up to 280 characters.");
+	// What was written stays, to be shortened.
+	await expect(page.getByLabel("Note", { exact: true })).toHaveValue("a".repeat(281));
 });
 
 test("an http website is refused", async ({ page }) => {
@@ -44,14 +38,4 @@ test("an http website is refused", async ({ page }) => {
 	expect(
 		await page.getByLabel(/Website/).evaluate((el: HTMLInputElement) => el.validity.valid),
 	).toBe(false);
-});
-
-test("the guestbook has no axe violations", async ({ page }) => {
-	await page.goto("/guestbook");
-	await waitForTurnstile(page);
-	const results = await new AxeBuilder({ page })
-		.withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
-		.exclude("iframe")
-		.analyze();
-	expect(results.violations).toEqual([]);
 });

@@ -7,6 +7,6 @@ import type { Mail } from "./alerts";
  */
 export function emailSender(binding: SendEmail) {
 	return async (mail: Mail) => {
-		await binding.send({ from: mail.from, to: mail.to, subject: mail.subject, text: mail.text });
+		await binding.send(mail);
 	};
 }

@@ -1,19 +1,22 @@
 import { McpServer } from "@modelcontextprotocol/server";
 import { createMcpHandler } from "agents/mcp/server";
 import { z } from "zod";
-import { contributionsJson, guestbookJson, projectJson } from "./lib/api";
+import { activityJson, contributionsJson, guestbookJson, projectJson } from "./lib/api";
 import { readGithubData } from "./lib/github/store";
+import { LOCALES } from "./lib/i18n";
 import { listPublished } from "./lib/notes";
 import { getProject, getProjects } from "./lib/projects";
+import { findPassages, QUERY_MAX, toResult } from "./lib/search/search";
+import { SITE_URL } from "./lib/site";
 
 const json = (value: unknown) => ({
 	content: [{ type: "text" as const, text: JSON.stringify(value, null, 2) }],
 });
 const readOnly = { readOnlyHint: true, destructiveHint: false, openWorldHint: false };
 
-/** The site's MCP server: three read-only tools returning the same JSON as the API. */
+/** The site's MCP server: read-only tools returning the same JSON as the API. */
 function buildServer(env: CloudflareEnv): McpServer {
-	const server = new McpServer({ name: "kthread-dev", title: "kthread.dev", version: "1.0.0" });
+	const server = new McpServer({ name: "kthread-dev", title: "kthread.dev", version: "2.0.0" });
 
 	server.registerTool(
 		"list_projects",
@@ -31,7 +34,7 @@ function buildServer(env: CloudflareEnv): McpServer {
 		"get_project",
 		{
 			description:
-				"One of vx's projects by slug (for example hemalith or wt-nix), with its GitHub figures.",
+				"One of vx's projects by slug (for example hemalith or arara), with its GitHub figures.",
 			inputSchema: z.object({ slug: z.string().max(100) }),
 			annotations: readOnly,
 		},
@@ -50,6 +53,36 @@ function buildServer(env: CloudflareEnv): McpServer {
 			annotations: readOnly,
 		},
 		async () => json(contributionsJson(await readGithubData(env.GITHUB))),
+	);
+
+	server.registerTool(
+		"get_activity",
+		{
+			description:
+				"vx's GitHub contributions by month, the languages of the projects by size of code, and releases by month.",
+			annotations: readOnly,
+		},
+		async () => json(activityJson(getProjects(), await readGithubData(env.GITHUB))),
+	);
+
+	server.registerTool(
+		"search_site",
+		{
+			description:
+				"Searches the text about vx's projects by words. Returns the best passages with their links.",
+			inputSchema: z.object({
+				query: z.string().min(1).max(QUERY_MAX),
+				lang: z.enum(LOCALES).optional(),
+			}),
+			annotations: readOnly,
+		},
+		async ({ query, lang }) =>
+			json(
+				(await findPassages(query, lang ?? "en")).map((p) => {
+					const result = toResult(p, query);
+					return { ...result, url: new URL(result.url, SITE_URL).href };
+				}),
+			),
 	);
 
 	server.registerTool(

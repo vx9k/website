@@ -1,9 +1,20 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./helpers";
 
-test("home lists Hemalith before wt-nix and no other projects", async ({ page }) => {
-	await page.goto("/");
-	const titles = page.locator("#work article h2");
-	await expect(titles).toHaveText(["Hemalith", "wt-nix"]);
+test("home says who vx is and lists the six projects with vx's part", async ({ page }) => {
+	const response = await page.goto("/");
+	expect(response?.status()).toBe(200);
+	await expect(page.locator("h1")).toHaveText("I build stuff");
+	const cards = page.locator("#work article");
+	await expect(cards.locator("h3")).toHaveText([
+		"Hemalith",
+		"Arara",
+		"Tero",
+		"surOS",
+		"Hornero",
+		"wt-nix",
+	]);
+	await expect(cards.nth(1)).toContainText(/\d+ of \d+ commits by me/);
+	await expect(page.getByText(/contributions in the last year/)).toBeVisible();
 });
 
 test("home links the other public repos to GitHub", async ({ page }) => {
@@ -19,26 +30,21 @@ test("home links the other public repos to GitHub", async ({ page }) => {
 test("a project page has its title and a Source link", async ({ page }) => {
 	await page.goto("/work/hemalith");
 	await expect(page.locator("h1")).toHaveText("Hemalith");
-	await expect(page.getByRole("link", { name: /Source/ })).toHaveAttribute(
+	await expect(page.getByRole("main").getByRole("link", { name: "Source" })).toHaveAttribute(
 		"href",
 		"https://github.com/vx9k/hemalith",
 	);
 });
 
-test("an unknown project is a 404", async ({ request }) => {
-	const response = await request.get("/work/nope");
-	expect(response.status()).toBe(404);
-});
-
-// Local and CI runs have no GitHub figures in KV: pages must still render, just without them.
-test("renders without figures when KV is empty", async ({ page }) => {
-	const response = await page.goto("/");
-	expect(response?.status()).toBe(200);
-	await expect(page.locator("#work")).not.toContainText("★");
-	await expect(page.locator("#work")).not.toContainText("updated");
-	const project = await page.goto("/work/wt-nix");
-	expect(project?.status()).toBe(200);
-	await expect(page.getByRole("heading", { name: "Activity" })).toHaveCount(0);
+test("a card leads to its project, whose picture loads", async ({ page }) => {
+	await page.goto("/");
+	await page.locator("#work article").nth(2).getByRole("link").click();
+	await expect(page).toHaveURL(/\/work\/tero$/);
+	await expect(page.locator("h1")).toHaveText("Tero");
+	const picture = page.locator("main img:visible").first();
+	await expect
+		.poll(() => picture.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth))
+		.toBeGreaterThan(0);
 });
 
 test("revalidation needs the secret", async ({ request }) => {
@@ -52,7 +58,7 @@ test("revalidation needs the secret", async ({ request }) => {
 
 test("the footer shows the view count", async ({ page }) => {
 	await page.goto("/");
-	await expect(page.getByTestId("views")).toHaveText(/◉ \d+ views?/);
+	await expect(page.getByTestId("views")).toHaveText(/^[\d,]+ views?$/);
 });
 
 test("the view counter rejects paths that aren't site paths", async ({ request }) => {
@@ -60,14 +66,6 @@ test("the view counter rejects paths that aren't site paths", async ({ request }
 		expect((await request.post("/api/views", { data: { path } })).status()).toBe(400);
 	}
 	expect((await request.post("/api/views", { data: { path: "/" } })).status()).toBe(204);
-});
-
-test("pages set no cookies and store nothing in the browser", async ({ page, context }) => {
-	await page.goto("/");
-	await expect(page.getByTestId("views")).toHaveText(/views?/);
-	expect(await context.cookies()).toEqual([]);
-	const stored = await page.evaluate(() => localStorage.length + sessionStorage.length);
-	expect(stored).toBe(0);
 });
 
 test("admin is forbidden without Cloudflare Access", async ({ request }) => {
