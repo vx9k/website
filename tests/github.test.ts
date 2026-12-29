@@ -2,42 +2,42 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { runCron } from "@/lib/cron";
 import { fetchGithubData } from "@/lib/github/fetch";
 import { readGithubData, writeGithubData } from "@/lib/github/store";
-import type { GithubData } from "@/lib/github/types";
+import { github } from "./helpers/github";
 import { createTestKV } from "./helpers/kv";
 
 const NOW = new Date("2026-12-15T06:00:00Z");
+const HEMALITH = { owner: "vx9k", name: "hemalith" };
+const WT_NIX = { owner: "vx9k", name: "wt-nix" };
 
 const userResponse = {
 	data: {
 		user: {
 			id: "U_vx",
-			contributionsCollection: { contributionCalendar: { totalContributions: 412 } },
+			thisYear: { contributionCalendar: { totalContributions: 412 } },
+			lastYear: {
+				contributionCalendar: {
+					totalContributions: 3,
+					weeks: [
+						{
+							contributionDays: [
+								{ date: "2025-12-14", contributionCount: 1 },
+								{ date: "2025-12-15", contributionCount: 0 },
+							],
+						},
+						{ contributionDays: [{ date: "2025-12-16", contributionCount: 2 }] },
+					],
+				},
+			},
 		},
 	},
 };
 const reposResponse = {
 	data: {
-		r0: {
-			name: "hemalith",
-			stargazerCount: 1,
-			primaryLanguage: { name: "C" },
-			pushedAt: "2026-12-12T10:00:00Z",
-			url: "https://github.com/vx9k/hemalith",
-			latestRelease: {
-				tagName: "v0.3.0",
-				url: "https://github.com/vx9k/hemalith/releases/tag/v0.3.0",
-			},
-			defaultBranchRef: { target: { history: { totalCount: 184 } } },
-		},
-		r1: {
-			name: "wt-nix",
-			stargazerCount: 0,
-			primaryLanguage: { name: "Shell" },
-			pushedAt: "2026-11-30T09:00:00Z",
-			url: "https://github.com/vx9k/wt-nix",
-			latestRelease: null,
-			defaultBranchRef: { target: { history: { totalCount: 23 } } },
-		},
+		r0: repo("vx9k", "hemalith", "C", 184, 184, [
+			{ tagName: "v0.4.0-rc1", publishedAt: "2026-12-10T00:00:00Z", isPrerelease: true },
+			{ tagName: "v0.3.0", publishedAt: "2026-12-01T00:00:00Z" },
+		]),
+		r1: repo("vx9k", "wt-nix", "Shell", 23, 23, []),
 		org: {
 			name: "apex.sur",
 			url: "https://github.com/apexsur",
@@ -71,6 +71,37 @@ function orgRepo(
 	};
 }
 
+function repo(
+	owner: string,
+	name: string,
+	language: string,
+	mine: number,
+	all: number,
+	releases: { tagName: string; publishedAt: string; isPrerelease?: boolean }[],
+) {
+	const url = `https://github.com/${owner}/${name}`;
+	return {
+		name,
+		owner: { login: owner },
+		stargazerCount: 1,
+		createdAt: "2026-08-01T10:00:00Z",
+		pushedAt: "2026-12-12T10:00:00Z",
+		url,
+		primaryLanguage: { name: language },
+		languages: { edges: [{ size: 900, node: { name: language } }] },
+		releases: {
+			pageInfo: { hasNextPage: false, endCursor: null },
+			nodes: releases.map((r) => ({
+				isDraft: false,
+				isPrerelease: false,
+				url: `${url}/releases/tag/${r.tagName}`,
+				...r,
+			})),
+		},
+		defaultBranchRef: { target: { mine: { totalCount: mine }, all: { totalCount: all } } },
+	};
+}
+
 /** A fetch that answers GitHub's GraphQL endpoint with the fixtures above. */
 function fakeGithub(overrides: { status?: number; reject?: boolean } = {}) {
 	const calls: { query: string; variables: Record<string, unknown>; auth: string | null }[] = [];
@@ -83,7 +114,7 @@ function fakeGithub(overrides: { status?: number; reject?: boolean } = {}) {
 			auth: new Headers(init?.headers).get("authorization"),
 		});
 		if (overrides.status) return new Response("rate limited", { status: overrides.status });
-		const json = body.query.includes("contributionsCollection") ? userResponse : reposResponse;
+		const json = body.query.includes("contributionCalendar") ? userResponse : reposResponse;
 		return Response.json(json);
 	});
 	return { impl: impl as unknown as typeof fetch, calls };
@@ -100,22 +131,33 @@ describe("fetchGithubData", () => {
 		const data = await fetchGithubData(
 			"tok",
 			"vx9k",
-			{ repos: ["hemalith", "wt-nix"], org: "apexsur" },
+			{ repos: [HEMALITH, WT_NIX], org: "apexsur" },
 			impl,
 			NOW,
 		);
 		expect(data.fetchedAt).toBe(NOW.toISOString());
 		expect(data.contributionsThisYear).toBe(412);
-		expect(data.repos.hemalith).toEqual({
+		expect(data.repos["vx9k/hemalith"]).toEqual({
+			owner: "vx9k",
 			name: "hemalith",
 			stars: 1,
 			language: "C",
+			createdAt: "2026-08-01T10:00:00Z",
 			pushedAt: "2026-12-12T10:00:00Z",
 			commits: 184,
-			latestRelease: { tag: "v0.3.0", url: "https://github.com/vx9k/hemalith/releases/tag/v0.3.0" },
+			totalCommits: 184,
+			// The newer release candidate isn't the latest release.
+			latestRelease: {
+				tag: "v0.3.0",
+				url: "https://github.com/vx9k/hemalith/releases/tag/v0.3.0",
+				publishedAt: "2026-12-01T00:00:00Z",
+			},
+			languages: [{ name: "C", bytes: 900 }],
 			url: "https://github.com/vx9k/hemalith",
 		});
-		expect(data.repos["wt-nix"]?.latestRelease).toBeNull();
+		expect(data.repos["vx9k/wt-nix"]?.latestRelease).toBeNull();
+		expect(data.calendar).toEqual({ start: "2025-12-14", days: [1, 0, 2], total: 3 });
+		expect(data.releases).toMatchObject([{ repo: "vx9k/hemalith", month: "2026-12", count: 2 }]);
 		expect(calls[0]?.auth).toBe("Bearer tok");
 		expect(calls[0]?.variables).toMatchObject({
 			from: "2026-01-01T00:00:00.000Z",
@@ -129,7 +171,7 @@ describe("fetchGithubData", () => {
 		const data = await fetchGithubData(
 			"tok",
 			"vx9k",
-			{ repos: ["hemalith"], org: "apexsur" },
+			{ repos: [HEMALITH], org: "apexsur" },
 			impl,
 			NOW,
 		);
@@ -164,7 +206,7 @@ describe("fetchGithubData", () => {
 
 	it("asks for no org when none is given", async () => {
 		const { impl, calls } = fakeGithub();
-		const data = await fetchGithubData("tok", "vx9k", { repos: ["hemalith"] }, impl, NOW);
+		const data = await fetchGithubData("tok", "vx9k", { repos: [HEMALITH] }, impl, NOW);
 		expect(calls[1]?.query).not.toContain("organization");
 		expect(data.org).toBeNull();
 	});
@@ -179,16 +221,16 @@ describe("fetchGithubData", () => {
 	it("treats a 403 rate-limit answer as a failure", async () => {
 		const { impl } = fakeGithub({ status: 403 });
 		await expect(
-			fetchGithubData("tok", "vx9k", { repos: ["hemalith"] }, impl, NOW),
+			fetchGithubData("tok", "vx9k", { repos: [HEMALITH] }, impl, NOW),
 		).rejects.toThrow();
 	});
 
 	it("treats GraphQL errors in a 200 answer as a failure", async () => {
 		const impl = (async () =>
 			Response.json({ errors: [{ message: "bad credentials" }] })) as unknown as typeof fetch;
-		await expect(
-			fetchGithubData("tok", "vx9k", { repos: ["hemalith"] }, impl, NOW),
-		).rejects.toThrow("bad credentials");
+		await expect(fetchGithubData("tok", "vx9k", { repos: [HEMALITH] }, impl, NOW)).rejects.toThrow(
+			"bad credentials",
+		);
 	});
 
 	it("keeps the rest when an org or a repo was renamed or deleted", async () => {
@@ -208,11 +250,11 @@ describe("fetchGithubData", () => {
 		const data = await fetchGithubData(
 			"tok",
 			"vx9k",
-			{ repos: ["hemalith", "wt-nix"], org: "old-name" },
+			{ repos: [HEMALITH, WT_NIX], org: "old-name" },
 			impl,
 			NOW,
 		);
-		expect(Object.keys(data.repos)).toEqual(["hemalith"]);
+		expect(Object.keys(data.repos)).toEqual(["vx9k/hemalith"]);
 		expect(data.org).toBeNull();
 		expect(logged).toHaveBeenCalledWith("GitHub:", gone);
 	});
@@ -220,18 +262,17 @@ describe("fetchGithubData", () => {
 	it("refuses repo names that aren't plain GitHub names", async () => {
 		const { impl } = fakeGithub();
 		await expect(
-			fetchGithubData("tok", "vx9k", { repos: ['x"){evil}'] }, impl, NOW),
+			fetchGithubData("tok", "vx9k", { repos: [{ owner: "vx9k", name: 'x"){evil}' }] }, impl, NOW),
 		).rejects.toThrow();
 	});
 });
 
 describe("store", () => {
-	it("round-trips the data under github:v1", async () => {
+	it("round-trips the data under github:v2", async () => {
 		const kv = createTestKV();
-		const data: GithubData = { fetchedAt: NOW.toISOString(), repos: {}, contributionsThisYear: 3 };
-		await writeGithubData(kv, data);
-		expect(kv.store.has("github:v1")).toBe(true);
-		expect(await readGithubData(kv)).toEqual(data);
+		await writeGithubData(kv, github);
+		expect(kv.store.has("github:v2")).toBe(true);
+		expect(await readGithubData(kv)).toEqual(github);
 	});
 
 	it("reads null when nothing is stored yet", async () => {
@@ -248,7 +289,7 @@ describe("runCron", () => {
 		const result = await runCron({ GITHUB: kv, GITHUB_TOKEN: "tok" }, revalidate);
 		expect(result).toBe("updated");
 		expect(revalidate).toHaveBeenCalledTimes(1);
-		expect((await readGithubData(kv))?.repos.hemalith?.stars).toBe(1);
+		expect((await readGithubData(kv))?.repos["vx9k/hemalith"]?.stars).toBe(1);
 		expect((await readGithubData(kv))?.org?.login).toBe("apexsur");
 	});
 
@@ -261,10 +302,10 @@ describe("runCron", () => {
 			repos: {},
 			contributionsThisYear: 400,
 		});
-		const kv = createTestKV({ "github:v1": old });
+		const kv = createTestKV({ "github:v2": old });
 		const revalidate = vi.fn(async () => {});
 		expect(await runCron({ GITHUB: kv, GITHUB_TOKEN: "tok" }, revalidate)).toBe("kept");
-		expect(kv.store.get("github:v1")).toBe(old);
+		expect(kv.store.get("github:v2")).toBe(old);
 		expect(revalidate).not.toHaveBeenCalled();
 	});
 

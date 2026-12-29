@@ -1,39 +1,25 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { contributionsJson, guestbookJson, projectJson } from "@/lib/api";
-import type { GithubData } from "@/lib/github/types";
+import { activityJson, contributionsJson, guestbookJson, projectJson } from "@/lib/api";
 import { insertNote, listPublished, setStatus } from "@/lib/notes";
-import { getProject, type Project } from "@/lib/projects";
+import { getProject, getProjects, type Project } from "@/lib/projects";
 import { createTestD1 } from "./helpers/d1";
+import { figures, github } from "./helpers/github";
 
 const hemalith = getProject("hemalith") as Project;
-const figures = {
-	name: "hemalith",
-	stars: 7,
-	language: "C",
-	pushedAt: "2026-12-12T10:00:00Z",
-	commits: 184,
-	latestRelease: null,
-	url: "https://github.com/vx9k/hemalith",
-};
-const gh: GithubData = {
-	fetchedAt: "2026-12-15T06:00:00.000Z",
-	contributionsThisYear: 1,
-	repos: { hemalith: figures },
-};
 const json = (path: string) => JSON.parse(readFileSync(path, "utf8"));
 
 describe("projectJson", () => {
 	it("describes a project with its figures", () => {
-		expect(projectJson(hemalith, gh)).toEqual({
+		expect(projectJson(hemalith, github)).toEqual({
 			slug: "hemalith",
 			title: "Hemalith",
-			description: hemalith.description,
+			description: hemalith.text.en.description,
 			url: "https://kthread.dev/work/hemalith",
 			repo: "https://github.com/vx9k/hemalith",
 			markdown_url: "https://kthread.dev/work/hemalith.md",
-			figures,
+			figures: figures(),
 		});
 	});
 
@@ -42,29 +28,40 @@ describe("projectJson", () => {
 	});
 });
 
+describe("activityJson", () => {
+	it("sums the months, the languages and the releases", () => {
+		const activity = activityJson(getProjects(), github);
+		expect(activity).toMatchObject({
+			fetched_at: github.fetchedAt,
+			contributions_this_year: 412,
+			contributions_last_year: 30,
+			releases: github.releases,
+		});
+		expect(activity.months.map((m) => m.month)).toEqual(["2026-12", "2026-11", "2026-10"]);
+		expect(activity.months.reduce((sum, m) => sum + m.count, 0)).toBe(30);
+		expect(activity.languages).toEqual([
+			{ name: "Rust", share: 0.75 },
+			{ name: "C", share: 0.225 },
+			{ name: "GLSL", share: 0.025 },
+		]);
+	});
+
+	it("is empty before the first refresh", () => {
+		expect(activityJson(getProjects(), null)).toEqual({
+			fetched_at: null,
+			contributions_this_year: 0,
+			contributions_last_year: 0,
+			months: [],
+			languages: [],
+			releases: [],
+		});
+	});
+});
+
 describe("contributionsJson", () => {
 	it("gives the org and its repos with vx's commits, emoji dropped", () => {
-		const repo = {
-			name: "arara",
-			description: "🦜 A terminal.",
-			language: "Rust",
-			stars: 7,
-			url: "https://github.com/apexsur/arara",
-			commits: 446,
-			totalCommits: 815,
-		};
-		const org = {
-			login: "apexsur",
-			name: "apex.sur",
-			url: "https://github.com/apexsur",
-			repos: [repo],
-		};
-		expect(contributionsJson({ ...gh, org })).toEqual({
-			org: {
-				login: "apexsur",
-				name: "apex.sur",
-				url: "https://github.com/apexsur",
-			},
+		expect(contributionsJson(github)).toEqual({
+			org: { login: "apexsur", name: "apex.sur", url: "https://github.com/apexsur" },
 			repos: [
 				{
 					name: "arara",
@@ -74,6 +71,15 @@ describe("contributionsJson", () => {
 					url: "https://github.com/apexsur/arara",
 					commits: 446,
 					total_commits: 815,
+				},
+				{
+					name: "plop",
+					description: "A package builder",
+					language: "Zig",
+					stars: 1,
+					url: "https://github.com/apexsur/plop",
+					commits: 4,
+					total_commits: 9,
 				},
 			],
 		});
@@ -116,14 +122,16 @@ describe("guestbookJson", () => {
 });
 
 describe("discovery files", () => {
-	it("openapi.json declares the three read-only paths", () => {
+	it("openapi.json declares the read-only paths", () => {
 		const spec = json("public/openapi.json");
 		expect(spec.openapi).toMatch(/^3\.1\./);
 		expect(Object.keys(spec.paths).sort()).toEqual([
+			"/api/activity",
 			"/api/contributions",
 			"/api/guestbook",
 			"/api/projects",
 			"/api/projects/{slug}",
+			"/api/search",
 		]);
 		for (const item of Object.values(spec.paths) as Record<string, unknown>[]) {
 			expect(Object.keys(item)).toEqual(["get"]);
@@ -150,6 +158,8 @@ describe("discovery files", () => {
 			"get_project",
 			"read_guestbook",
 			"list_contributions",
+			"get_activity",
+			"search_site",
 		]);
 	});
 

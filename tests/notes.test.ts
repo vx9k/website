@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
 	countByStatus,
 	insertNote,
+	isPublished,
 	listHeld,
 	listPublished,
 	setStatus,
@@ -26,18 +27,16 @@ describe("validateNote", () => {
 	});
 
 	it.each([
-		["an empty name", { ...ok, name: "" }],
-		["a whitespace name", { ...ok, name: "   " }],
-		["a 41-character name", { ...ok, name: "a".repeat(41) }],
-		["a whitespace-only note", { ...ok, note: " \n\t " }],
-		["a 281-character note", { ...ok, note: "a".repeat(281) }],
-		["an http:// website", { ...ok, website: "http://k.dev" }],
-		["a javascript: website", { ...ok, website: "javascript:alert(1)" }],
-		["a website that isn't a URL", { ...ok, website: "https//nope" }],
-	])("rejects %s", (_label, fields) => {
-		const result = validateNote(form(fields));
-		expect(result.ok).toBe(false);
-		if (!result.ok) expect(result.error).not.toBe("");
+		["an empty name", "name", { ...ok, name: "" }],
+		["a whitespace name", "name", { ...ok, name: "   " }],
+		["a 41-character name", "name", { ...ok, name: "a".repeat(41) }],
+		["a whitespace-only note", "note", { ...ok, note: " \n\t " }],
+		["a 281-character note", "note", { ...ok, note: "a".repeat(281) }],
+		["an http:// website", "website", { ...ok, website: "http://k.dev" }],
+		["a javascript: website", "website", { ...ok, website: "javascript:alert(1)" }],
+		["a website that isn't a URL", "website", { ...ok, website: "https//nope" }],
+	])("rejects %s and names the field", (_label, problem, fields) => {
+		expect(validateNote(form(fields))).toEqual({ ok: false, problem });
 	});
 
 	it("accepts exactly 40 and 280 characters", () => {
@@ -111,6 +110,19 @@ describe("notes in D1", () => {
 		await setStatus(db, id, "published");
 		expect(await listHeld(db)).toEqual([]);
 		expect((await listPublished(db)).map((n) => n.body)).toEqual(["link"]);
+	});
+
+	it("knows which notes are on the page", async () => {
+		const db = createTestD1();
+		const held = await insertNote(
+			db,
+			{ ...note("a"), status: "held", reason: "links" },
+			new Date(),
+		);
+		expect(await isPublished(db, held)).toBe(false);
+		await setStatus(db, held, "published");
+		expect(await isPublished(db, held)).toBe(true);
+		expect(await isPublished(db, "nope")).toBe(false);
 	});
 
 	it("counts each status", async () => {

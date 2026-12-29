@@ -16,6 +16,9 @@
 	"triggers": { "crons": ["0 6 * * *"] },
 	// Tells one deploy from the next, so the pages fill in after each (src/lib/after-deploy.ts).
 	"version_metadata": { "binding": "CF_VERSION_METADATA" },
+	// next/image goes through /cdn-cgi/image. The zone has it on already; this is the same
+	// feature and free allowance, and also makes it work in `wrangler dev`.
+	"images": { "url_transformations": { "enabled": true } },
 	"services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "website" }],
 	"kv_namespaces": [
 		{ "binding": "GITHUB", "id": "d7ac96df1ac448ea8e14f1295336553a" },
@@ -36,9 +39,19 @@
 		}
 	],
 	"durable_objects": {
-		"bindings": [{ "name": "NEXT_CACHE_DO_QUEUE", "class_name": "DOQueueHandler" }]
+		"bindings": [
+			{ "name": "NEXT_CACHE_DO_QUEUE", "class_name": "DOQueueHandler" },
+			// Presence, reactions and what reaches GitHub (src/server/live.ts).
+			{ "name": "LIVE", "class_name": "Live" }
+		]
 	},
-	"migrations": [{ "tag": "v1", "new_sqlite_classes": ["DOQueueHandler"] }],
+	"migrations": [
+		{ "tag": "v1", "new_sqlite_classes": ["DOQueueHandler"] },
+		{ "tag": "v2", "new_sqlite_classes": ["Live"] }
+	],
+	// The site's passages by meaning (src/lib/search/meaning.ts). Previews have none and
+	// search by words.
+	"vectorize": [{ "binding": "VECTORIZE", "index_name": "website-passages" }],
 	// Locally (`wrangler dev --local`) AI is unavailable and the guestbook holds
 	// the notes it can't check, as production would.
 	"ai": { "binding": "AI" },
@@ -48,6 +61,7 @@
 	"vars": {
 		"SITE_URL": "https://kthread.dev",
 		"ALERT_FROM": "queue@mail.kthread.dev",
+		"CONTACT_FROM": "contact@mail.kthread.dev",
 		"ACCESS_TEAM_DOMAIN": "kptr.cloudflareaccess.com",
 		"ACCESS_AUD": "147f788262872e721b0239dd146fe33ef146e53e87534609e6ad887a1aca9f36"
 	},
@@ -59,6 +73,7 @@
 		"vars": {
 			"SITE_URL": "https://kthread.dev",
 			"ALERT_FROM": "queue@mail.kthread.dev",
+			"CONTACT_FROM": "contact@mail.kthread.dev",
 			"ACCESS_TEAM_DOMAIN": "kptr.cloudflareaccess.com",
 			"ACCESS_AUD": "147f788262872e721b0239dd146fe33ef146e53e87534609e6ad887a1aca9f36"
 		},
@@ -71,6 +86,8 @@
 			{ "binding": "NEXT_TAG_CACHE_D1", "database_id": "a32c9471-ca1c-41c7-a845-70779e3064cf" }
 		],
 		"send_email": [{ "name": "EMAIL" }],
-		"ai": { "binding": "AI" }
+		"ai": { "binding": "AI" },
+		// Each preview gets a Live object and storage of its own.
+		"durable_objects": { "bindings": [{ "name": "LIVE", "class_name": "Live" }] }
 	}
 }

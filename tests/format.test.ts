@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { commitShare, relativeTime, withoutEmoji } from "@/lib/format";
+import { longDate, monthName, relativeTime, shortMonth, withoutEmoji } from "@/lib/format";
 
 const NOW = "2026-12-15T06:00:00.000Z";
 
@@ -34,10 +34,19 @@ describe("withoutEmoji", () => {
 	});
 });
 
-describe("commitShare", () => {
-	it("says how many of the commits are vx's", () => {
-		expect(commitShare(446, 815)).toBe("446 of 815 commits");
-		expect(commitShare(1, 1)).toBe("1 of 1 commit");
-		expect(commitShare(1200, 3400)).toBe("1,200 of 3,400 commits");
+describe("in Spanish", () => {
+	it("writes times, dates and months", () => {
+		expect(relativeTime("2026-12-12T06:00:00.000Z", NOW, "es")).toBe("hace 3 días");
+		expect(relativeTime("2026-12-15T05:59:30.000Z", NOW, "es")).toBe("recién");
+		expect(longDate("2026-12-15", "es")).toBe("15 de diciembre de 2026");
+		expect(monthName("2026-12", "es")).toBe("Diciembre de 2026");
+		expect(shortMonth("2026-01", "es")).toBe("Ene");
+	});
+});
+
+describe("dates in English", () => {
+	it("writes the day first", () => {
+		expect(longDate("2026-12-05", "en")).toBe("5 December 2026");
+		expect(monthName("2026-12", "en")).toBe("December 2026");
 	});
 });
