@@ -1,0 +1,94 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+/* Harpia for the web. The colours come from tokens.json: change them there and run build.py. */
+:root {
+  color-scheme: dark;
+  --light: 155deg; /* where the light goes: down, and a little to the right */
+  /* tokens: dark */
+  --page: #0f1317;
+  --page-light: #2a323a;
+  --container: #1b2026;
+  --container-high: #2a3037;
+  --container-highest: #3b444d;
+  --plate: #23292f;
+  --text: #f4f7fa;
+  --text-dim: #aeb9c4;
+  --outline: #4c5661;
+  --lit-start: #f4f7fa;
+  --lit: #cfdae4;
+  --lit-end: #a9b9c8;
+  --on-lit: #12161a;
+  --chosen: #36414c;
+  --on-chosen: #f4f7fa;
+  --accent: #9fbadb;
+  /* end */
+  --edge-lit: rgb(255 255 255 / .24); --edge-far: rgb(255 255 255 / .07);
+  --metal-lit: rgb(255 255 255 / .95); --metal-far: rgb(38 54 70 / .30);
+  --groove-lit: rgb(0 0 0 / .28); --groove-far: rgb(255 255 255 / .12);
+  --glass: rgb(18 22 27 / .50); --shadow: .42;
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  /* tokens: light */
+  --page: #e9eef2;
+  --page-light: #f8fafb;
+  --container: #f3f6f8;
+  --container-high: #fafbfc;
+  --container-highest: #d9e1e8;
+  --plate: #fafbfc;
+  --text: #12161a;
+  --text-dim: #4c5863;
+  --outline: #b3bfca;
+  --lit-start: #4b5966;
+  --lit: #2c3742;
+  --lit-end: #1a2128;
+  --on-lit: #f4f7fa;
+  --chosen: #d3dde6;
+  --on-chosen: #1b2228;
+  --accent: #3f5a75;
+  /* end */
+  --edge-lit: #fff; --edge-far: rgb(51 66 79 / .20);
+  --metal-lit: rgb(255 255 255 / .42); --metal-far: transparent;
+  --groove-lit: rgb(42 54 64 / .16); --groove-far: rgb(255 255 255 / .9);
+  --glass: rgb(247 249 251 / .52); --shadow: .22;
+}
+
+/* The page: light from above that fades into the ground. */
+.h-page {
+  margin: 0; min-height: 100vh; color: var(--text);
+  background: linear-gradient(var(--page-light), var(--page) 360px) var(--page);
+  font: 400 15px/1.45 Inter, "Noto Sans", system-ui, sans-serif;
+}
+.h-dim { color: var(--text-dim); }
+.h-title { font-size: 36px; font-weight: 700; letter-spacing: -.02em; line-height: 1.1; }
+
+/* Every piece has an edge one hair wide, bright towards the light. */
+.h-plate, .h-lit, .h-groove, .h-glass { position: relative; border: 0; color: var(--text); }
+.h-plate::before, .h-lit::before, .h-groove::before, .h-glass::before {
+  content: ""; position: absolute; inset: 0; padding: 1px; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(var(--light), var(--rim-lit), var(--rim-far) 60%);
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+.h-plate { background: var(--plate); border-radius: 24px; --rim-lit: var(--edge-lit); --rim-far: var(--edge-far); }
+.h-lit {
+  background: linear-gradient(var(--light), var(--lit-start), var(--lit) 48%, var(--lit-end)); color: var(--on-lit);
+  box-shadow: 0 2px 5px rgb(0 0 0 / var(--shadow)); --rim-lit: var(--metal-lit); --rim-far: var(--metal-far);
+}
+.h-groove { background: var(--container-highest); --rim-lit: var(--groove-lit); --rim-far: var(--groove-far); }
+.h-glass {
+  background: var(--glass); backdrop-filter: blur(28px) saturate(1.8); border-radius: 24px;
+  --rim-lit: var(--edge-lit); --rim-far: var(--edge-far);
+}
+
+.h-button { padding: 0 20px; min-height: 44px; border-radius: 999px; font: inherit; font-weight: 500; cursor: pointer; }
+.h-button.h-plate { background: var(--container-high); }
+.h-field { padding: 0 18px; min-height: 48px; border-radius: 999px; font: inherit; }
+.h-button:focus-visible, .h-field:focus-visible, .h-switch:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* <button class="h-switch h-groove" role="switch" aria-checked="false">; h-lit instead of h-groove when on. */
+.h-switch { width: 52px; height: 32px; border-radius: 999px; padding: 0; cursor: pointer; }
+.h-switch::after {
+  content: ""; position: absolute; left: 4px; top: 4px; width: 24px; height: 24px; border-radius: 50%;
+  background: var(--text-dim); transition: transform .3s cubic-bezier(.2, .9, .25, 1);
+}
+.h-switch[aria-checked="true"]::after { transform: translateX(20px); background: var(--on-lit); }
+@media (prefers-reduced-motion: reduce) { .h-switch::after { transition: none; } }

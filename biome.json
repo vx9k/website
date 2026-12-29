@@ -5,6 +5,7 @@
 		"includes": [
 			"**",
 			"!src/generated",
+			"!vendor",
 			"!cloudflare-env.d.ts",
 			"!.claude/skills/**/reference",
 			"!**/*.md"
