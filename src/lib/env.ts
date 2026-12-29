@@ -9,8 +9,8 @@ export function getEnv(): Env {
 
 /**
  * The bindings when rendering at runtime, or null during `next build`, where reaching
- * them would need a Cloudflare login. Pages prerendered without them fill in when
- * their cache tag is next revalidated.
+ * them would need a Cloudflare login. Pages prerendered without them fill in with the
+ * first visit after the deploy (see after-deploy.ts).
  */
 export async function runtimeEnv(): Promise<Env | null> {
 	if (process.env.NEXT_PHASE === PHASE_PRODUCTION_BUILD) return null;

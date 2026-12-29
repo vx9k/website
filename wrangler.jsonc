@@ -14,6 +14,8 @@
 	"preview_urls": true,
 	"observability": { "enabled": true },
 	"triggers": { "crons": ["0 6 * * *"] },
+	// Tells one deploy from the next, so the pages fill in after each (src/lib/after-deploy.ts).
+	"version_metadata": { "binding": "CF_VERSION_METADATA" },
 	"services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "website" }],
 	"kv_namespaces": [
 		{ "binding": "GITHUB", "id": "d7ac96df1ac448ea8e14f1295336553a" },
@@ -53,6 +55,7 @@
 	// guestbook and counter never write to the live site's. The Access values are
 	// production's: no Access token is issued for a preview URL, so /admin stays 403.
 	"previews": {
+		"version_metadata": { "binding": "CF_VERSION_METADATA" },
 		"vars": {
 			"SITE_URL": "https://kthread.dev",
 			"ALERT_FROM": "queue@mail.kthread.dev",

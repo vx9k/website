@@ -191,6 +191,32 @@ describe("fetchGithubData", () => {
 		).rejects.toThrow("bad credentials");
 	});
 
+	it("keeps the rest when an org or a repo was renamed or deleted", async () => {
+		const logged = vi.spyOn(console, "error").mockImplementation(() => {});
+		const gone = "Could not resolve to an Organization with the login of 'old-name'.";
+		const answers = [
+			userResponse,
+			{
+				data: { ...reposResponse.data, r1: null, org: null },
+				errors: [
+					{ type: "NOT_FOUND", path: ["org"], message: gone },
+					{ type: "NOT_FOUND", path: ["r1"], message: "Could not resolve to a Repository." },
+				],
+			},
+		];
+		const impl = (async () => Response.json(answers.shift())) as unknown as typeof fetch;
+		const data = await fetchGithubData(
+			"tok",
+			"vx9k",
+			{ repos: ["hemalith", "wt-nix"], org: "old-name" },
+			impl,
+			NOW,
+		);
+		expect(Object.keys(data.repos)).toEqual(["hemalith"]);
+		expect(data.org).toBeNull();
+		expect(logged).toHaveBeenCalledWith("GitHub:", gone);
+	});
+
 	it("refuses repo names that aren't plain GitHub names", async () => {
 		const { impl } = fakeGithub();
 		await expect(

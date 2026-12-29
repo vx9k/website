@@ -43,3 +43,4 @@ Public. Secret scanning and push protection on; non-provider patterns and validi
 ## Decisions
 
 - **No "blocked by Turnstile" count on /admin.** Turnstile's numbers are only in its dashboard and the GraphQL Analytics API; showing them would mean giving the Worker an API token just for one figure. The admin page shows waiting, published and views in the last 30 days. Turnstile's own figures are under Turnstile in the dashboard.
+- **Pages fill in after each deploy.** OpenNext gives every build its own page cache, rendered without KV or D1. The first request to a new version revalidates both tags and stores the version's ID in the `GITHUB` namespace under `deploy:revalidated-version`. Until 2026-12-29 only the daily cron did this, so figures and notes were missing for up to a day after a deploy.
